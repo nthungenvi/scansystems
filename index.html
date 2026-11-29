@@ -146,7 +146,8 @@
     <div style="background:#3a3a3a; padding:20px; border-radius:8px; max-width:500px; width:90%; border:2px solid #00bcd4; color:white; box-shadow: 0 4px 15px rgba(0,229,255,0.3);">
         <h3 style="color:#00bcd4; margin-top:0;">🌟 Chi tiết cập nhật V1.6</h3>
         <ul style="line-height:1.6; padding-left:20px; font-size:14px;">
-            <li><b>[TÍNH NĂNG] PPWR QR Code &amp; GS1-128 EMEA (V1.6):</b> Kiểm tra QR PPWR theo Brand từ Cột C (<code>CPT EMEA</code> = Ryobi, <code>CPT EMEA AEG</code> = AEG) và mã vạch GS1-128 <code>(02)0+EAN13 (11)YYMM00 (37)Qty</code> (so sánh cột Q'ty với MasterData, cảnh báo nền Vàng nếu trống).</li>
+            <li><b>[SỬA LỖI CAMERA] Chặn trùng AIM ID &amp; nhầm KA SKU (V1.6):</b> Không ghép trùng <code>]C0]C1...</code> khi quét GS1-128 qua Camera/Tải ảnh và chặn mã số thuần túy rơi vào nhánh KA SKU.</li>
+            <li><b>[TÍNH NĂNG] PPWR QR Code &amp; GS1-128 EMEA (V1.6):</b> Kiểm tra QR PPWR theo Brand từ Cột C (<code>CPT EMEA</code> = Ryobi, <code>CPT EMEA AEG</code> = AEG) và mã vạch GS1-128 <code>(02)0+EAN13 (11)YYMM00 (37)Qty</code>.</li>
             <li><b>[TÍNH NĂNG] Chuẩn hóa Q'ty Shipping Mark &amp; GS1-128 (V1.6):</b> Shipping Mark bắt buộc 2 ký tự số (<code>01, 02, 04...</code>); GS1-128 kiểm tra số nguyên <code>1–99999999</code>; đối chiếu giá trị số với cột <code>Qty</code> trên MasterData và cảnh báo nền Vàng nếu thiếu.</li>
             <li><b>[TÍNH NĂNG] Bổ sung thị trường FC THA (V1.5):</b> Hỗ trợ kiểm tra cấu trúc 20 ký tự V-xxxxxx-WW-YY-xxxxx (VD: 025652016) và đối chiếu Prefix từ Cột J MasterData.</li>
             <li><b>[TÍNH NĂNG] Cảnh báo thiếu MasterData (V1.5):</b> Đổi nền Vàng + phát còi WARN khi tem PASS nhưng MasterData đang trống Prefix (FC EMEA / FC THA), Console/Doc No. (CPT EMEA), Console (CPT RU), EAN hoặc Q'ty (GS1-128 / Shipping Mark).</li>
@@ -224,6 +225,24 @@
         loadMasterDataFromSharePoint(false);
     };
 
+    function buildScanTextWithAim(decodedText, formatName) {
+        if (/^][A-Za-z][0-9A-Za-z]/.test(decodedText)) {
+            return decodedText;
+        }
+        let aimPrefix = "";
+        switch (formatName) {
+            case "CODE_39": aimPrefix = "]A0"; break;
+            case "CODE_128": aimPrefix = "]C0"; break;
+            case "DATA_MATRIX": aimPrefix = "]d1"; break;
+            case "QR_CODE": aimPrefix = "]Q1"; break;
+            case "ITF": aimPrefix = "]I0"; break;
+            case "EAN_13": case "UPC_A": aimPrefix = "]E0"; break;
+            case "PDF_417": aimPrefix = "]L0"; break;
+            default: aimPrefix = "";
+        }
+        return aimPrefix + decodedText;
+    }
+
     async function scanBarcodeFromImage(inputElement) {
         if (!inputElement.files || inputElement.files.length === 0) return;
         const imageFile = inputElement.files[0];
@@ -246,19 +265,7 @@
             playSound('PASS');
 
             let formatName = decodedResult.result?.format?.formatName || "";
-            let aimPrefix = "";
-            switch (formatName) {
-                case "CODE_39": aimPrefix = "]A0"; break;
-                case "CODE_128": aimPrefix = "]C0"; break;
-                case "DATA_MATRIX": aimPrefix = "]d1"; break;
-                case "QR_CODE": aimPrefix = "]Q1"; break;
-                case "ITF": aimPrefix = "]I0"; break;
-                case "EAN_13": case "UPC_A": aimPrefix = "]E0"; break;
-                case "PDF_417": aimPrefix = "]L0"; break;
-                default: aimPrefix = "";
-            }
-
-            let fullScanText = aimPrefix + decodedText;
+            let fullScanText = buildScanTextWithAim(decodedText, formatName);
 
             const inputBarcode = document.getElementById("txtBarcode");
             inputBarcode.value = fullScanText;
@@ -323,19 +330,7 @@
                     playSound('PASS');
 
                     let formatName = decodedResult?.result?.format?.formatName || "";
-                    let aimPrefix = "";
-                    switch (formatName) {
-                        case "CODE_39": aimPrefix = "]A0"; break;
-                        case "CODE_128": aimPrefix = "]C0"; break;
-                        case "DATA_MATRIX": aimPrefix = "]d1"; break;
-                        case "QR_CODE": aimPrefix = "]Q1"; break;
-                        case "ITF": aimPrefix = "]I0"; break;
-                        case "EAN_13": case "UPC_A": aimPrefix = "]E0"; break;
-                        case "PDF_417": aimPrefix = "]L0"; break;
-                        default: aimPrefix = "";
-                    }
-
-                    let fullScanText = aimPrefix + decodedText;
+                    let fullScanText = buildScanTextWithAim(decodedText, formatName);
 
                     const inputBarcode = document.getElementById("txtBarcode");
                     inputBarcode.value = fullScanText;
@@ -773,29 +768,32 @@
 
         originalText = restoreTelex(originalText.trim());
 
-        if (originalText.startsWith("]") && originalText.length >= 3) {
-            let aimFull = originalText.substring(0, 3).toUpperCase();
-            let aimPrefix = aimFull.substring(0, 2);
-            switch(aimPrefix) {
-                case "]D": barcodeType = "Data Matrix (2D)"; break;
-                case "]C": barcodeType = (aimFull === "]C1") ? "GS1-128 (1D)" : "Code 128 (1D)"; break;
-                case "]A": barcodeType = "Code 39 (1D)"; break;
-                case "]Q": barcodeType = "QR Code (2D)"; break;
-                case "]L": barcodeType = "PDF417 (2D)"; break;
-                case "]I":
-                    let itfLen = originalText.substring(3).length;
-                    barcodeType = (itfLen === 14 && isAllDigits(originalText.substring(3))) ? "ITF-14" : `ITF (Sai độ dài: ${itfLen}/14)`;
-                    break;
-                case "]E":
-                    if (aimFull === "]E4") barcodeType = "EAN-8";
-                    else {
-                        let clen = originalText.substring(3).length;
-                        barcodeType = (clen===12)?"UPC-A" : (clen===13)?"EAN-13" : (clen===8)?"UPC-E" : `EAN/UPC (${aimFull})`;
-                    }
-                    break;
-                default: barcodeType = `Loại khác (${aimFull})`;
+        if (/^][A-Za-z][0-9A-Za-z]/.test(originalText)) {
+            while (/^][A-Za-z][0-9A-Za-z]/.test(originalText)) {
+                let aimFull = originalText.substring(0, 3).toUpperCase();
+                let aimPrefix = aimFull.substring(0, 2);
+                let remaining = originalText.substring(3);
+                switch(aimPrefix) {
+                    case "]D": barcodeType = "Data Matrix (2D)"; break;
+                    case "]C": barcodeType = (aimFull === "]C1") ? "GS1-128 (1D)" : "Code 128 (1D)"; break;
+                    case "]A": barcodeType = "Code 39 (1D)"; break;
+                    case "]Q": barcodeType = "QR Code (2D)"; break;
+                    case "]L": barcodeType = "PDF417 (2D)"; break;
+                    case "]I":
+                        let itfLen = remaining.length;
+                        barcodeType = (itfLen === 14 && isAllDigits(remaining)) ? "ITF-14" : `ITF (Sai độ dài: ${itfLen}/14)`;
+                        break;
+                    case "]E":
+                        if (aimFull === "]E4") barcodeType = "EAN-8";
+                        else {
+                            let clen = remaining.length;
+                            barcodeType = (clen===12)?"UPC-A" : (clen===13)?"EAN-13" : (clen===8)?"UPC-E" : `EAN/UPC (${aimFull})`;
+                        }
+                        break;
+                    default: barcodeType = `Loại khác (${aimFull})`;
+                }
+                originalText = remaining;
             }
-            originalText = originalText.substring(3);
         } else {
             barcodeType = "Barcode Scanner chưa có AIM ID";
         }
@@ -836,6 +834,9 @@
                 ((barcodeType === "GS1-128 (1D)" && rawText.length !== 12 && rawText.length !== 13 && rawText.length !== 14 && rawText.length !== 21) ||
                  (isAllDigits(rawText) && rawText.startsWith("02") && rawText.length >= 22))) {
                 isGS1128 = true;
+                if (rawText.length >= 27 && rawText.length <= 34) {
+                    barcodeType = "GS1-128 (1D)";
+                }
             }
         }
 
@@ -874,7 +875,7 @@
         numP = parts.length;
 
         if (!isSingleRetailBarcode && !isITF14ShippingMark && !isPPWRQR && !isGS1128) {
-            if (numP === 1 && !rawText.includes("|") && !rawText.includes(" ") && !rawText.startsWith("RG") && !rawText.startsWith("VZ") && !rawText.startsWith("YR") && !rawText.startsWith("V-") && rawText.substring(2, 4) !== "RG" && rawText.length !== 21) {
+            if (numP === 1 && !rawText.includes("|") && !rawText.includes(" ") && !rawText.startsWith("RG") && !rawText.startsWith("VZ") && !rawText.startsWith("YR") && !rawText.startsWith("V-") && rawText.substring(2, 4) !== "RG" && rawText.length !== 21 && !isAllDigits(rawText)) {
                 isKASKU = true;
                 branchName = "KA SKU";
                 coreBarcode = rawText;
