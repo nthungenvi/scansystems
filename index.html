@@ -3,11 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HỆ THỐNG KIỂM TRA TEM</title>
+    <title>HỆ THỐNG KIỂM TRA TEM V1.7</title>
     <!-- THÊM DÒNG NÀY ĐỂ ĐỔI LOGO FAVICON -->
     <link rel="icon" type="image/png" href="favicon.png">
-    <!-- THƯ VIỆN QUÉT MÃ HTML5-QRCODE -->
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- THƯ VIỆN QUÉT MÃ HTML5-QRCODE (GHIM BẢN ỔN ĐỊNH + DỰ PHÒNG CDN THỨ 2 KHI NGHẼN MẠNG XƯỞNG) -->
+    <script>
+        function loadBackupQrScript() {
+            if (window.__qrFallbackTried) return;
+            window.__qrFallbackTried = true;
+            var s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
+            s.async = true;
+            document.head.appendChild(s);
+        }
+    </script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript" onerror="loadBackupQrScript()"></script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
         body { margin: 0; padding: 15px; background-color: #2b2b2b; color: white; transition: background-color 0.1s ease; }
@@ -34,16 +44,40 @@
         .input-group { display: flex; gap: 10px; }
         select, input[type="text"] { width: 100%; padding: 10px 12px; font-size: 16px; border-radius: 4px; border: 1px solid #777; background: #222; color: #fff; outline: none; }
         input[type="text"]:focus { outline: 2px solid #00bcd4; }
+
+        /* COMBOBOX CHỌN MODEL MƯỢT TRÊN CẢ PC & ĐIỆN THOẠI */
+        .model-combobox { position: relative; width: 100%; }
+        .model-combobox input[type="text"] { padding-right: 72px; text-transform: uppercase; }
+        .model-input-actions { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; }
+        .btn-model-action { background: transparent; color: #bbb; border: none; width: 30px; height: 30px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; padding: 0; user-select: none; }
+        .btn-model-action:hover { background: #383838; color: #fff; }
+        .btn-model-clear { display: none; color: #ff8a80; font-weight: bold; font-size: 16px; }
+        .btn-model-clear:hover { background: rgba(255, 82, 82, 0.2); color: #ff5252; }
+        .model-dropdown-list { display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 250px; overflow-y: auto; background: #222; border: 2px solid #00bcd4; border-radius: 6px; z-index: 1500; box-shadow: 0 8px 20px rgba(0,0,0,0.7); -webkit-overflow-scrolling: touch; }
+        .model-option { padding: 10px 12px; font-size: 15px; color: #eee; cursor: pointer; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .model-option-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .model-option:last-child { border-bottom: none; }
+        .model-option:hover, .model-option.active { background: #006064; color: #fff; }
+        .model-option mark { background: transparent; color: #ffeb3b; font-weight: bold; padding: 0; }
+        .model-option-tag { font-size: 11px; color: #aaa; background: #333; padding: 2px 6px; border-radius: 4px; margin-left: 8px; white-space: nowrap; }
+        .model-option.active .model-option-tag, .model-option:hover .model-option-tag { background: rgba(0,0,0,0.35); color: #e0f7fa; }
+        .model-empty { padding: 12px; font-size: 14px; color: #aaa; text-align: center; font-style: italic; }
+
+        /* CẢNH BÁO NHẸ KHI PHÁT HIỆN ĐANG BẬT BỘ GÕ TIẾNG VIỆT UNIKEY */
+        #telexNotice { display: none; margin-top: 6px; padding: 6px 10px; border-radius: 4px; background: rgba(255, 193, 7, 0.15); border: 1px solid #ffc107; color: #ffe082; font-size: 12.5px; }
+
         .btn-cam-trigger { padding: 10px 15px; background: #00c853; color: white; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; font-size: 14px; }
         .btn-cam-trigger.active { background: #d50000; }
-        #cameraContainer { display: none; margin-top: 10px; background: #111; padding: 10px; border-radius: 8px; border: 2px solid #00bcd4; position: relative; }
+        #cameraContainer { display: none; margin-top: 10px; background: #111; padding: 10px; border-radius: 8px; border: 2px solid #00bcd4; position: relative; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+        #cameraContainer.scan-hit { border-color: #00e676; box-shadow: 0 0 14px rgba(0, 230, 118, 0.7); }
         #reader { width: 100%; border-radius: 6px; overflow: hidden; background: black; position: relative; cursor: crosshair; }
         #focusIndicator { position: absolute; width: 48px; height: 48px; border: 2px solid #00e5ff; border-radius: 50%; pointer-events: none; display: none; transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(0, 229, 255, 0.9); z-index: 100; transition: width 0.15s ease-out, height 0.15s ease-out; }
         .tap-hint { text-align: center; font-size: 12px; color: #00bcd4; margin-top: 6px; font-style: italic; }
-        .cam-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; background: #222; padding: 8px 12px; border-radius: 6px; }
-        .btn-tool { background: #424242; color: white; border: 1px solid #666; padding: 8px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; }
-        .btn-tool.active { background: #ffd600; color: black; }
-        .zoom-slider-box { display: flex; align-items: center; gap: 8px; flex: 1; }
+        .cam-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; background: #222; padding: 8px 10px; border-radius: 6px; }
+        .btn-tool { background: #424242; color: white; border: 1px solid #666; padding: 8px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+        .btn-tool.active { background: #ffd600; color: black; border-color: #ffd600; }
+        .btn-tool.continuous-on { background: #00bcd4; color: black; border-color: #00e5ff; }
+        .zoom-slider-box { display: flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 150px; }
         .zoom-slider-box input[type="range"] { flex: 1; accent-color: #00e5ff; }
         #resultBox { padding: 20px; border-radius: 6px; font-size: 15px; min-height: 120px; font-weight: bold; white-space: pre-wrap; line-height: 1.6; border: 2px solid #555; background: #222; margin-top: 10px; word-break: break-word; overflow-wrap: break-word; }
         .result-pass { background-color: #28a745 !important; color: white !important; border-color: #1e7e34 !important; }
@@ -58,7 +92,7 @@
 
 <div class="container">
     <div class="header">
-        <h2>HỆ THỐNG KIỂM TRA TEM V1.6 <span onclick="document.getElementById('versionModal').style.display='flex'" style="cursor:pointer; font-size:12px; background:#ffeb3b; color:black; padding:3px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">ℹ️ Chi tiết</span></h2>
+        <h2>HỆ THỐNG KIỂM TRA TEM V1.7 <span onclick="openVersionModal()" style="cursor:pointer; font-size:12px; background:#ffeb3b; color:black; padding:3px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">ℹ️ Chi tiết</span></h2>
         <div class="sync-box">
             <div>
                 <span id="txtMachineId" class="machine-id-text" title="Chạm đúp để đổi tên máy">ID: ...</span>
@@ -73,17 +107,17 @@
     <div class="advanced-controls">
         <div class="chk-group">
             <label><input type="checkbox" id="chkNextShift" onchange="toggleNextShift()"> IN TEM GIAO CA </label>
-            <label id="lblOffSunday" style="display:none;"><input type="checkbox" id="chkOffSunday"> NGHỈ CHỦ NHẬT </label>
+            <label id="lblOffSunday" style="display:none;"><input type="checkbox" id="chkOffSunday" onchange="focusScannerIfDesktop()"> NGHỈ CHỦ NHẬT </label>
             <span class="separator"></span>
             <label><input type="checkbox" id="chkRework" onchange="toggleRework()"> REWORK-DONE JOB </label>
         </div>
         
         <div class="rework-dropdowns" id="reworkPanel">
-            <div><label>Năm (Year)</label><select id="cmbRYear"></select></div>
-            <div><label>Tuần (Week)</label><select id="cmbRWeek"></select></div>
+            <div><label>Năm (Year)</label><select id="cmbRYear" onchange="focusScannerIfDesktop()"></select></div>
+            <div><label>Tuần (Week)</label><select id="cmbRWeek" onchange="focusScannerIfDesktop()"></select></div>
             <div>
                 <label>Thứ (Day)</label>
-                <select id="cmbRDay">
+                <select id="cmbRDay" onchange="focusScannerIfDesktop()">
                     <option value="">- Chọn Thứ -</option>
                     <option value="0">0 - Chủ nhật</option><option value="1">1 - Thứ 2</option>
                     <option value="2">2 - Thứ 3</option><option value="3">3 - Thứ 4</option>
@@ -93,7 +127,7 @@
             </div>
             <div>
                 <label>Ca (Shift)</label>
-                <select id="cmbRShift">
+                <select id="cmbRShift" onchange="focusScannerIfDesktop()">
                     <option value="">- Chọn Ca -</option>
                     <option value="D">D - Ca ngày</option><option value="N">N - Ca đêm</option>
                 </select>
@@ -101,33 +135,41 @@
         </div>
     </div>
 
-    <!-- Ô CHỌN HOẶC GÕ MODEL -->
+    <!-- Ô CHỌN HOẶC GÕ MODEL (TÌM KIẾM MƯỢT TRÊN CẢ PC & MOBILE + NÚT XÓA NHANH 1 CHẠM) -->
     <div class="form-row">
         <label for="cmbTargetModel">1. CHỌN HOẶC GÕ MÃ HÀNG (MODEL):</label>
-        <input type="text" id="cmbTargetModel" list="modelList" placeholder="Gõ tìm kiếm hoặc bấm đúp để chọn Model..." autocomplete="off">
-        <datalist id="modelList"></datalist>
+        <div class="model-combobox" id="modelCombobox">
+            <input type="text" id="cmbTargetModel" placeholder="Gõ tìm kiếm hoặc chạm để chọn Model..." autocomplete="off" spellcheck="false">
+            <div class="model-input-actions">
+                <button type="button" id="btnClearModel" class="btn-model-action btn-model-clear" title="Xóa nhanh Model để chọn mã khác" onclick="clearTargetModel(event)">✕</button>
+                <button type="button" id="btnToggleModelList" class="btn-model-action" title="Mở danh sách Model" onclick="toggleModelDropdown(event)">▾</button>
+            </div>
+            <div id="modelDropdownList" class="model-dropdown-list"></div>
+        </div>
     </div>
 
     <!-- Ô QUÉT MÃ VÀ NÚT CAMERA -->
     <div class="form-row">
         <label for="txtBarcode">2. QUÉT MÃ TEM (HOẶC NHẬP RỒI ẤN ENTER):</label>
         <div class="input-group" style="flex-wrap: wrap;">
-            <input type="text" id="txtBarcode" autofocus placeholder="Chờ tín hiệu súng quét hoặc mở camera..." autocomplete="off" style="flex: 1 1 100%; min-width: 200px;">
+            <input type="text" id="txtBarcode" placeholder="Chờ tín hiệu súng quét hoặc mở camera..." autocomplete="off" spellcheck="false" style="flex: 1 1 100%; min-width: 200px;">
             <div style="display: flex; gap: 10px; width: 100%;">
-                <button id="btnToggleCam" class="btn-cam-trigger" style="flex: 1;" onclick="toggleCamera()">📷 MỞ CAMERA</button>
-                <button id="btnUploadImg" class="btn-cam-trigger" style="flex: 1; background: #673ab7;" onclick="document.getElementById('fileBarcode').click()">📁 TẢI ẢNH LÊN</button>
+                <button id="btnToggleCam" type="button" class="btn-cam-trigger" style="flex: 1;" onclick="toggleCamera()">📷 MỞ CAMERA</button>
+                <button id="btnUploadImg" type="button" class="btn-cam-trigger" style="flex: 1; background: #673ab7;" onclick="triggerImageUpload()">📁 TẢI ẢNH LÊN</button>
             </div>
             <!-- Input ẩn dùng để gọi trình duyệt file/camera của hệ điều hành -->
             <input type="file" id="fileBarcode" accept="image/*" style="display: none;" onchange="scanBarcodeFromImage(this)">
         </div>
+        <div id="telexNotice">⚠️ Phát hiện máy đang bật bộ gõ Tiếng Việt (Unikey/EVKey). Hệ thống đã tự khôi phục mã quét — khuyến nghị chuyển bộ gõ sang Tiếng Anh <b>[E]</b> để ổn định nhất.</div>
         
-        <!-- KHUNG CAMERA NÂNG CAO VỚI ZOOM, FLASH & CHẠM LẤY NÉT -->
+        <!-- KHUNG CAMERA NÂNG CAO VỚI ZOOM, FLASH, QUÉT LIÊN TỤC & CHẠM LẤY NÉT -->
         <div id="cameraContainer">
             <div id="reader"></div>
             <div id="focusIndicator"></div>
             <div class="tap-hint">👉 Chạm trực tiếp vào vị trí mã trên khung hình để ép lấy nét</div>
             <div class="cam-tools">
-                <button id="btnTorch" class="btn-tool" onclick="toggleTorch()">⚡ Đèn Flash: TẮT</button>
+                <button id="btnTorch" type="button" class="btn-tool" onclick="toggleTorch()">⚡ Đèn Flash: TẮT</button>
+                <button id="btnContinuousCam" type="button" class="btn-tool" onclick="toggleContinuousMode()">🔄 Quét liên tục: TẮT</button>
                 <div class="zoom-slider-box">
                     <span style="font-size: 12px; color: #bbb;">🔍 Zoom</span>
                     <input type="range" id="zoomRange" min="1" max="5" step="0.1" value="1" oninput="applyZoom(this.value)">
@@ -138,44 +180,111 @@
     </div>
 
     <div id="resultBox">SẴN SÀNG CHỜ QUÉT MÃ...</div>
-    <button id="btnCopyFormat" class="btn-copy" onclick="copyFormat()">COPY GỢI Ý CẤU TRÚC CHUẨN</button>
+    <button id="btnCopyFormat" type="button" class="btn-copy" onclick="copyFormat()">COPY GỢI Ý CẤU TRÚC CHUẨN</button>
 </div>
 
 <!-- MODAL VERSION INFO -->
-<div id="versionModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; padding:16px; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
-    <div style="background:#3a3a3a; padding:16px; border-radius:8px; max-width:500px; width:100%; max-height:85dvh; display:flex; flex-direction:column; border:2px solid #00bcd4; color:white; box-shadow: 0 4px 15px rgba(0,229,255,0.3);">
-        <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.6</h3>
+<div id="versionModal" onclick="if(event.target===this) closeVersionModal()" style="display:none; position:fixed; inset:0; padding:16px; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:#3a3a3a; padding:16px; border-radius:8px; max-width:540px; width:100%; max-height:85dvh; display:flex; flex-direction:column; border:2px solid #00bcd4; color:white; box-shadow: 0 4px 15px rgba(0,229,255,0.3);">
+        <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.7</h3>
         <div style="overflow-y:auto; flex:1; padding-right:4px; -webkit-overflow-scrolling:touch;">
             <ul style="line-height:1.55; padding-left:18px; margin:0; font-size:13.5px;">
+                <li><b>[TỐI ƯU SÚNG QUÉT PC &amp; UNIKEY] (V1.7):</b> Tự động hút con trỏ về ô quét trên PC (bắt kịp ký tự kể cả khi lỡ click chuột ra ngoài); sửa triệt để bộ khôi phục Tiếng Việt Telex cho mã KA 2026/2029 (<code>YRF/YRJ</code>), link <code>PPWR QR</code> và mã chữ-số; ngăn bàn phím ảo tự bật che kết quả trên điện thoại.</li>
+                <li><b>[TỐI ƯU CAMERA &amp; TẢI ẢNH] (V1.7):</b> Loại bỏ tiếng bíp <code>PASS</code> sớm trước khi kiểm tra kết quả; bổ sung chế độ <b>Quét liên tục</b> (giữ nguyên Camera, mức Zoom &amp; Flash kèm khóa chống quét trùng mã); nâng độ nét luồng Camera &amp; tự động chuẩn hóa ảnh độ phân giải cao khi Tải ảnh lên.</li>
+                <li><b>[GIAO DIỆN &amp; HIỆU NĂNG] (V1.7):</b> Nâng cấp ô tìm kiếm Model mượt trên cả Điện thoại &amp; PC kèm nút xóa nhanh <code>✕</code> 1 chạm; tăng tốc tra cứu MasterData tức thì bằng chỉ mục <code>Map O(1)</code>; ghim bản <code>html5-qrcode</code> ổn định kèm CDN dự phòng thứ 2.</li>
+                <li><b>[VÁ LỖI GÓC KHUẤT] (V1.7):</b> Bổ sung Tuần <code>53</code> cho Rework cuối năm; phân biệt chuẩn <code>CPT US RATING</code> (dấu cách) và <code>FC US RATING</code> khi cả hai cùng dùng tiền tố <code>RG</code> từ Tuần 40/2026; đối chiếu &amp; báo đúng dòng lỗi của SKU tương ứng trong <b>Combo Kit</b>; khóa chặn quét an toàn ở mọi luồng khi Model bị xung đột thị trường.</li>
                 <li><b>[SỬA LỖI CAMERA] Chặn trùng AIM ID &amp; nhầm KA SKU (V1.6):</b> Không ghép trùng <code>]C0]C1...</code> khi quét GS1-128 qua Camera/Tải ảnh và chặn mã số thuần túy rơi vào nhánh KA SKU.</li>
                 <li><b>[TÍNH NĂNG] PPWR QR Code &amp; GS1-128 EMEA (V1.6):</b> Kiểm tra QR PPWR theo Brand từ Cột C (<code>CPT EMEA</code> = Ryobi, <code>CPT EMEA AEG</code> = AEG) và mã vạch GS1-128 <code>(02)0+EAN13 (11)YYMM00 (37)Qty</code>.</li>
                 <li><b>[TÍNH NĂNG] Chuẩn hóa Q'ty Shipping Mark &amp; GS1-128 (V1.6):</b> Shipping Mark bắt buộc 2 ký tự số (<code>01, 02, 04...</code>); GS1-128 kiểm tra số nguyên <code>1–99999999</code>; đối chiếu giá trị số với cột <code>Qty</code> trên MasterData và cảnh báo nền Vàng nếu thiếu.</li>
-                <li><b>[TÍNH NĂNG] Bổ sung thị trường FC THA (V1.5):</b> Hỗ trợ kiểm tra cấu trúc 20 ký tự V-xxxxxx-WW-YY-xxxxx (VD: 025652016) và đối chiếu Prefix từ Cột J MasterData.</li>
-                <li><b>[TÍNH NĂNG] Cảnh báo thiếu MasterData (V1.5):</b> Đổi nền Vàng + phát còi WARN khi tem PASS nhưng MasterData đang trống Prefix (FC EMEA / FC THA), Console/Doc No. (CPT EMEA), Console (CPT RU), EAN hoặc Q'ty (GS1-128 / Shipping Mark).</li>
-                <li><b>[TÍNH NĂNG] Bổ sung thị trường CPT RU &amp; FC EMEA RATING (V1.4):</b> Hỗ trợ định dạng lai cho đơn hàng RU và format 3 cụm cho 025652002.</li>
+                <li><b>[TÍNH NĂNG] Bổ sung thị trường FC THA &amp; Cảnh báo thiếu MasterData (V1.5):</b> Hỗ trợ cấu trúc 20 ký tự <code>V-xxxxxx-WW-YY-xxxxx</code> và đổi nền Vàng + còi WARN khi tem PASS nhưng MasterData đang trống thông tin phụ.</li>
+                <li><b>[TÍNH NĂNG] Bổ sung thị trường CPT RU &amp; FC EMEA RATING (V1.4):</b> Hỗ trợ định dạng lai cho đơn hàng RU và format 3 cụm cho 025652002, 025652014, 025652015.</li>
             </ul>
         </div>
-        <button onclick="document.getElementById('versionModal').style.display='none'" style="width:100%; padding:10px; background:#00bcd4; color:black; font-weight:bold; border:none; border-radius:4px; cursor:pointer; margin-top:12px; font-size:14px; flex-shrink:0;">ĐÓNG LẠI</button>
+        <button type="button" onclick="closeVersionModal()" style="width:100%; padding:10px; background:#00bcd4; color:black; font-weight:bold; border:none; border-radius:4px; cursor:pointer; margin-top:12px; font-size:14px; flex-shrink:0;">ĐÓNG LẠI</button>
     </div>
 </div>
 
 <script>
     const API_GET_MASTERDATA_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/3a18c7ccd5824e78b871c01cf93979bb/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=iTuZ9Baa3hHJu2x5Tp3laK-qHffj9Nu-34LUM_GNL_A"; 
-    const FC_EMEA_RATING_MODELS = ["025652002"];
+    const FC_EMEA_RATING_MODELS = ["025652002", "025652014", "025652015"];
     const PPWR_QR_RYOBI = "https://www.qr.ryobitools.eu/VFZU7P9JU";
     const PPWR_QR_AEG = "https://www.qr.aeg-powertools.eu/JI5FJ42XO";
     const WEBHOOK_LOG_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/8bf455924c00450fba07242e29f7071a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=RHVCTPmoBMFCqB0v1RB4wnOG75tOpabFs6kf-6RPo7k";
 
     let masterDataRAM = [];
+    // Bộ đệm chỉ mục O(1) theo Model_Number đã chuẩn hóa sẵn các cột
+    let masterDataIndex = new Map();
+    let sortedUniqueModels = [];
+    let modelBranchSummaryMap = new Map();
+
     let currentIdealFormat = "";
     let audioCtx = null;
     let html5QrCode = null;
     let isCameraOpen = false;
+    let isCameraBusy = false;
+    let isProcessingCamHit = false;
     let isTorchOn = false;
+    let isContinuousCam = false;
+    let lastCamScanText = "";
+    let lastCamScanTime = 0;
     let currentVideoTrack = null;
 
-    let offlineLogsQueue = JSON.parse(localStorage.getItem("OFFLINE_LOGS_QUEUE") || "[]");
+    let offlineLogsQueue = [];
+    try {
+        offlineLogsQueue = JSON.parse(localStorage.getItem("OFFLINE_LOGS_QUEUE") || "[]");
+        if (!Array.isArray(offlineLogsQueue)) offlineLogsQueue = [];
+    } catch (e) { offlineLogsQueue = []; }
     let currentMachineID = "";
+
+    // Phân biệt thao tác PC (chuột / súng quét) và Cảm ứng Điện thoại (tránh tự bật bàn phím ảo)
+    let lastPointerWasTouch = false;
+    document.addEventListener("pointerdown", (e) => {
+        lastPointerWasTouch = (e.pointerType === "touch");
+        unlockAudioContext();
+    }, { passive: true });
+    document.addEventListener("keydown", () => {
+        unlockAudioContext();
+    }, { passive: true });
+
+    function isDesktopScannerEnv() {
+        if (lastPointerWasTouch) return false;
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches) {
+            return false;
+        }
+        return true;
+    }
+
+    function focusScannerIfDesktop() {
+        const txt = document.getElementById("txtBarcode");
+        if (!txt || txt.disabled || isCameraOpen) return;
+        const modal = document.getElementById("versionModal");
+        if (modal && modal.style.display === "flex") return;
+
+        if (isDesktopScannerEnv()) {
+            setTimeout(() => {
+                const active = document.activeElement;
+                if (active && (active.id === "cmbTargetModel" || active.tagName === "SELECT" || active.type === "range")) return;
+                if (!txt.disabled && !isCameraOpen) {
+                    txt.focus({ preventScroll: true });
+                }
+            }, 20);
+        }
+    }
+
+    function blurInputsOnTouch() {
+        if (!isDesktopScannerEnv() && document.activeElement && document.activeElement.tagName === "INPUT") {
+            document.activeElement.blur();
+        }
+    }
+
+    function openVersionModal() {
+        document.getElementById("versionModal").style.display = "flex";
+    }
+
+    function closeVersionModal() {
+        document.getElementById("versionModal").style.display = "none";
+        focusScannerIfDesktop();
+    }
 
     function initMachineID() {
         currentMachineID = localStorage.getItem("AUTO_STATION_ID");
@@ -201,6 +310,7 @@
         } else if (pass !== null) { 
             alert("Mật khẩu không đúng! Từ chối truy cập.");
         }
+        focusScannerIfDesktop();
     });
 
     function getLocalTimeString() {
@@ -214,18 +324,56 @@
         updateOfflineUI();
 
         const cmbY = document.getElementById("cmbRYear");
-        cmbY.innerHTML = '<option value="">- Chọn Năm -</option>';
-        for(let y = 2025; y <= 2030; y++) { cmbY.innerHTML += `<option value="${y}">${y}</option>`; }
+        let yearOpts = '<option value="">- Chọn Năm -</option>';
+        for (let y = 2025; y <= 2030; y++) { yearOpts += `<option value="${y}">${y}</option>`; }
+        cmbY.innerHTML = yearOpts;
         
+        // Bổ sung đầy đủ Tuần 01 -> 53 khớp với hàm getVBAWeekNum dịp cuối năm
         const cmbW = document.getElementById("cmbRWeek");
-        cmbW.innerHTML = '<option value="">- Chọn Tuần -</option>';
-        for(let w = 1; w <= 52; w++) { 
+        let weekOpts = '<option value="">- Chọn Tuần -</option>';
+        for (let w = 1; w <= 53; w++) { 
             let ww = w.toString().padStart(2, '0');
-            cmbW.innerHTML += `<option value="${ww}">${ww}</option>`; 
+            weekOpts += `<option value="${ww}">${ww}</option>`; 
         }
+        cmbW.innerHTML = weekOpts;
 
         loadMasterDataFromSharePoint(false);
+        focusScannerIfDesktop();
     };
+
+    // Tự động hút con trỏ về ô quét trên PC khi lỡ click chuột ra vùng trống
+    document.addEventListener("click", (e) => {
+        const combobox = document.getElementById("modelCombobox");
+        if (combobox && !combobox.contains(e.target)) {
+            closeModelDropdown();
+        }
+        if (!isDesktopScannerEnv()) return;
+        const tag = e.target.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("#versionModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.id === "txtMachineId") {
+            return;
+        }
+        const sel = window.getSelection ? window.getSelection().toString() : "";
+        if (!sel) focusScannerIfDesktop();
+    });
+
+    // Global Scanner Catcher trên PC: nếu con trỏ đang rơi ở ngoài (document.body) mà công nhân bóp cò súng quét, tự hứng ngay ký tự đầu tiên vào ô txtBarcode
+    document.addEventListener("keydown", (e) => {
+        if (!isDesktopScannerEnv() || isCameraOpen) return;
+        const modal = document.getElementById("versionModal");
+        if (modal && modal.style.display === "flex") return;
+        const active = document.activeElement;
+        if (active && (active.tagName === "INPUT" || active.tagName === "SELECT" || active.tagName === "TEXTAREA")) return;
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+        const txt = document.getElementById("txtBarcode");
+        if (!txt || txt.disabled) return;
+
+        if (e.key && e.key.length === 1) {
+            txt.focus({ preventScroll: true });
+            txt.value += e.key;
+            e.preventDefault();
+        }
+    });
 
     function buildScanTextWithAim(decodedText, formatName) {
         if (/^][A-Za-z][0-9A-Za-z]/.test(decodedText)) {
@@ -245,8 +393,88 @@
         return aimPrefix + decodedText;
     }
 
+    function triggerImageUpload() {
+        const targetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+        if (targetModel && !checkDataConflict(targetModel)) return;
+        blurInputsOnTouch();
+        document.getElementById("fileBarcode").click();
+    }
+
+    // Chuẩn hóa ảnh độ phân giải lớn + thêm viền trắng (Quiet Zone) khi ảnh gốc chụp quá sát hoặc quá nặng
+    function buildNormalizedImageFile(file, maxDim, highContrast) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(url);
+                try {
+                    let w = img.naturalWidth || img.width;
+                    let h = img.naturalHeight || img.height;
+                    if (!w || !h) { reject(new Error("Ảnh rỗng")); return; }
+                    if (w > maxDim || h > maxDim) {
+                        const ratio = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                    }
+                    const pad = Math.round(Math.max(w, h) * 0.06);
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w + pad * 2;
+                    canvas.height = h + pad * 2;
+                    const ctx = canvas.getContext("2d");
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    if (highContrast) {
+                        ctx.filter = "grayscale(100%) contrast(145%)";
+                    }
+                    ctx.drawImage(img, pad, pad, w, h);
+                    canvas.toBlob((blob) => {
+                        if (!blob) { reject(new Error("Lỗi tạo ảnh đệm")); return; }
+                        resolve(new File([blob], "normalized_scan.jpg", { type: "image/jpeg" }));
+                    }, "image/jpeg", 0.92);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error("Không đọc được file ảnh"));
+            };
+            img.src = url;
+        });
+    }
+
+    async function stopCameraAsync() {
+        const btn = document.getElementById("btnToggleCam");
+        const camBox = document.getElementById("cameraContainer");
+        if (!isCameraOpen || !html5QrCode) return;
+        isCameraBusy = true;
+        btn.innerText = "ĐANG TẮT...";
+        try {
+            await html5QrCode.stop();
+            html5QrCode.clear();
+        } catch (err) {
+            console.warn("Stop camera warning:", err);
+        } finally {
+            camBox.style.display = "none";
+            camBox.classList.remove("scan-hit");
+            btn.innerText = "📷 MỞ CAMERA";
+            btn.classList.remove("active");
+            isCameraOpen = false;
+            isCameraBusy = false;
+            isProcessingCamHit = false;
+            isTorchOn = false;
+            currentVideoTrack = null;
+        }
+    }
+
     async function scanBarcodeFromImage(inputElement) {
         if (!inputElement.files || inputElement.files.length === 0) return;
+        if (typeof Html5Qrcode === "undefined") {
+            alert("Chưa tải được thư viện giải mã ảnh do nghẽn mạng. Vui lòng kiểm tra kết nối mạng và tải lại trang!");
+            inputElement.value = "";
+            return;
+        }
+
         const imageFile = inputElement.files[0];
         const resultBox = document.getElementById("resultBox");
         
@@ -254,102 +482,150 @@
         resultBox.innerText = "⏳ Đang quét và phân tích mã trong ảnh...";
 
         if (isCameraOpen) {
-            document.getElementById("btnToggleCam").click();
-            await new Promise(resolve => setTimeout(resolve, 600));
+            await stopCameraAsync();
         }
 
         if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
 
         try {
-            const decodedResult = await html5QrCode.scanFileV2(imageFile, false);
-            const decodedText = decodedResult.decodedText;
-            
-            playSound('PASS');
+            let decodedResult = null;
+            try {
+                decodedResult = await html5QrCode.scanFileV2(imageFile, false);
+            } catch (firstErr) {
+                // Thử chuẩn hóa lại kích thước + thêm viền trắng Quiet Zone (rất hiệu quả với ảnh 12MP-48MP hoặc ảnh cắt sát tem gửi qua Zalo)
+                try {
+                    const normFile = await buildNormalizedImageFile(imageFile, 1600, false);
+                    decodedResult = await html5QrCode.scanFileV2(normFile, false);
+                } catch (secondErr) {
+                    const contrastFile = await buildNormalizedImageFile(imageFile, 1200, true);
+                    decodedResult = await html5QrCode.scanFileV2(contrastFile, false);
+                }
+            }
 
+            const decodedText = decodedResult.decodedText;
             let formatName = decodedResult.result?.format?.formatName || "";
             let fullScanText = buildScanTextWithAim(decodedText, formatName);
 
             const inputBarcode = document.getElementById("txtBarcode");
             inputBarcode.value = fullScanText;
             
-            setTimeout(() => {
-                processBarcode(fullScanText);
-                inputBarcode.value = "";
-                inputBarcode.focus();
-            }, 100);
+            // Không phát playSound('PASS') sớm ở đây; để processBarcode phát đúng âm PASS / WARN / NG thực tế
+            processBarcode(fullScanText);
+            inputBarcode.value = "";
+            focusScannerIfDesktop();
 
         } catch (err) {
-            playSound('NG');
             showResult("NG", `NG - KHÔNG ĐỌC ĐƯỢC MÃ TỪ ẢNH!\nLỗi: Hình ảnh quá mờ, lóa sáng hoặc không chứa định dạng tem hợp lệ.\nHãy thử chụp lại gần và rõ nét hơn.`);
+            focusScannerIfDesktop();
         } finally {
             inputElement.value = "";
         }
     }
 
+    function toggleContinuousMode() {
+        isContinuousCam = !isContinuousCam;
+        const btn = document.getElementById("btnContinuousCam");
+        btn.innerText = isContinuousCam ? "🔄 Quét liên tục: BẬT" : "🔄 Quét liên tục: TẮT";
+        btn.classList.toggle("continuous-on", isContinuousCam);
+        lastCamScanText = "";
+        lastCamScanTime = 0;
+    }
+
+    function pulseCameraHit() {
+        const camBox = document.getElementById("cameraContainer");
+        camBox.classList.add("scan-hit");
+        setTimeout(() => camBox.classList.remove("scan-hit"), 280);
+    }
+
     function toggleCamera() {
+        if (isCameraBusy) return;
+        if (typeof Html5Qrcode === "undefined") {
+            alert("Chưa tải được thư viện Camera do nghẽn mạng lúc mở trang. Vui lòng kiểm tra mạng và tải lại trang!");
+            return;
+        }
+
         const btn = document.getElementById("btnToggleCam");
         const camBox = document.getElementById("cameraContainer");
 
         if (isCameraOpen) {
-            if (html5QrCode) {
-                btn.innerText = "ĐANG TẮT...";
-                html5QrCode.stop().then(() => {
-                    html5QrCode.clear();
-                    camBox.style.display = "none";
-                    btn.innerText = "📷 MỞ CAMERA";
-                    btn.classList.remove("active");
-                    isCameraOpen = false;
-                    isTorchOn = false;
-                    currentVideoTrack = null;
-                }).catch(err => {
-                    camBox.style.display = "none";
-                    btn.innerText = "📷 MỞ CAMERA";
-                    btn.classList.remove("active");
-                    isCameraOpen = false;
-                });
-            }
+            stopCameraAsync().then(() => {
+                focusScannerIfDesktop();
+            });
         } else {
+            const targetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+            if (targetModel && !checkDataConflict(targetModel)) return;
+            blurInputsOnTouch();
+            closeModelDropdown();
+            isCameraBusy = true;
+            isProcessingCamHit = false;
+            lastCamScanText = "";
+            lastCamScanTime = 0;
+
             camBox.style.display = "block";
             btn.innerText = "ĐANG MỞ...";
             btn.classList.add("active");
 
             if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
 
-            const cameraConfig = { facingMode: "environment" };
+            // Ưu tiên độ phân giải HD giúp bắt nhạy cả mã vạch 1D dài (GS1-128, Code 128) lẫn QR / DataMatrix
+            const cameraConfig = {
+                facingMode: "environment"
+            };
             const scanConfig = {
-                fps: 10,
+                fps: 12,
                 qrbox: (viewfinderWidth, viewfinderHeight) => {
-                    let minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                    return { width: Math.floor(minEdge * 0.75), height: Math.floor(minEdge * 0.75) };
+                    let boxW = Math.floor(viewfinderWidth * 0.86);
+                    let boxH = Math.floor(Math.min(viewfinderHeight * 0.72, boxW));
+                    return { width: Math.max(180, boxW), height: Math.max(140, boxH) };
                 },
-                aspectRatio: 1.0
+                videoConstraints: {
+                    facingMode: "environment",
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
             };
 
             html5QrCode.start(
                 cameraConfig,
                 scanConfig,
                 (decodedText, decodedResult) => {
-                    playSound('PASS');
-
                     let formatName = decodedResult?.result?.format?.formatName || "";
                     let fullScanText = buildScanTextWithAim(decodedText, formatName);
 
+                    if (isContinuousCam) {
+                        const now = Date.now();
+                        // Chống quét trùng lại cùng 1 mã khi tay vẫn đang giữ máy trước tem (cooldown 2.5 giây cho cùng mã)
+                        if (fullScanText === lastCamScanText && (now - lastCamScanTime) < 2500) {
+                            return;
+                        }
+                        lastCamScanText = fullScanText;
+                        lastCamScanTime = now;
+                        pulseCameraHit();
+                        processBarcode(fullScanText);
+                        return;
+                    }
+
+                    if (isProcessingCamHit) return;
+                    isProcessingCamHit = true;
+
                     const inputBarcode = document.getElementById("txtBarcode");
                     inputBarcode.value = fullScanText;
-                    toggleCamera();
-                    
-                    setTimeout(() => { 
-                        processBarcode(fullScanText); 
-                        inputBarcode.value = ""; 
-                        inputBarcode.focus(); 
-                    }, 100);
+                    pulseCameraHit();
+
+                    stopCameraAsync().then(() => {
+                        processBarcode(fullScanText);
+                        inputBarcode.value = "";
+                        focusScannerIfDesktop();
+                    });
                 },
                 () => {}
             ).then(() => {
                 isCameraOpen = true;
+                isCameraBusy = false;
                 btn.innerText = "🛑 ĐÓNG CAMERA";
-                setTimeout(setupHardwareControls, 600);
+                setTimeout(setupHardwareControls, 450);
             }).catch((err) => {
+                isCameraBusy = false;
                 alert("Không mở được Camera!\nLỗi chi tiết: " + (err.message || err));
                 camBox.style.display = "none";
                 btn.innerText = "📷 MỞ CAMERA";
@@ -367,20 +643,25 @@
                 const tracks = stream.getVideoTracks();
                 if (tracks.length > 0) {
                     currentVideoTrack = tracks[0];
-                    const capabilities = currentVideoTrack.getCapabilities();
+                    const capabilities = currentVideoTrack.getCapabilities ? currentVideoTrack.getCapabilities() : {};
 
                     const zoomSlider = document.getElementById("zoomRange");
+                    const zoomValLbl = document.getElementById("zoomVal");
                     if (capabilities.zoom) {
                         zoomSlider.min = capabilities.zoom.min;
                         zoomSlider.max = capabilities.zoom.max;
-                        zoomSlider.step = capabilities.zoom.step;
+                        zoomSlider.step = capabilities.zoom.step || 0.1;
                         zoomSlider.value = capabilities.zoom.min;
+                        zoomValLbl.innerText = parseFloat(capabilities.zoom.min).toFixed(1) + "x";
                         zoomSlider.disabled = false;
                     } else {
+                        zoomSlider.value = 1;
+                        zoomValLbl.innerText = "1.0x";
                         zoomSlider.disabled = true;
                     }
 
                     const btnTorch = document.getElementById("btnTorch");
+                    btnTorch.classList.remove("active");
                     if (!capabilities.torch) {
                         btnTorch.style.opacity = "0.5";
                         btnTorch.innerText = "⚡ Flash (Không hỗ trợ)";
@@ -419,7 +700,7 @@
         setTimeout(() => { indicator.style.display = "none"; }, 800);
 
         try {
-            const capabilities = currentVideoTrack.getCapabilities();
+            const capabilities = currentVideoTrack.getCapabilities ? currentVideoTrack.getCapabilities() : {};
             if (capabilities.focusMode) {
                 currentVideoTrack.applyConstraints({
                     advanced: [{ focusMode: "continuous" }]
@@ -431,7 +712,7 @@
     function toggleTorch() {
         if (!currentVideoTrack) return;
         const btn = document.getElementById("btnTorch");
-        const capabilities = currentVideoTrack.getCapabilities();
+        const capabilities = currentVideoTrack.getCapabilities ? currentVideoTrack.getCapabilities() : {};
 
         if (capabilities.torch) {
             isTorchOn = !isTorchOn;
@@ -466,7 +747,7 @@
             lblSunday.style.display = "none";
             chkSunday.checked = false;
         }
-        document.getElementById("txtBarcode").focus();
+        focusScannerIfDesktop();
     }
 
     function toggleRework() {
@@ -481,28 +762,95 @@
             chkSunday.checked = false;
         }
         toggleReworkPanel();
-        document.getElementById("txtBarcode").focus();
+        focusScannerIfDesktop();
     }
 
     function toggleReworkPanel() {
         document.getElementById("reworkPanel").style.display = document.getElementById("chkRework").checked ? "grid" : "none";
     }
 
+    function unlockAudioContext() {
+        try {
+            if (!audioCtx) {
+                const AudioClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioClass) audioCtx = new AudioClass();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+        } catch (e) {}
+    }
+
     function playSound(type) {
         try {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            unlockAudioContext();
+            if (!audioCtx) return;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.connect(gain);
             gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            let duration = 0.5;
             if (type === 'PASS') {
-                osc.frequency.value = 2000; osc.start(); osc.stop(audioCtx.currentTime + 0.15);
-            } else if(type === 'WARN') {
-                osc.frequency.value = 800; osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+                osc.frequency.value = 2000;
+                duration = 0.15;
+            } else if (type === 'WARN') {
+                osc.frequency.value = 800;
+                duration = 0.3;
             } else {
-                osc.frequency.value = 500; osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+                osc.frequency.value = 500;
+                duration = 0.5;
             }
+            osc.onended = () => {
+                try { osc.disconnect(); gain.disconnect(); } catch (err) {}
+            };
+            osc.start(now);
+            osc.stop(now + duration);
         } catch (e) { console.error("Audio Error:", e); }
+    }
+
+    // Xây dựng chỉ mục Map O(1) ngay khi nhận MasterData để tốc độ tra cứu mỗi phát bắn súng < 0.1ms
+    function rebuildMasterDataIndex(rawArray) {
+        masterDataRAM = Array.isArray(rawArray) ? rawArray : [];
+        masterDataIndex = new Map();
+        modelBranchSummaryMap = new Map();
+
+        const norm = (v) => (v === undefined || v === null) ? "" : v.toString().trim().toUpperCase();
+
+        for (let i = 0; i < masterDataRAM.length; i++) {
+            const row = masterDataRAM[i];
+            if (!row || typeof row !== "object") continue;
+
+            const model = norm(row["Model_Number (Cot C)"]);
+            if (!model) continue;
+
+            const normRow = {
+                branch: norm(row["Branch (Cot B)"]),
+                skuSN: norm(row["SKU SN"]),
+                skuRating: norm(row["SKU Rating (Cot A)"]),
+                model: model,
+                ean: norm(row["EAN_UPC_Code (Cot D)"]),
+                consoleCode: norm(row["Console_Code (Cot E)"]),
+                doc: norm(row["Doc_Version (Cot F)"]),
+                fw: norm(row["Firmware (Cot G)"]),
+                qty: norm(row["Qty (Cot H)"]),
+                prefix: norm(row["Prefix_FC_EMEA (Cot J)"]),
+                gtin: norm(row["GTIN-14 (Cot K)"])
+            };
+
+            let bucket = masterDataIndex.get(model);
+            if (!bucket) {
+                bucket = [];
+                masterDataIndex.set(model, bucket);
+            }
+            bucket.push(normRow);
+
+            if (normRow.branch && !modelBranchSummaryMap.has(model)) {
+                modelBranchSummaryMap.set(model, normRow.branch);
+            }
+        }
+
+        sortedUniqueModels = Array.from(masterDataIndex.keys()).sort();
     }
 
     async function loadMasterDataFromSharePoint(isManual = false) {
@@ -513,9 +861,12 @@
 
         const localCache = localStorage.getItem("CACHED_MASTER_DATA_V2");
         if (localCache && !isManual) {
-            masterDataRAM = JSON.parse(localCache);
-            populateModelDropdown();
-            statusLbl.innerText = `Đã nạp ${masterDataRAM.length} model (Offline Cache)`;
+            try {
+                const parsed = JSON.parse(localCache);
+                rebuildMasterDataIndex(parsed);
+                populateModelDropdown();
+                statusLbl.innerText = `Đã nạp ${masterDataRAM.length} dòng / ${sortedUniqueModels.length} model (Cache)`;
+            } catch (e) { console.warn("Cache parse error:", e); }
         }
 
         try {
@@ -524,10 +875,14 @@
             });
             if (resp.ok) {
                 const data = await resp.json();
-                masterDataRAM = data;
+                rebuildMasterDataIndex(data);
                 localStorage.setItem("CACHED_MASTER_DATA_V2", JSON.stringify(data));
                 populateModelDropdown();
-                statusLbl.innerText = `Cập nhật lúc ${new Date().toLocaleTimeString()} (${data.length} model)`;
+                statusLbl.innerText = `Cập nhật lúc ${new Date().toLocaleTimeString()} (${sortedUniqueModels.length} model)`;
+
+                // Kiểm tra lại xung đột nếu trên màn hình đang chọn sẵn 1 Model
+                const currentModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+                if (currentModel) checkDataConflict(currentModel);
             } else {
                 if (!localCache) statusLbl.innerText = "Lỗi kết nối SharePoint!";
             }
@@ -535,6 +890,8 @@
             console.warn("Lỗi fetch:", err);
             if (!localCache) statusLbl.innerText = "Mất mạng! Không tải được dữ liệu.";
         }
+
+        if (isManual) focusScannerIfDesktop();
     }
 
     function updateOfflineUI() {
@@ -547,39 +904,240 @@
         }
     }
 
+    let isSyncingOffline = false;
     async function syncOfflineLogs() {
-        if (offlineLogsQueue.length === 0) return;
-        let pending = [];
-        for (let i = 0; i < offlineLogsQueue.length; i++) {
-            try {
-                const resp = await fetch(WEBHOOK_LOG_URL, {
-                    method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(offlineLogsQueue[i])
-                });
-                if (!resp.ok) throw new Error("Thất bại");
-            } catch (e) {
-                pending.push(offlineLogsQueue[i]);
+        if (isSyncingOffline || offlineLogsQueue.length === 0) return;
+        isSyncingOffline = true;
+        try {
+            const snapshot = offlineLogsQueue.slice();
+            offlineLogsQueue = [];
+            let failed = [];
+            for (let i = 0; i < snapshot.length; i++) {
+                try {
+                    const resp = await fetch(WEBHOOK_LOG_URL, {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(snapshot[i])
+                    });
+                    if (!resp.ok) throw new Error("Thất bại");
+                } catch (e) {
+                    failed.push(snapshot[i]);
+                }
             }
+            if (failed.length > 0) {
+                offlineLogsQueue = failed.concat(offlineLogsQueue);
+            }
+            localStorage.setItem("OFFLINE_LOGS_QUEUE", JSON.stringify(offlineLogsQueue));
+            updateOfflineUI();
+        } finally {
+            isSyncingOffline = false;
         }
-        offlineLogsQueue = pending;
-        localStorage.setItem("OFFLINE_LOGS_QUEUE", JSON.stringify(offlineLogsQueue));
-        updateOfflineUI();
+    }
+
+    // ======================== COMBOBOX TÌM & CHỌN MODEL MƯỢT TRÊN PC & MOBILE ========================
+    let activeModelIdx = -1;
+    let currentFilteredModels = [];
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function updateModelClearBtn() {
+        const val = document.getElementById("cmbTargetModel").value;
+        document.getElementById("btnClearModel").style.display = val.length > 0 ? "inline-flex" : "none";
     }
 
     function populateModelDropdown() {
-        const dataList = document.getElementById("modelList");
-        dataList.innerHTML = "";
-        
-        const uniqueModels = new Set();
-        masterDataRAM.forEach(row => {
-            const model = (row["Model_Number (Cot C)"] || "").toString().trim().toUpperCase();
-            if (model) uniqueModels.add(model);
-        });
-
-        Array.from(uniqueModels).sort().forEach(m => {
-            dataList.innerHTML += `<option value="${m}">${m}</option>`;
-        });
+        const dropdown = document.getElementById("modelDropdownList");
+        if (dropdown.style.display === "block") {
+            renderModelDropdown(document.getElementById("cmbTargetModel").value);
+        }
     }
+
+    function renderModelDropdown(queryText) {
+        const dropdown = document.getElementById("modelDropdownList");
+        const q = (queryText || "").trim().toUpperCase();
+
+        if (sortedUniqueModels.length === 0) {
+            dropdown.innerHTML = `<div class="model-empty">Chưa có dữ liệu Model (Đang tải MasterData...)</div>`;
+            currentFilteredModels = [];
+            activeModelIdx = -1;
+            return;
+        }
+
+        let startsWithList = [];
+        let includesList = [];
+
+        if (!q) {
+            startsWithList = sortedUniqueModels;
+        } else {
+            for (let i = 0; i < sortedUniqueModels.length; i++) {
+                const m = sortedUniqueModels[i];
+                if (m.startsWith(q)) startsWithList.push(m);
+                else if (m.includes(q)) includesList.push(m);
+            }
+        }
+
+        currentFilteredModels = startsWithList.concat(includesList);
+        activeModelIdx = -1;
+
+        if (currentFilteredModels.length === 0) {
+            dropdown.innerHTML = `<div class="model-empty">Không tìm thấy Model khớp với "${escapeHtml(q)}"</div>`;
+            return;
+        }
+
+        // Giới hạn hiển thị tối đa 150 dòng đầu giúp cuộn mượt 60fps trên mọi điện thoại
+        const renderLimit = Math.min(currentFilteredModels.length, 150);
+        let htmlParts = [];
+        for (let i = 0; i < renderLimit; i++) {
+            const m = currentFilteredModels[i];
+            let labelHtml = escapeHtml(m);
+            if (q) {
+                const pos = m.indexOf(q);
+                if (pos !== -1) {
+                    labelHtml = escapeHtml(m.slice(0, pos)) + "<mark>" + escapeHtml(m.slice(pos, pos + q.length)) + "</mark>" + escapeHtml(m.slice(pos + q.length));
+                }
+            }
+            const branchTag = modelBranchSummaryMap.get(m) || "";
+            const tagHtml = branchTag ? `<span class="model-option-tag">${escapeHtml(branchTag)}</span>` : "";
+            htmlParts.push(`<div class="model-option" data-idx="${i}"><span class="model-option-name">${labelHtml}</span>${tagHtml}</div>`);
+        }
+        if (currentFilteredModels.length > renderLimit) {
+            htmlParts.push(`<div class="model-empty">Gõ thêm ký tự để lọc tiếp (+${currentFilteredModels.length - renderLimit} model khác)...</div>`);
+        }
+        dropdown.innerHTML = htmlParts.join("");
+    }
+
+    function openModelDropdown(filterByCurrentInput = true) {
+        const dropdown = document.getElementById("modelDropdownList");
+        const q = filterByCurrentInput ? document.getElementById("cmbTargetModel").value : "";
+        renderModelDropdown(q);
+        dropdown.style.display = "block";
+    }
+
+    function closeModelDropdown() {
+        const dropdown = document.getElementById("modelDropdownList");
+        dropdown.style.display = "none";
+        activeModelIdx = -1;
+    }
+
+    function toggleModelDropdown(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const dropdown = document.getElementById("modelDropdownList");
+        if (dropdown.style.display === "block") {
+            closeModelDropdown();
+        } else {
+            // Bấm nút mũi tên ▾ luôn xổ toàn bộ danh sách để dễ chọn lại Model khác
+            openModelDropdown(false);
+            if (isDesktopScannerEnv()) {
+                document.getElementById("cmbTargetModel").focus();
+            }
+        }
+    }
+
+    function resetScanFeedbackOnModelChange() {
+        currentIdealFormat = "";
+        document.getElementById("btnCopyFormat").style.display = "none";
+        const box = document.getElementById("resultBox");
+        box.innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
+        box.className = "";
+    }
+
+    function selectModelValue(val) {
+        const modelInput = document.getElementById("cmbTargetModel");
+        const prevVal = modelInput.dataset.committedModel || "";
+        const nextVal = val.trim().toUpperCase();
+        modelInput.value = nextVal;
+        modelInput.dataset.committedModel = nextVal;
+        updateModelClearBtn();
+        closeModelDropdown();
+
+        if (nextVal !== prevVal) {
+            resetScanFeedbackOnModelChange();
+        }
+
+        if (checkDataConflict(modelInput.value)) {
+            if (isDesktopScannerEnv()) {
+                document.getElementById("txtBarcode").focus();
+            } else {
+                modelInput.blur();
+            }
+        } else {
+            modelInput.blur();
+        }
+    }
+
+    function clearTargetModel(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const modelInput = document.getElementById("cmbTargetModel");
+        modelInput.value = "";
+        modelInput.dataset.committedModel = "";
+        updateModelClearBtn();
+        resetScanFeedbackOnModelChange();
+        checkDataConflict("");
+        openModelDropdown(false);
+        modelInput.focus();
+    }
+
+    function highlightModelOption(newIdx) {
+        const dropdown = document.getElementById("modelDropdownList");
+        const items = dropdown.querySelectorAll(".model-option");
+        if (items.length === 0) return;
+        if (newIdx < 0) newIdx = items.length - 1;
+        if (newIdx >= items.length) newIdx = 0;
+        items.forEach((el, idx) => el.classList.toggle("active", idx === newIdx));
+        activeModelIdx = newIdx;
+        items[newIdx].scrollIntoView({ block: "nearest" });
+    }
+
+    document.getElementById("modelDropdownList").addEventListener("pointerdown", function(e) {
+        const opt = e.target.closest(".model-option");
+        if (!opt) return;
+        e.preventDefault();
+        const idx = parseInt(opt.getAttribute("data-idx"), 10);
+        if (!isNaN(idx) && currentFilteredModels[idx]) {
+            selectModelValue(currentFilteredModels[idx]);
+        }
+    });
+
+    const modelInput = document.getElementById("cmbTargetModel");
+    modelInput.addEventListener("focus", function() {
+        updateModelClearBtn();
+        openModelDropdown(true);
+    });
+    modelInput.addEventListener("input", function() {
+        updateModelClearBtn();
+        openModelDropdown(true);
+    });
+    modelInput.addEventListener("change", function() {
+        updateModelClearBtn();
+        checkDataConflict(this.value.trim().toUpperCase());
+    });
+    modelInput.addEventListener("keydown", function(e) {
+        const dropdown = document.getElementById("modelDropdownList");
+        const isOpen = dropdown.style.display === "block";
+
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!isOpen) openModelDropdown(true);
+            highlightModelOption(activeModelIdx + 1);
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!isOpen) openModelDropdown(true);
+            highlightModelOption(activeModelIdx - 1);
+        } else if (e.key === "Escape") {
+            closeModelDropdown();
+        } else if (e.key === "Enter" || e.keyCode === 13) {
+            e.preventDefault();
+            if (isOpen && activeModelIdx >= 0 && currentFilteredModels[activeModelIdx]) {
+                selectModelValue(currentFilteredModels[activeModelIdx]);
+            } else if (isOpen && currentFilteredModels.length === 1 && this.value.trim() !== "") {
+                selectModelValue(currentFilteredModels[0]);
+            } else {
+                selectModelValue(this.value);
+            }
+        }
+    });
+
     setInterval(() => { loadMasterDataFromSharePoint(false); syncOfflineLogs(); }, 10 * 60 * 1000);
 
     function isAllDigits(str) { return /^\d+$/.test(str); }
@@ -591,18 +1149,84 @@
         return parseInt(s, 10);
     }
 
+    // ======================== KHÔI PHỤC BỘ GÕ TIẾNG VIỆT TELEX (UNIKEY / EVKEY) TRIỆT ĐỂ ========================
+    const TELEX_CHAR_MAP = {
+        "Á":"AS","À":"AF","Ả":"AR","Ã":"AX","Ạ":"AJ",
+        "á":"as","à":"af","ả":"ar","ã":"ax","ạ":"aj",
+        "Ă":"AW","Ắ":"AWS","Ằ":"AWF","Ẳ":"AWR","Ẵ":"AWX","Ặ":"AWJ",
+        "ă":"aw","ắ":"aws","ằ":"awf","ẳ":"awr","ẵ":"awx","ặ":"awj",
+        "Â":"AA","Ấ":"AAS","Ầ":"AAF","Ẩ":"AAR","Ẫ":"AAX","Ậ":"AAJ",
+        "â":"aa","ấ":"aas","ầ":"aaf","ẩ":"aar","ẫ":"aax","ậ":"aaj",
+        "Đ":"DD","đ":"dd",
+        "É":"ES","È":"EF","Ẻ":"ER","Ẽ":"EX","Ẹ":"EJ",
+        "é":"es","è":"ef","ẻ":"er","ẽ":"ex","ẹ":"ej",
+        "Ê":"EE","Ế":"EES","Ề":"EEF","Ể":"EER","Ễ":"EEX","Ệ":"EEJ",
+        "ê":"ee","ế":"ees","ề":"eef","ể":"eer","ễ":"eex","ệ":"eej",
+        "Í":"IS","Ì":"IF","Ỉ":"IR","Ĩ":"IX","Ị":"IJ",
+        "í":"is","ì":"if","ỉ":"ir","ĩ":"ix","ị":"ij",
+        "Ó":"OS","Ò":"OF","Ỏ":"OR","Õ":"OX","Ọ":"OJ",
+        "ó":"os","ò":"of","ỏ":"or","õ":"ox","ọ":"oj",
+        "Ô":"OO","Ố":"OOS","Ồ":"OOF","Ổ":"OOR","Ỗ":"OOX","Ộ":"OOJ",
+        "ô":"oo","ố":"oos","ồ":"oof","ổ":"oor","ỗ":"oox","ộ":"ooj",
+        "Ơ":"OW","Ớ":"OWS","Ờ":"OWF","Ở":"OWR","Ỡ":"OWX","Ợ":"OWJ",
+        "ơ":"ow","ớ":"ows","ờ":"owf","ở":"owr","ỡ":"owx","ợ":"owj",
+        "Ú":"US","Ù":"UF","Ủ":"UR","Ũ":"UX","Ụ":"UJ",
+        "ú":"us","ù":"uf","ủ":"ur","ũ":"ux","ụ":"uj",
+        "Ư":"W","Ứ":"UWS","Ừ":"UWF","Ử":"UWR","Ữ":"UWX","Ự":"UWJ",
+        "ư":"w","ứ":"uws","ừ":"uwf","ử":"uwr","ữ":"uwx","ự":"uwj",
+        "Ý":"YS","Ỳ":"YF","Ỷ":"YR","Ỹ":"YX","Ỵ":"YJ",
+        "ý":"ys","ỳ":"yf","ỷ":"yr","ỹ":"yx","ỵ":"yj"
+    };
+
     function restoreTelex(s) {
         if (!s) return "";
-        if (s.charAt(0) === 'ư' || s.charAt(0) === 'Ư') s = "]" + s.substring(1);
-        
-        let map = {
-            "ỵ": "YRF", "ỷ": "YRJ", "ỹ": "YR", "Ý": "YRS", "ỷ": "YRX", "ỵ": "YRF", "ỷ": "YRJ", "ỹ": "YR", "ý": "yrs", "ỷ": "yrx",
-            "Đ": "DD", "đ": "dd", "Ê": "EE", "ê": "ee", "Â": "AA", "â": "aa", "Ô": "OO", "ô": "oo", "Ă": "AW", "ă": "aw"
-        };
-        for (let key in map) { s = s.split(key).join(map[key]); }
-        s = s.replace(/ĂMG/g, "EMRG").replace(/ĂM/g, "EMR").replace(/ỄMG/g, "EMRG").replace(/ỄM/g, "EMR");
-        s = s.replace(/ămg/g, "emrg").replace(/ẽmg/g, "emrg");
-        return s;
+        // Nếu hoàn toàn là ký tự ASCII thuần thì trả về nguyên gốc ngay (tránh biến đổi nhầm khi Unikey đã tắt)
+        if (!/[^\x00-\x7F]/.test(s)) {
+            document.getElementById("telexNotice").style.display = "none";
+            return s;
+        }
+
+        document.getElementById("telexNotice").style.display = "block";
+
+        // 1. Tách và khôi phục tiền tố AIM ID ở đầu chuỗi khi phím ']' bị Unikey biến thành 'ư' / 'Ư' (hỗ trợ cả trường hợp nhiều AIM ID liên tiếp)
+        let aimPart = "";
+        let body = s;
+        while (/^(?:\]|ư|Ư)[A-Za-z][0-9A-Za-z]/.test(body)) {
+            aimPart += "]" + body.substring(1, 3);
+            body = body.substring(3);
+        }
+
+        // 2. Xử lý riêng cho mã KA FORMAT 10 ký tự (YR + Mã Năm E/F/G/H/J/K + 7 chữ số):
+        // Khi bật Unikey Telex: Y+R -> Ỷ; gõ tiếp F (2026) -> Ỳ; gõ tiếp J (2029) -> Ỵ; gõ tiếp S -> Ý; gõ tiếp X -> Ỹ
+        body = body
+            .replace(/^Ỳ(\d{7})$/, "YRF$1").replace(/^ỳ(\d{7})$/, "yrf$1")
+            .replace(/^Ỵ(\d{7})$/, "YRJ$1").replace(/^ỵ(\d{7})$/, "yrj$1")
+            .replace(/^Ý(\d{7})$/, "YRS$1").replace(/^ý(\d{7})$/, "yrs$1")
+            .replace(/^Ỹ(\d{7})$/, "YRX$1").replace(/^ỹ(\d{7})$/, "yrx$1")
+            .replace(/^Ỷ([A-Za-z]\d{7})$/, "YR$1").replace(/^ỷ([A-Za-z]\d{7})$/, "yr$1");
+
+        // 3. Khôi phục các cụm bỏ dấu tự do qua phụ âm (VD: E+M+R+G -> ẺMG trong Unikey Telex)
+        body = body
+            .replace(/ẺMG/g, "EMRG").replace(/ẻmg/g, "emrg")
+            .replace(/ẺM/g, "EMR").replace(/ẻm/g, "emr")
+            .replace(/ĂMG/g, "EMRG").replace(/ămg/g, "emrg").replace(/ĂM/g, "EMR")
+            .replace(/ỄMG/g, "EMRG").replace(/ẽmg/g, "emrg").replace(/ỄM/g, "EMR");
+
+        // 4. Khôi phục toàn bộ nguyên âm / phụ âm tiếng Việt còn lại theo bảng Telex chuẩn
+        let out = "";
+        for (let i = 0; i < body.length; i++) {
+            const ch = body[i];
+            out += (TELEX_CHAR_MAP[ch] !== undefined) ? TELEX_CHAR_MAP[ch] : ch;
+        }
+
+        // 5. Nếu là link URL (như PPWR QR: https://www.qr.ryobitools.eu/... hoặc aeg-powertools.eu/...),
+        // trong Telex gõ 'www' bị gom thành 'ww' và 'powertools' có thể bị bỏ dấu tự do thành 'pởetôls' -> chuẩn hóa lại chuẩn URL
+        if (/^https?:\/\//i.test(out)) {
+            out = out.replace(/^(https?:\/\/)(?:ww|wW|Ww|WW)\./, "$1www.")
+                     .replace(/powretools/gi, "powertools");
+        }
+
+        return aimPart + out;
     }
 
     function getVBAWeekNum(d) {
@@ -636,66 +1260,69 @@
     }
 
     function checkDataConflict(targetModel) {
-        if (!targetModel) return true;
-        let matchedRows = masterDataRAM.filter(r => (r["Model_Number (Cot C)"] || "").toString().trim().toUpperCase() === targetModel);
-        if (matchedRows.length === 0) return true;
+        const txtInput = document.getElementById("txtBarcode");
+        if (!targetModel) {
+            txtInput.disabled = false;
+            txtInput.placeholder = "Chờ tín hiệu súng quét hoặc mở camera...";
+            let currentBoxText = document.getElementById("resultBox").innerText;
+            if (currentBoxText.includes("CẢNH BÁO DỮ LIỆU")) {
+                document.getElementById("resultBox").innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
+                document.getElementById("resultBox").className = "";
+            }
+            return true;
+        }
+
+        const matchedRows = masterDataIndex.get(targetModel) || [];
+        if (matchedRows.length === 0) {
+            txtInput.disabled = false;
+            txtInput.placeholder = "Chờ tín hiệu súng quét hoặc mở camera...";
+            let currentBoxText = document.getElementById("resultBox").innerText;
+            if (currentBoxText.includes("CẢNH BÁO DỮ LIỆU")) {
+                document.getElementById("resultBox").innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
+                document.getElementById("resultBox").className = "";
+            }
+            return true;
+        }
 
         let markets = new Set();
         let rowInfo = [];
-        matchedRows.forEach(r => {
-            let branch = (r["Branch (Cot B)"] || "").toString().trim().toUpperCase();
-            if (branch) {
-                let m = getMarketFromBranchStr(branch);
+        for (let i = 0; i < matchedRows.length; i++) {
+            const r = matchedRows[i];
+            if (r.branch) {
+                let m = getMarketFromBranchStr(r.branch);
                 if (m) {
                     markets.add(m);
-                    let skuStr = r["SKU SN"] || r["SKU Rating (Cot A)"] || "N/A";
-                    rowInfo.push(`+ [${branch}] - SKU: ${skuStr}`);
+                    let skuStr = r.skuSN || r.skuRating || "N/A";
+                    rowInfo.push(`+ [${r.branch}] - SKU: ${skuStr}`);
                 }
             }
-        });
+        }
 
-        const txtInput = document.getElementById("txtBarcode");
         if (markets.size > 1) {
             showResult("NG", `[CẢNH BÁO DỮ LIỆU MASTERDATA]\nModel [${targetModel}] đang bị khai báo xung đột thị trường!\n\nPhát hiện:\n${rowInfo.join("\n")}\n\n⛔ HỆ THỐNG ĐÃ KHÓA THAO TÁC!\nVui lòng báo Admin kiểm tra lại MasterData!`);
             txtInput.disabled = true;
             txtInput.placeholder = "ĐÃ KHÓA QUÉT - LỖI MASTERDATA!";
-            playSound("WARN");
             return false;
         } else {
             txtInput.disabled = false;
             txtInput.placeholder = "Chờ tín hiệu súng quét hoặc mở camera...";
             let currentBoxText = document.getElementById("resultBox").innerText;
             if (currentBoxText.includes("CẢNH BÁO DỮ LIỆU")) {
-                showResult("PASS", "SẴN SÀNG CHỜ QUÉT MÃ...");
+                document.getElementById("resultBox").innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
                 document.getElementById("resultBox").className = "";
             }
             return true;
         }
     }
 
-    const modelInput = document.getElementById("cmbTargetModel");
-    modelInput.addEventListener("change", function() {
-        this.blur();
-        if (checkDataConflict(this.value.trim().toUpperCase())) {
-            document.getElementById("txtBarcode").focus();
-        }
-    });
-    modelInput.addEventListener("keydown", function(e) {
-        if (e.key === "Enter" || e.keyCode === 13) {
-            e.preventDefault();
-            this.blur();
-            if (checkDataConflict(this.value.trim().toUpperCase())) {
-                document.getElementById("txtBarcode").focus();
-            }
-        }
-    });
-
     const txtInput = document.getElementById("txtBarcode");
     txtInput.addEventListener("keydown", function(e) {
         if (e.key === "Enter" || e.keyCode === 13 || e.keyCode === 9 || e.keyCode === 10) {
             e.preventDefault();
-            processBarcode(this.value);
+            if (!this.value) return;
+            const val = this.value;
             this.value = "";
+            processBarcode(val);
         }
     });
 
@@ -734,11 +1361,12 @@
         let okDetails = "";
         let targetYear = "";
         
-        let masterDataError = false;
         let modelsFound = 0;
         let isAnyRowPass = false;
-        let firstRowErrDetails = "";
-        let listAllowedEAN = [], listAllowedGTIN = [], listAllowedGS1GTIN = [];
+        let bestRowErrDetails = "";
+        let bestRowMatchScore = -1;
+        let listAllowedEAN = [], listAllowedGTIN = [], listAllowedGS1GTIN = [], listAllowedSKUs = [];
+        let seenEAN = new Set(), seenGTIN = new Set(), seenSKU = new Set();
         let m_Branch = "", m_SKU_SN = "", m_SKU_Rating = "", m_Model = "", m_EAN = "", m_Console = "", m_Doc = "", m_FW = "", m_Qty = "", m_Prefix = "", m_GTIN = "";
         
         let templateRaw = "";
@@ -755,6 +1383,11 @@
         btnCopy.style.display = "none";
         resultBox.className = "";
         if (!rawScan) return;
+
+        // Chốt chặn an toàn ở mọi luồng (Súng quét, Camera, Tải ảnh) nếu Model đang bị xung đột thị trường trên MasterData
+        if (targetModel && !checkDataConflict(targetModel)) {
+            return;
+        }
 
         const isRework = document.getElementById("chkRework").checked;
         const isNextShift = document.getElementById("chkNextShift").checked;
@@ -896,11 +1529,14 @@
             }
         }
 
-        let isTargetRU = masterDataRAM.some(r =>
-            (r["Model_Number (Cot C)"] || "").toString().trim().toUpperCase() === targetModel &&
-            (r["Branch (Cot B)"] || "").toString().trim().toUpperCase().includes("RU") &&
-            !(r["Branch (Cot B)"] || "").toString().trim().toUpperCase().includes("KA")
+        const matchedRows = masterDataIndex.get(targetModel) || [];
+        modelsFound = matchedRows.length;
+
+        let isTargetRU = matchedRows.some(r =>
+            r.branch.includes("RU") && !r.branch.includes("KA")
         );
+        let isTargetCPT = matchedRows.some(r => r.branch.includes("CPT"));
+        let isTargetFC = matchedRows.some(r => r.branch.includes("FC"));
 
         isCptOrFcPrefix = (coreBarcode.startsWith("VZ") || coreBarcode.startsWith("RG"));
 
@@ -917,7 +1553,7 @@
         } else if (isITF14ShippingMark) {
             branchName = "SHIPPING MARK (ITF-14)";
         } else if (isKASKU) {
-            // Khong lam gi, da set branchName o tren
+            // Đã set branchName = "KA SKU" ở trên
         } else if (coreBarcode.startsWith("V-")) {
             branchName = "FC THA";
             if (numP !== 1 || hasPipe || !/^V-\d{6}-\d{2}-\d{2}-\d{5}$/.test(coreBarcode)) isFormatError = true;
@@ -961,7 +1597,7 @@
                         branchName = "CPT US RATING";
                     } else {
                         if (coreBarcode.startsWith("RG")) {
-                            branchName = "FC US RATING"; 
+                            branchName = (isTargetCPT && !isTargetFC) ? "CPT US RATING" : "FC US RATING"; 
                         } else {
                             branchName = "CPT US RATING";
                         }
@@ -1192,30 +1828,52 @@
             } else if (!skipDayCheck) { isPass = false; errDetails += "[-] Thiếu thông tin Ca trên tem.\n"; }
         }
 
-        let matchedRows = masterDataRAM.filter(r => (r["Model_Number (Cot C)"] || "").toString().trim().toUpperCase() === targetModel);
-        modelsFound = matchedRows.length;
+        // Thu thập trước danh sách EAN / GTIN / SKU hợp lệ (khử trùng lặp cho Combo Kit)
+        for (let k = 0; k < modelsFound; k++) {
+            const r = matchedRows[k];
+            if (r.ean && !seenEAN.has(r.ean)) {
+                seenEAN.add(r.ean);
+                listAllowedEAN.push(`[${r.ean}]`);
+                listAllowedGS1GTIN.push(`[0${r.ean}]`);
+            }
+            if (r.gtin && !seenGTIN.has(r.gtin)) {
+                seenGTIN.add(r.gtin);
+                listAllowedGTIN.push(`[${r.gtin}]`);
+            }
+            const rowExpSKU = isKASKU ? r.skuSN : ((branchName === "FC EMEA RATING") ? (r.skuRating || r.skuSN) : (branchName.includes("RATING") ? r.skuRating : r.skuSN));
+            if (rowExpSKU && !seenSKU.has(rowExpSKU)) {
+                seenSKU.add(rowExpSKU);
+                listAllowedSKUs.push(`[${rowExpSKU}]`);
+            }
+        }
 
         for (let j = 0; j < modelsFound; j++) {
-            let row = matchedRows[j];
-            let tempErr = ""; let tempPass = true;
+            const row = matchedRows[j];
+            let tempErr = "";
+            let tempPass = true;
+            let rowScore = 0;
 
-            let t_m_Branch = (row["Branch (Cot B)"] || "").toString().trim().toUpperCase();
-            let t_m_SKU_SN = (row["SKU SN"] || "").toString().trim().toUpperCase();
-            let t_m_SKU_Rating = (row["SKU Rating (Cot A)"] || "").toString().trim().toUpperCase();
-            let t_m_Model = (row["Model_Number (Cot C)"] || "").toString().trim().toUpperCase();
-            let t_m_EAN = (row["EAN_UPC_Code (Cot D)"] || "").toString().trim().toUpperCase();
-            let t_m_Console = (row["Console_Code (Cot E)"] || "").toString().trim().toUpperCase();
-            let t_m_Doc = (row["Doc_Version (Cot F)"] || "").toString().trim().toUpperCase();
-            let t_m_FW = (row["Firmware (Cot G)"] || "").toString().trim().toUpperCase();
-            let t_m_Qty = (row["Qty (Cot H)"] || "").toString().trim().toUpperCase();
-            let t_m_Prefix = (row["Prefix_FC_EMEA (Cot J)"] || "").toString().trim().toUpperCase();
-            let t_m_GTIN = (row["GTIN-14 (Cot K)"] || "").toString().trim().toUpperCase();
+            let t_m_Branch = row.branch;
+            let t_m_SKU_SN = row.skuSN;
+            let t_m_SKU_Rating = row.skuRating;
+            let t_m_Model = row.model;
+            let t_m_EAN = row.ean;
+            let t_m_Console = row.consoleCode;
+            let t_m_Doc = row.doc;
+            let t_m_FW = row.fw;
+            let t_m_Qty = row.qty;
+            let t_m_Prefix = row.prefix;
+            let t_m_GTIN = row.gtin;
 
-            if (t_m_EAN) {
-                listAllowedEAN.push(`[${t_m_EAN}]`);
-                listAllowedGS1GTIN.push(`[0${t_m_EAN}]`);
-            }
-            if (t_m_GTIN) listAllowedGTIN.push(`[${t_m_GTIN}]`);
+            // Tính điểm tương đồng để khi Combo Kit có nhiều dòng SKU bị lỗi chi tiết (Console/FW/Qty...),
+            // hệ thống sẽ báo đúng lỗi & gợi ý đúng cấu trúc của chính dòng SKU đang quét thay vì luôn ép về dòng đầu tiên
+            let expectedSKUForRow = (branchName === "FC EMEA RATING") ? (t_m_SKU_Rating || t_m_SKU_SN) : (branchName.includes("RATING") ? t_m_SKU_Rating : t_m_SKU_SN);
+            if (t_SKU && expectedSKUForRow && t_SKU === expectedSKUForRow) rowScore += 100;
+            if (isGS1128 && t_m_EAN && gs1_GTIN === ("0" + t_m_EAN)) rowScore += 60;
+            if (t_EAN && t_m_EAN && t_EAN === t_m_EAN) rowScore += 50;
+            if (t_Prefix && t_m_Prefix && t_Prefix === t_m_Prefix) rowScore += 30;
+            if (t_Console && t_m_Console && t_Console === t_m_Console) rowScore += 20;
+            if (t_m_Branch && getMarketFromBranchStr(t_m_Branch) === getMarketFromBranchStr(branchName)) rowScore += 10;
 
             if (isPPWRQR) {
                 let modelMarket = getMarketFromBranchStr(t_m_Branch);
@@ -1270,12 +1928,11 @@
                 if (!t_m_SKU_SN) { tempPass = false; tempErr += "[-] MasterData chưa khai báo SKU SN cho Model này.\n"; }
                 else if (rawText !== t_m_SKU_SN) { tempPass = false; tempErr += `[-] Mã KA SKU sai: Quét [${rawText}] -> MasterData yêu cầu [${t_m_SKU_SN}]\n`; }
             } else {
-                // CHỐT CHẶN CHÉO THỊ TRƯỜNG TỪ CỘT C
+                // CHỐT CHẶN CHÉO THỊ TRƯỜNG TỪ CỘT B
                 if (t_m_Branch !== "") {
                     let modelMarket = getMarketFromBranchStr(t_m_Branch);
                     let scanMarket = getMarketFromBranchStr(branchName);
                     
-                    // Ghép thêm tên nhà máy (FC / CPT) vào trước thị trường
                     let scanPlant = branchName.includes("CPT") ? "CPT " : (branchName.includes("FC") ? "FC " : "");
                     let scanBranch = (scanMarket === "KA") ? "KA" : (scanPlant + scanMarket).trim();
                     
@@ -1307,8 +1964,14 @@
                 }
                 
                 if (t_SKU) {
-                    let expectedSKU = (branchName === "FC EMEA RATING") ? (t_m_SKU_Rating || t_m_SKU_SN) : (branchName.includes("RATING") ? t_m_SKU_Rating : t_m_SKU_SN);
-                    if (expectedSKU && t_SKU !== expectedSKU) { tempPass = false; tempErr += `[-] SKU sai: In [${t_SKU}] -> Đúng là [${expectedSKU}]\n`; }
+                    if (expectedSKUForRow && t_SKU !== expectedSKUForRow) {
+                        tempPass = false;
+                        if (modelsFound > 1 && listAllowedSKUs.length > 1) {
+                            tempErr += `[-] SKU sai: In [${t_SKU}] -> Combo Kit chấp nhận: ${listAllowedSKUs.join(", ")}\n`;
+                        } else {
+                            tempErr += `[-] SKU sai: In [${t_SKU}] -> Đúng là [${expectedSKUForRow}]\n`;
+                        }
+                    }
                 } else if (!["FC US SN", "FC ANZ SN", "FC EMEA SN", "FC THA", "CPT US SN", "CPT ANZ SN", "KA FORMAT"].includes(branchName)) {
                     tempPass = false; tempErr += "[-] Thiếu SKU trên tem.\n";
                 }
@@ -1335,8 +1998,9 @@
                 m_Branch = t_m_Branch; m_SKU_SN = t_m_SKU_SN; m_SKU_Rating = t_m_SKU_Rating; m_Model = t_m_Model; m_EAN = t_m_EAN;
                 m_Console = t_m_Console; m_Doc = t_m_Doc; m_FW = t_m_FW; m_Qty = t_m_Qty; m_Prefix = t_m_Prefix; m_GTIN = t_m_GTIN;
                 break;
-            } else if (j === 0) {
-                firstRowErrDetails = tempErr;
+            } else if (rowScore > bestRowMatchScore) {
+                bestRowMatchScore = rowScore;
+                bestRowErrDetails = tempErr;
                 m_Branch = t_m_Branch; m_SKU_SN = t_m_SKU_SN; m_SKU_Rating = t_m_SKU_Rating; m_Model = t_m_Model; m_EAN = t_m_EAN;
                 m_Console = t_m_Console; m_Doc = t_m_Doc; m_FW = t_m_FW; m_Qty = t_m_Qty; m_Prefix = t_m_Prefix; m_GTIN = t_m_GTIN;
             }
@@ -1344,14 +2008,15 @@
 
         if (modelsFound > 0) {
             if (!isAnyRowPass) {
-                isPass = false; masterDataError = true;
-                if (isSingleRetailBarcode && modelsFound > 1) errDetails += `[-] Mã EAN/UPC trên hộp sai! Combo Kit chấp nhận các mã: ${listAllowedEAN.join(", ")}\n`;
-                else if (isITF14ShippingMark && modelsFound > 1) errDetails += `[-] Mã GTIN-14 sai! Combo Kit chấp nhận các mã: ${listAllowedGTIN.join(", ")}\n`;
-                else if (isGS1128 && modelsFound > 1 && firstRowErrDetails.includes("AI (02) sai") && !firstRowErrDetails.includes("Q'ty") && listAllowedGS1GTIN.length > 0) errDetails += `[-] AI (02) sai! Combo Kit chấp nhận các mã (0+EAN-13): ${listAllowedGS1GTIN.join(", ")}\n`;
-                else errDetails += firstRowErrDetails;
+                isPass = false;
+                if (isSingleRetailBarcode && listAllowedEAN.length > 1) errDetails += `[-] Mã EAN/UPC trên hộp sai! Combo Kit chấp nhận các mã: ${listAllowedEAN.join(", ")}\n`;
+                else if (isITF14ShippingMark && listAllowedGTIN.length > 1) errDetails += `[-] Mã GTIN-14 sai! Combo Kit chấp nhận các mã: ${listAllowedGTIN.join(", ")}\n`;
+                else if (isKASKU && listAllowedSKUs.length > 1) errDetails += `[-] Mã KA SKU sai! Combo Kit chấp nhận các mã: ${listAllowedSKUs.join(", ")}\n`;
+                else if (isGS1128 && listAllowedGS1GTIN.length > 1 && bestRowErrDetails.includes("AI (02) sai") && !bestRowErrDetails.includes("Q'ty")) errDetails += `[-] AI (02) sai! Combo Kit chấp nhận các mã (0+EAN-13): ${listAllowedGS1GTIN.join(", ")}\n`;
+                else errDetails += bestRowErrDetails;
             }
         } else {
-            isPass = false; masterDataError = true; errDetails += `[?] Không tìm thấy Model [${targetModel}] trong MasterData.\n`;
+            isPass = false; errDetails += `[?] Không tìm thấy Model [${targetModel}] trong MasterData.\n`;
         }
 
         if (isPPWRQR) {
@@ -1376,7 +2041,7 @@
             }
         } else if (isSingleRetailBarcode) templateRaw = (listAllowedEAN.length > 0) ? `Yêu cầu mã hộp phải là: ${listAllowedEAN.join(", ")}` : "Chưa khai báo EAN/UPC trong MasterData!";
         else if (isITF14ShippingMark) templateRaw = (listAllowedGTIN.length > 0) ? `Yêu cầu mã Shipping Mark phải là: ${listAllowedGTIN.join(", ")}` : "Chưa khai báo GTIN-14 trong MasterData!";
-        else if (isKASKU) templateRaw = m_SKU_SN ? `Yêu cầu mã SKU phải là: [${m_SKU_SN}]` : "Chưa khai báo SKU SN trong MasterData!";
+        else if (isKASKU) templateRaw = (listAllowedSKUs.length > 0) ? `Yêu cầu mã SKU phải là: ${listAllowedSKUs.join(", ")}` : "Chưa khai báo SKU SN trong MasterData!";
         else {
             let suggestBranch = branchName;
             if (m_Branch) {
@@ -1577,7 +2242,26 @@
 
     function copyFormat() {
         if (!currentIdealFormat) return;
-        navigator.clipboard.writeText(currentIdealFormat).then(() => { alert("Đã copy cấu trúc chuẩn:\n" + currentIdealFormat); });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(currentIdealFormat).then(() => {
+                alert("Đã copy cấu trúc chuẩn:\n" + currentIdealFormat);
+                focusScannerIfDesktop();
+            }).catch(() => fallbackCopyText(currentIdealFormat));
+        } else {
+            fallbackCopyText(currentIdealFormat);
+        }
+    }
+
+    function fallbackCopyText(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); alert("Đã copy cấu trúc chuẩn:\n" + text); } catch (e) {}
+        document.body.removeChild(ta);
+        focusScannerIfDesktop();
     }
 
     async function sendWebhookLog(model, scan, result, details) {
@@ -1586,7 +2270,7 @@
             model: model, 
             barcode: scan, 
             result: result, 
-            version: "WEB-MOBILE-V1.6", 
+            version: "WEB-MOBILE-V1.7", 
             details: details,
             pcname: currentMachineID 
         };
