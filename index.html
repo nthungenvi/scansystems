@@ -19,9 +19,15 @@
         .btn-sync { background: #008cba; color: white; border: none; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; white-space: nowrap; }
         .btn-sync:hover { background: #007399; }
         .btn-sync:active { background: #005f7a; }
-        .advanced-controls { background: #444; padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #555; }
+        .advanced-controls { background: #444; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; border: 1.5px solid #555; transition: border-color 0.2s ease, background-color 0.2s ease; }
+        .advanced-controls.mode-active { border-color: #ff9800; background: #4d3b22; }
+        .advanced-summary { cursor: pointer; font-weight: bold; color: #ffeb3b; font-size: 13.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; user-select: none; }
+        .advanced-summary::-webkit-details-marker { display: none; }
+        .mode-status-badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #333; color: #bbb; font-weight: normal; white-space: nowrap; }
+        .advanced-controls.mode-active .mode-status-badge { background: #ff9800; color: #000; font-weight: bold; }
+        .advanced-body { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #666; }
         .chk-group { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }
-        .chk-group label { color: white; display: inline-flex; align-items: center; cursor: pointer; font-weight: normal; font-size: 14px; margin: 0; user-select: none; }
+        .chk-group label { color: white; display: inline-flex; align-items: center; width: fit-content; cursor: pointer; font-weight: normal; font-size: 14px; margin: 0; user-select: none; }
         .chk-group input[type="checkbox"] { width: 18px; height: 18px; margin-right: 6px; cursor: pointer; }
         .separator { border-left: 1px solid #777; height: 16px; margin: 0 5px; display: inline-block; }
         .rework-dropdowns { display: none; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #666; }
@@ -115,37 +121,43 @@
         </div>
     </div>
 
-    <!-- KHỐI CHỨC NĂNG GIAO CA & REWORK -->
-    <div class="advanced-controls">
-        <div class="chk-group">
-            <label><input type="checkbox" id="chkNextShift" onchange="toggleNextShift()"> IN TEM GIAO CA </label>
-            <label id="lblOffSunday" style="display:none;"><input type="checkbox" id="chkOffSunday" onchange="focusScannerIfDesktop()"> NGHỈ CHỦ NHẬT </label>
-            <span class="separator"></span>
-            <label><input type="checkbox" id="chkRework" onchange="toggleRework()"> REWORK-DONE JOB </label>
-        </div>
-        
-        <div class="rework-dropdowns" id="reworkPanel">
-            <div><label>Năm (Year)</label><select id="cmbRYear" onchange="focusScannerIfDesktop()"></select></div>
-            <div><label>Tuần (Week)</label><select id="cmbRWeek" onchange="focusScannerIfDesktop()"></select></div>
-            <div>
-                <label>Thứ (Day)</label>
-                <select id="cmbRDay" onchange="focusScannerIfDesktop()">
-                    <option value="">- Chọn Thứ -</option>
-                    <option value="0">0 - Chủ nhật</option><option value="1">1 - Thứ 2</option>
-                    <option value="2">2 - Thứ 3</option><option value="3">3 - Thứ 4</option>
-                    <option value="4">4 - Thứ 5</option><option value="5">5 - Thứ 6</option>
-                    <option value="6">6 - Thứ 7</option>
-                </select>
+    <!-- KHỐI CHỨC NĂNG GIAO CA & REWORK (MẶC ĐỊNH THU GỌN CHỐNG BẤM NHẦM) -->
+    <details class="advanced-controls" id="modeAccordion">
+        <summary class="advanced-summary">
+            <span>⚙️ CHẾ ĐỘ ĐẶC BIỆT (GIAO CA / REWORK)</span>
+            <span id="modeBadge" class="mode-status-badge">Đang tắt</span>
+        </summary>
+        <div class="advanced-body">
+            <div class="chk-group">
+                <label><input type="checkbox" id="chkNextShift" onchange="toggleNextShift()"> IN TEM GIAO CA </label>
+                <label id="lblOffSunday" style="display:none;"><input type="checkbox" id="chkOffSunday" onchange="updateSpecialModeUI(); focusScannerIfDesktop();"> NGHỈ CHỦ NHẬT </label>
+                <span class="separator"></span>
+                <label><input type="checkbox" id="chkRework" onchange="toggleRework()"> REWORK-DONE JOB </label>
             </div>
-            <div>
-                <label>Ca (Shift)</label>
-                <select id="cmbRShift" onchange="focusScannerIfDesktop()">
-                    <option value="">- Chọn Ca -</option>
-                    <option value="D">D - Ca ngày</option><option value="N">N - Ca đêm</option>
-                </select>
+            
+            <div class="rework-dropdowns" id="reworkPanel">
+                <div><label>Năm (Year)</label><select id="cmbRYear" onchange="focusScannerIfDesktop()"></select></div>
+                <div><label>Tuần (Week)</label><select id="cmbRWeek" onchange="focusScannerIfDesktop()"></select></div>
+                <div>
+                    <label>Thứ (Day)</label>
+                    <select id="cmbRDay" onchange="focusScannerIfDesktop()">
+                        <option value="">- Chọn Thứ -</option>
+                        <option value="0">0 - Chủ nhật</option><option value="1">1 - Thứ 2</option>
+                        <option value="2">2 - Thứ 3</option><option value="3">3 - Thứ 4</option>
+                        <option value="4">4 - Thứ 5</option><option value="5">5 - Thứ 6</option>
+                        <option value="6">6 - Thứ 7</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Ca (Shift)</label>
+                    <select id="cmbRShift" onchange="focusScannerIfDesktop()">
+                        <option value="">- Chọn Ca -</option>
+                        <option value="D">D - Ca ngày</option><option value="N">N - Ca đêm</option>
+                    </select>
+                </div>
             </div>
         </div>
-    </div>
+    </details>
 
     <!-- Ô CHỌN HOẶC GÕ MODEL (TÌM KIẾM MƯỢT TRÊN CẢ PC & MOBILE + NÚT XÓA NHANH 1 CHẠM) -->
     <div class="form-row">
@@ -215,6 +227,7 @@
         <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.8</h3>
         <div style="overflow-y:auto; flex:1; padding-right:4px; -webkit-overflow-scrolling:touch;">
             <ul style="line-height:1.55; padding-left:18px; margin:0; font-size:13.5px;">
+                <li><b>[TỐI ƯU MOBILE &amp; CẬP NHẬT FORMAT] (V1.8):</b> Sửa lỗi bấm nhầm <code>IN TEM GIAO CA</code> / <code>NGHỈ CHỦ NHẬT</code> trên điện thoại (trị lỗi Ghost Click khi chọn Model, thu gọn thanh Chế độ đặc biệt kèm cảnh báo màu cam khi bật); chuyển model <code>025652014</code> &amp; <code>025652015</code> về chuẩn 21 số (<code>FC EMEA SN</code>), chỉ giữ <code>025652002</code> ở dạng 3 cụm.</li>
                 <li><b>[NÂNG CẤP NHÂN QUÉT MÃ LAI — BARCODEDETECTOR + ZXING-WASM C++] (V1.8):</b> Loại bỏ hoàn toàn <code>html5-qrcode</code>; tích hợp kiến trúc Lai kết hợp chip phần cứng <code>BarcodeDetector</code> (Android ML Kit) và nhân <code>ZXing-C++ WebAssembly</code> (<code>./vendor/</code> trên GitHub/Cloudflare kèm dự phòng 2 CDN), đọc mượt trên cả iPhone/iOS, Android và PC.</li>
                 <li><b>[HỖ TRỢ TEM KHÓ &amp; CHUẨN AIM ID THẬT] (V1.8):</b> Hỗ trợ giải mã tem <b>Data Matrix đảo màu</b> (chữ trắng nền nhựa đen / khắc laser), tem xoay nghiêng 90°–180°, tự co giãn ảnh 12MP–48MP và nhận diện chuẩn cờ gốc <code>]C1</code> của <b>GS1-128</b>.</li>
                 <li><b>[KHUNG NGẮM ƯU TIÊN TÂM &amp; CHỌN ĐA MÃ TRÊN 1 ẢNH] (V1.8):</b> Khi nhiều mã nằm sát nhau, Camera tự động ưu tiên bắt mã gần tâm khung ngắm nhất (kèm viền xanh xác nhận vị trí); khi <b>Tải ảnh lên</b> có từ 2 mã trở lên, tự hiện nút bấm kiểm tra lần lượt từng mã ngay trên 1 tấm ảnh.</li>
@@ -229,7 +242,7 @@
 
 <script>
     const API_GET_MASTERDATA_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/3a18c7ccd5824e78b871c01cf93979bb/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=iTuZ9Baa3hHJu2x5Tp3laK-qHffj9Nu-34LUM_GNL_A"; 
-    const FC_EMEA_RATING_MODELS = ["025652002", "025652014", "025652015"];
+    const FC_EMEA_RATING_MODELS = ["025652002"];
     const PPWR_QR_RYOBI = "https://www.qr.ryobitools.eu/VFZU7P9JU";
     const PPWR_QR_AEG = "https://www.qr.aeg-powertools.eu/JI5FJ42XO";
     const WEBHOOK_LOG_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/8bf455924c00450fba07242e29f7071a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=RHVCTPmoBMFCqB0v1RB4wnOG75tOpabFs6kf-6RPo7k";
@@ -433,7 +446,7 @@
         }
         if (!isDesktopScannerEnv()) return;
         const tag = e.target.tagName;
-        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("#versionModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.id === "txtMachineId") {
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("#modeAccordion") || e.target.closest("#versionModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.id === "txtMachineId") {
             return;
         }
         const sel = window.getSelection ? window.getSelection().toString() : "";
@@ -1246,6 +1259,26 @@
         }
     }
 
+    function updateSpecialModeUI() {
+        const chkNext = document.getElementById("chkNextShift");
+        const chkSunday = document.getElementById("chkOffSunday");
+        const chkRework = document.getElementById("chkRework");
+        const box = document.getElementById("modeAccordion");
+        const badge = document.getElementById("modeBadge");
+        if (!box || !badge) return;
+
+        if (chkNext.checked) {
+            box.classList.add("mode-active");
+            badge.innerText = chkSunday.checked ? "⚠️ GIAO CA (NGHỈ CN)" : "⚠️ ĐANG BẬT: GIAO CA";
+        } else if (chkRework.checked) {
+            box.classList.add("mode-active");
+            badge.innerText = "⚠️ ĐANG BẬT: REWORK";
+        } else {
+            box.classList.remove("mode-active");
+            badge.innerText = "Đang tắt";
+        }
+    }
+
     function toggleNextShift() {
         const chkNext = document.getElementById("chkNextShift");
         const chkRework = document.getElementById("chkRework");
@@ -1260,6 +1293,7 @@
             lblSunday.style.display = "none";
             chkSunday.checked = false;
         }
+        updateSpecialModeUI();
         focusScannerIfDesktop();
     }
 
@@ -1275,6 +1309,7 @@
             chkSunday.checked = false;
         }
         toggleReworkPanel();
+        updateSpecialModeUI();
         focusScannerIfDesktop();
     }
 
@@ -1570,10 +1605,10 @@
             if (isDesktopScannerEnv()) {
                 document.getElementById("txtBarcode").focus();
             } else {
-                modelInput.blur();
+                setTimeout(() => modelInput.blur(), 80);
             }
         } else {
-            modelInput.blur();
+            setTimeout(() => modelInput.blur(), 80);
         }
     }
 
@@ -1600,10 +1635,17 @@
         items[newIdx].scrollIntoView({ block: "nearest" });
     }
 
-    document.getElementById("modelDropdownList").addEventListener("pointerdown", function(e) {
+    const modelDropdownEl = document.getElementById("modelDropdownList");
+    modelDropdownEl.addEventListener("mousedown", function(e) {
+        if (e.target.closest(".model-option")) {
+            e.preventDefault();
+        }
+    });
+    modelDropdownEl.addEventListener("click", function(e) {
         const opt = e.target.closest(".model-option");
         if (!opt) return;
         e.preventDefault();
+        e.stopPropagation();
         const idx = parseInt(opt.getAttribute("data-idx"), 10);
         if (!isNaN(idx) && currentFilteredModels[idx]) {
             selectModelValue(currentFilteredModels[idx]);
