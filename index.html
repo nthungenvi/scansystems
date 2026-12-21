@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HỆ THỐNG KIỂM TRA TEM</title>
+    <title>HỆ THỐNG KIỂM TRA TEM V1.8</title>
     <!-- THÊM DÒNG NÀY ĐỂ ĐỔI LOGO FAVICON -->
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
@@ -215,7 +215,7 @@
         <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.8</h3>
         <div style="overflow-y:auto; flex:1; padding-right:4px; -webkit-overflow-scrolling:touch;">
             <ul style="line-height:1.55; padding-left:18px; margin:0; font-size:13.5px;">
-                <li><b>[NÂNG CẤP QUÉT MÃ — BARCODEDETECTOR + ZXING-WASM C++] (V1.8):</b> Loại bỏ hoàn toàn <code>html5-qrcode</code>; tích hợp kiến trúc Lai kết hợp chip phần cứng <code>BarcodeDetector</code> (Android ML Kit) và nhân <code>ZXing-C++ WebAssembly</code> (<code>./vendor/</code> trên GitHub/Cloudflare kèm dự phòng 2 CDN), đọc mượt trên cả iPhone/iOS, Android và PC.</li>
+                <li><b>[NÂNG CẤP NHÂN QUÉT MÃ LAI — BARCODEDETECTOR + ZXING-WASM C++] (V1.8):</b> Loại bỏ hoàn toàn <code>html5-qrcode</code>; tích hợp kiến trúc Lai kết hợp chip phần cứng <code>BarcodeDetector</code> (Android ML Kit) và nhân <code>ZXing-C++ WebAssembly</code> (<code>./vendor/</code> trên GitHub/Cloudflare kèm dự phòng 2 CDN), đọc mượt trên cả iPhone/iOS, Android và PC.</li>
                 <li><b>[HỖ TRỢ TEM KHÓ &amp; CHUẨN AIM ID THẬT] (V1.8):</b> Hỗ trợ giải mã tem <b>Data Matrix đảo màu</b> (chữ trắng nền nhựa đen / khắc laser), tem xoay nghiêng 90°–180°, tự co giãn ảnh 12MP–48MP và nhận diện chuẩn cờ gốc <code>]C1</code> của <b>GS1-128</b>.</li>
                 <li><b>[KHUNG NGẮM ƯU TIÊN TÂM &amp; CHỌN ĐA MÃ TRÊN 1 ẢNH] (V1.8):</b> Khi nhiều mã nằm sát nhau, Camera tự động ưu tiên bắt mã gần tâm khung ngắm nhất (kèm viền xanh xác nhận vị trí); khi <b>Tải ảnh lên</b> có từ 2 mã trở lên, tự hiện nút bấm kiểm tra lần lượt từng mã ngay trên 1 tấm ảnh.</li>
                 <li><b>[TỐI ƯU SÚNG QUÉT PC, UNIKEY &amp; COMBO KIT] (V1.7):</b> Tự động hút con trỏ về ô quét trên PC; khôi phục lỗi gõ Tiếng Việt Telex cho mã KA (<code>YRF/YRJ</code>) và link <code>PPWR QR</code>; nâng cấp ô tìm kiếm Model kèm nút xóa <code>✕</code>; bổ sung Tuần <code>53</code> Rework, phân nhánh <code>CPT/FC US RATING</code> dùng chung <code>RG</code> và khớp đúng dòng SKU của <b>Combo Kit</b>.</li>
@@ -608,11 +608,17 @@
 
     function normalizeZxingItem(res) {
         if (!res || res.isValid === false || !res.text) return null;
-        const rawPayload = res.text;
+        let rawPayload = res.text;
+        let fmt = res.format;
+        // Chuẩn GS1: EAN-13 bắt đầu bằng số '0' (đầu số 00-09 US/Canada) thực chất là mã UPC-A 12 số bị ZXing-C++ đệm thêm '0' ở đầu
+        if ((fmt === "EAN13" || fmt === "EAN-13") && /^0\d{12}$/.test(rawPayload)) {
+            rawPayload = rawPayload.substring(1);
+            fmt = "UPCA";
+        }
         const symId = (res.symbologyIdentifier && /^][A-Za-z][0-9A-Za-z]$/.test(res.symbologyIdentifier))
             ? res.symbologyIdentifier
-            : formatKeyToAimPrefix(res.format);
-        const fullScanText = buildScanTextWithAim(rawPayload, res.format, symId);
+            : formatKeyToAimPrefix(fmt);
+        const fullScanText = buildScanTextWithAim(rawPayload, fmt, symId);
         let corners = null;
         let cx = 0, cy = 0;
         if (res.position && res.position.topLeft) {
@@ -624,7 +630,7 @@
         return {
             rawPayload: rawPayload.replace(/^][A-Za-z][0-9A-Za-z]/, ""),
             fullScanText,
-            label: getFriendlySymbologyLabel(rawPayload, symId, res.format),
+            label: getFriendlySymbologyLabel(rawPayload, symId, fmt),
             corners,
             center: { x: cx, y: cy },
             engine: "ZXing-WASM"
@@ -2047,6 +2053,14 @@
                 isFormatError = true;
             }
         } else if (isSingleRetailBarcode) {
+            // Đồng bộ chuẩn 12 số (UPC-A) <-> 13 số có '0' đầu (EAN-13) giữa bộ giải mã Camera/Súng quét và MasterData
+            if (rawText.length === 13 && rawText.startsWith("0") && matchedRows.some(r => r.ean && r.ean.length === 12)) {
+                rawText = rawText.substring(1);
+                if (barcodeType === "EAN-13") barcodeType = "UPC-A";
+            } else if (rawText.length === 12 && matchedRows.some(r => r.ean && r.ean.length === 13 && r.ean === ("0" + rawText))) {
+                rawText = "0" + rawText;
+                if (barcodeType === "UPC-A") barcodeType = "EAN-13";
+            }
             branchName = (barcodeType === "Barcode Scanner chưa có AIM ID") ? (rawText.length === 13 ? "RETAIL BARCODE (EAN-13)" : "RETAIL BARCODE (UPC-A)") : `RETAIL BARCODE (${barcodeType})`;
         } else if (isITF14ShippingMark) {
             branchName = "SHIPPING MARK (ITF-14)";
