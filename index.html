@@ -3,21 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HỆ THỐNG KIỂM TRA TEM V1.7</title>
+    <title>HỆ THỐNG KIỂM TRA TEM V1.8</title>
     <!-- THÊM DÒNG NÀY ĐỂ ĐỔI LOGO FAVICON -->
     <link rel="icon" type="image/png" href="favicon.png">
-    <!-- THƯ VIỆN QUÉT MÃ HTML5-QRCODE (GHIM BẢN ỔN ĐỊNH + DỰ PHÒNG CDN THỨ 2 KHI NGHẼN MẠNG XƯỞNG) -->
-    <script>
-        function loadBackupQrScript() {
-            if (window.__qrFallbackTried) return;
-            window.__qrFallbackTried = true;
-            var s = document.createElement("script");
-            s.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
-            s.async = true;
-            document.head.appendChild(s);
-        }
-    </script>
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript" onerror="loadBackupQrScript()"></script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
         body { margin: 0; padding: 15px; background-color: #2b2b2b; color: white; transition: background-color 0.1s ease; }
@@ -66,11 +54,21 @@
         /* CẢNH BÁO NHẸ KHI PHÁT HIỆN ĐANG BẬT BỘ GÕ TIẾNG VIỆT UNIKEY */
         #telexNotice { display: none; margin-top: 6px; padding: 6px 10px; border-radius: 4px; background: rgba(255, 193, 7, 0.15); border: 1px solid #ffc107; color: #ffe082; font-size: 12.5px; }
 
+        /* KHUNG CAMERA HYBRID (BARCODEDETECTOR + ZXING-WASM) */
         .btn-cam-trigger { padding: 10px 15px; background: #00c853; color: white; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; font-size: 14px; }
         .btn-cam-trigger.active { background: #d50000; }
         #cameraContainer { display: none; margin-top: 10px; background: #111; padding: 10px; border-radius: 8px; border: 2px solid #00bcd4; position: relative; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
         #cameraContainer.scan-hit { border-color: #00e676; box-shadow: 0 0 14px rgba(0, 230, 118, 0.7); }
-        #reader { width: 100%; border-radius: 6px; overflow: hidden; background: black; position: relative; cursor: crosshair; }
+        #reader { width: 100%; border-radius: 6px; overflow: hidden; background: black; position: relative; cursor: crosshair; min-height: 220px; max-height: 58dvh; display: flex; align-items: center; justify-content: center; }
+        #camVideo { width: 100%; max-height: 58dvh; display: block; object-fit: cover; background: #000; }
+        #camOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+        .cam-reticle { position: absolute; width: 78%; height: 64%; max-width: 460px; max-height: 270px; border: 1px dashed rgba(0, 229, 255, 0.45); border-radius: 8px; pointer-events: none; z-index: 15; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.26); }
+        .cam-reticle::before, .cam-reticle::after { content: ""; position: absolute; width: 22px; height: 22px; border-color: #00e5ff; border-style: solid; }
+        .cam-reticle::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+        .cam-reticle::after { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+        .cam-reticle-center { position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; background: rgba(255, 235, 59, 0.75); transform: translate(-50%, -50%); }
+        .cam-reticle-center::after { content: ""; position: absolute; top: -6px; left: 6px; width: 2px; height: 14px; background: rgba(255, 235, 59, 0.75); }
+        #camEngineBadge { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.68); color: #80deea; border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 11px; z-index: 25; pointer-events: none; }
         #focusIndicator { position: absolute; width: 48px; height: 48px; border: 2px solid #00e5ff; border-radius: 50%; pointer-events: none; display: none; transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(0, 229, 255, 0.9); z-index: 100; transition: width 0.15s ease-out, height 0.15s ease-out; }
         .tap-hint { text-align: center; font-size: 12px; color: #00bcd4; margin-top: 6px; font-style: italic; }
         .cam-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; background: #222; padding: 8px 10px; border-radius: 6px; }
@@ -79,6 +77,20 @@
         .btn-tool.continuous-on { background: #00bcd4; color: black; border-color: #00e5ff; }
         .zoom-slider-box { display: flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 150px; }
         .zoom-slider-box input[type="range"] { flex: 1; accent-color: #00e5ff; }
+
+        /* THANH CHỌN NHANH KHI ẢNH TẢI LÊN CÓ TỪ 2 MÃ TRỞ LÊN */
+        #multiBarcodeBar { display: none; margin-top: 10px; padding: 10px 12px; background: #263238; border: 1.5px solid #00bcd4; border-radius: 6px; }
+        .multi-bar-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: #80deea; font-weight: bold; }
+        .btn-multi-close { background: transparent; color: #bbb; border: 1px solid #555; border-radius: 4px; padding: 2px 8px; font-size: 11.5px; cursor: pointer; }
+        .btn-multi-close:hover { background: #37474f; color: #fff; }
+        .multi-bar-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn-multi-item { background: #1a2327; color: #e0f7fa; border: 1px solid #4dd0e1; border-radius: 5px; padding: 7px 10px; font-size: 13px; cursor: pointer; text-align: left; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; transition: background 0.12s ease, transform 0.08s ease; }
+        .btn-multi-item:hover { background: #004d40; }
+        .btn-multi-item.selected { background: #00bcd4; color: #000; border-color: #fff; font-weight: bold; }
+        .multi-item-badge { background: #006064; color: #ffeb3b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .btn-multi-item.selected .multi-item-badge { background: #000; color: #00e5ff; }
+        .multi-item-text { font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+
         #resultBox { padding: 20px; border-radius: 6px; font-size: 15px; min-height: 120px; font-weight: bold; white-space: pre-wrap; line-height: 1.6; border: 2px solid #555; background: #222; margin-top: 10px; word-break: break-word; overflow-wrap: break-word; }
         .result-pass { background-color: #28a745 !important; color: white !important; border-color: #1e7e34 !important; }
         .result-ng { background-color: #dc3545 !important; color: white !important; border-color: #bd2130 !important; }
@@ -92,7 +104,7 @@
 
 <div class="container">
     <div class="header">
-        <h2>HỆ THỐNG KIỂM TRA TEM V1.7 <span onclick="openVersionModal()" style="cursor:pointer; font-size:12px; background:#ffeb3b; color:black; padding:3px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">ℹ️ Chi tiết</span></h2>
+        <h2>HỆ THỐNG KIỂM TRA TEM V1.8 <span onclick="openVersionModal()" style="cursor:pointer; font-size:12px; background:#ffeb3b; color:black; padding:3px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">ℹ️ Chi tiết</span></h2>
         <div class="sync-box">
             <div>
                 <span id="txtMachineId" class="machine-id-text" title="Chạm đúp để đổi tên máy">ID: ...</span>
@@ -162,11 +174,16 @@
         </div>
         <div id="telexNotice">⚠️ Phát hiện máy đang bật bộ gõ Tiếng Việt (Unikey/EVKey). Hệ thống đã tự khôi phục mã quét — khuyến nghị chuyển bộ gõ sang Tiếng Anh <b>[E]</b> để ổn định nhất.</div>
         
-        <!-- KHUNG CAMERA NÂNG CAO VỚI ZOOM, FLASH, QUÉT LIÊN TỤC & CHẠM LẤY NÉT -->
+        <!-- KHUNG CAMERA HYBRID NÂNG CAO (BARCODEDETECTOR + ZXING-WASM C++) -->
         <div id="cameraContainer">
-            <div id="reader"></div>
-            <div id="focusIndicator"></div>
-            <div class="tap-hint">👉 Chạm trực tiếp vào vị trí mã trên khung hình để ép lấy nét</div>
+            <div id="reader">
+                <video id="camVideo" autoplay playsinline muted></video>
+                <canvas id="camOverlay"></canvas>
+                <div class="cam-reticle"><div class="cam-reticle-center"></div></div>
+                <div id="camEngineBadge">⚡ Đang khởi tạo Engine...</div>
+                <div id="focusIndicator"></div>
+            </div>
+            <div class="tap-hint">👉 Đưa mã vào tâm khung ngắm (ưu tiên bắt mã gần tâm nhất) • Chạm màn hình để lấy nét</div>
             <div class="cam-tools">
                 <button id="btnTorch" type="button" class="btn-tool" onclick="toggleTorch()">⚡ Đèn Flash: TẮT</button>
                 <button id="btnContinuousCam" type="button" class="btn-tool" onclick="toggleContinuousMode()">🔄 Quét liên tục: TẮT</button>
@@ -177,6 +194,15 @@
                 </div>
             </div>
         </div>
+
+        <!-- DANH SÁCH CHỌN MÃ KHI ẢNH CHỤP CHỨA TỪ 2 MÃ TRỞ LÊN -->
+        <div id="multiBarcodeBar">
+            <div class="multi-bar-header">
+                <span id="multiBarTitle">📸 Phát hiện nhiều mã trong ảnh — Chạm để kiểm tra từng mã:</span>
+                <button type="button" class="btn-multi-close" onclick="hideMultiBarcodeBar()">✕ Ẩn</button>
+            </div>
+            <div id="multiBarList" class="multi-bar-list"></div>
+        </div>
     </div>
 
     <div id="resultBox">SẴN SÀNG CHỜ QUÉT MÃ...</div>
@@ -185,19 +211,16 @@
 
 <!-- MODAL VERSION INFO -->
 <div id="versionModal" onclick="if(event.target===this) closeVersionModal()" style="display:none; position:fixed; inset:0; padding:16px; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
-    <div style="background:#3a3a3a; padding:16px; border-radius:8px; max-width:540px; width:100%; max-height:85dvh; display:flex; flex-direction:column; border:2px solid #00bcd4; color:white; box-shadow: 0 4px 15px rgba(0,229,255,0.3);">
-        <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.7</h3>
+    <div style="background:#3a3a3a; padding:16px; border-radius:8px; max-width:560px; width:100%; max-height:85dvh; display:flex; flex-direction:column; border:2px solid #00bcd4; color:white; box-shadow: 0 4px 15px rgba(0,229,255,0.3);">
+        <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.8</h3>
         <div style="overflow-y:auto; flex:1; padding-right:4px; -webkit-overflow-scrolling:touch;">
             <ul style="line-height:1.55; padding-left:18px; margin:0; font-size:13.5px;">
-                <li><b>[TỐI ƯU SÚNG QUÉT PC &amp; UNIKEY] (V1.7):</b> Tự động hút con trỏ về ô quét trên PC (bắt kịp ký tự kể cả khi lỡ click chuột ra ngoài); sửa triệt để bộ khôi phục Tiếng Việt Telex cho mã KA 2026/2029 (<code>YRF/YRJ</code>), link <code>PPWR QR</code> và mã chữ-số; ngăn bàn phím ảo tự bật che kết quả trên điện thoại.</li>
-                <li><b>[TỐI ƯU CAMERA &amp; TẢI ẢNH] (V1.7):</b> Loại bỏ tiếng bíp <code>PASS</code> sớm trước khi kiểm tra kết quả; bổ sung chế độ <b>Quét liên tục</b> (giữ nguyên Camera, mức Zoom &amp; Flash kèm khóa chống quét trùng mã); nâng độ nét luồng Camera &amp; tự động chuẩn hóa ảnh độ phân giải cao khi Tải ảnh lên.</li>
-                <li><b>[GIAO DIỆN &amp; HIỆU NĂNG] (V1.7):</b> Nâng cấp ô tìm kiếm Model mượt trên cả Điện thoại &amp; PC kèm nút xóa nhanh <code>✕</code> 1 chạm; tăng tốc tra cứu MasterData tức thì bằng chỉ mục <code>Map O(1)</code>; ghim bản <code>html5-qrcode</code> ổn định kèm CDN dự phòng thứ 2.</li>
-                <li><b>[VÁ LỖI GÓC KHUẤT] (V1.7):</b> Bổ sung Tuần <code>53</code> cho Rework cuối năm; phân biệt chuẩn <code>CPT US RATING</code> (dấu cách) và <code>FC US RATING</code> khi cả hai cùng dùng tiền tố <code>RG</code> từ Tuần 40/2026; đối chiếu &amp; báo đúng dòng lỗi của SKU tương ứng trong <b>Combo Kit</b>; khóa chặn quét an toàn ở mọi luồng khi Model bị xung đột thị trường.</li>
-                <li><b>[SỬA LỖI CAMERA] Chặn trùng AIM ID &amp; nhầm KA SKU (V1.6):</b> Không ghép trùng <code>]C0]C1...</code> khi quét GS1-128 qua Camera/Tải ảnh và chặn mã số thuần túy rơi vào nhánh KA SKU.</li>
-                <li><b>[TÍNH NĂNG] PPWR QR Code &amp; GS1-128 EMEA (V1.6):</b> Kiểm tra QR PPWR theo Brand từ Cột C (<code>CPT EMEA</code> = Ryobi, <code>CPT EMEA AEG</code> = AEG) và mã vạch GS1-128 <code>(02)0+EAN13 (11)YYMM00 (37)Qty</code>.</li>
-                <li><b>[TÍNH NĂNG] Chuẩn hóa Q'ty Shipping Mark &amp; GS1-128 (V1.6):</b> Shipping Mark bắt buộc 2 ký tự số (<code>01, 02, 04...</code>); GS1-128 kiểm tra số nguyên <code>1–99999999</code>; đối chiếu giá trị số với cột <code>Qty</code> trên MasterData và cảnh báo nền Vàng nếu thiếu.</li>
-                <li><b>[TÍNH NĂNG] Bổ sung thị trường FC THA &amp; Cảnh báo thiếu MasterData (V1.5):</b> Hỗ trợ cấu trúc 20 ký tự <code>V-xxxxxx-WW-YY-xxxxx</code> và đổi nền Vàng + còi WARN khi tem PASS nhưng MasterData đang trống thông tin phụ.</li>
-                <li><b>[TÍNH NĂNG] Bổ sung thị trường CPT RU &amp; FC EMEA RATING (V1.4):</b> Hỗ trợ định dạng lai cho đơn hàng RU và format 3 cụm cho 025652002, 025652014, 025652015.</li>
+                <li><b>[NÂNG CẤP NHÂN QUÉT MÃ LAI — BARCODEDETECTOR + ZXING-WASM C++] (V1.8):</b> Loại bỏ hoàn toàn <code>html5-qrcode</code>; tích hợp kiến trúc Lai kết hợp chip phần cứng <code>BarcodeDetector</code> (Android ML Kit) và nhân <code>ZXing-C++ WebAssembly</code> (<code>./vendor/</code> trên GitHub/Cloudflare kèm dự phòng 2 CDN), đọc mượt trên cả iPhone/iOS, Android và PC.</li>
+                <li><b>[HỖ TRỢ TEM KHÓ &amp; CHUẨN AIM ID THẬT] (V1.8):</b> Hỗ trợ giải mã tem <b>Data Matrix đảo màu</b> (chữ trắng nền nhựa đen / khắc laser), tem xoay nghiêng 90°–180°, tự co giãn ảnh 12MP–48MP và nhận diện chuẩn cờ gốc <code>]C1</code> của <b>GS1-128</b>.</li>
+                <li><b>[KHUNG NGẮM ƯU TIÊN TÂM &amp; CHỌN ĐA MÃ TRÊN 1 ẢNH] (V1.8):</b> Khi nhiều mã nằm sát nhau, Camera tự động ưu tiên bắt mã gần tâm khung ngắm nhất (kèm viền xanh xác nhận vị trí); khi <b>Tải ảnh lên</b> có từ 2 mã trở lên, tự hiện nút bấm kiểm tra lần lượt từng mã ngay trên 1 tấm ảnh.</li>
+                <li><b>[TỐI ƯU SÚNG QUÉT PC, UNIKEY &amp; COMBO KIT] (V1.7):</b> Tự động hút con trỏ về ô quét trên PC; khôi phục lỗi gõ Tiếng Việt Telex cho mã KA (<code>YRF/YRJ</code>) và link <code>PPWR QR</code>; nâng cấp ô tìm kiếm Model kèm nút xóa <code>✕</code>; bổ sung Tuần <code>53</code> Rework, phân nhánh <code>CPT/FC US RATING</code> dùng chung <code>RG</code> và khớp đúng dòng SKU của <b>Combo Kit</b>.</li>
+                <li><b>[TÍNH NĂNG] PPWR QR Code, GS1-128 EMEA &amp; Chuẩn hóa Q'ty (V1.6):</b> Kiểm tra QR PPWR theo Brand (<code>Ryobi</code> / <code>AEG</code>) và mã vạch GS1-128 <code>(02)0+EAN13 (11)YYMM00 (37)Qty</code>; chuẩn hóa 2 chữ số Q'ty Shipping Mark.</li>
+                <li><b>[TÍNH NĂNG] Thị trường FC THA, CPT RU &amp; Cảnh báo thiếu MasterData (V1.4–V1.5):</b> Hỗ trợ cấu trúc 20 ký tự <code>FC THA</code>, định dạng lai <code>CPT RU</code>, <code>FC EMEA RATING</code> 3 cụm và cảnh báo nền Vàng khi MasterData khuyết thông tin phụ.</li>
             </ul>
         </div>
         <button type="button" onclick="closeVersionModal()" style="width:100%; padding:10px; background:#00bcd4; color:black; font-weight:bold; border:none; border-radius:4px; cursor:pointer; margin-top:12px; font-size:14px; flex-shrink:0;">ĐÓNG LẠI</button>
@@ -211,15 +234,66 @@
     const PPWR_QR_AEG = "https://www.qr.aeg-powertools.eu/JI5FJ42XO";
     const WEBHOOK_LOG_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/8bf455924c00450fba07242e29f7071a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=RHVCTPmoBMFCqB0v1RB4wnOG75tOpabFs6kf-6RPo7k";
 
+    // Cấu hình đường dẫn tự chủ trên GitHub/Cloudflare (./vendor/) kèm dự phòng 2 CDN quốc tế
+    const ZXING_VER = "3.1.9";
+    const ZXING_JS_SOURCES = [
+        "./vendor/zxing_reader.js",
+        `https://cdn.jsdelivr.net/npm/zxing-wasm@${ZXING_VER}/dist/iife/reader/index.js`,
+        `https://unpkg.com/zxing-wasm@${ZXING_VER}/dist/iife/reader/index.js`
+    ];
+    const ZXING_WASM_SOURCES = [
+        "./vendor/zxing_reader.wasm",
+        `https://cdn.jsdelivr.net/npm/zxing-wasm@${ZXING_VER}/dist/reader/zxing_reader.wasm`,
+        `https://unpkg.com/zxing-wasm@${ZXING_VER}/dist/reader/zxing_reader.wasm`
+    ];
+
+    // Khóa cứng đúng 8 hệ mã dùng trong nhà máy để tối ưu tốc độ giải mã từng khung hình
+    const NATIVE_TARGET_FORMATS = ["qr_code", "data_matrix", "code_128", "ean_13", "upc_a", "itf", "code_39", "pdf417"];
+    const ZXING_TARGET_FORMATS = ["QRCode", "DataMatrix", "Code128", "EAN13", "UPCA", "ITF", "Code39", "PDF417"];
+
+    const ZXING_CAMERA_OPTS = {
+        formats: ZXING_TARGET_FORMATS,
+        tryHarder: true,
+        tryRotate: true,
+        tryInvert: true,
+        tryDownscale: true,
+        downscaleThreshold: 650,
+        downscaleFactor: 2,
+        textMode: "Plain",
+        maxNumberOfSymbols: 6
+    };
+
+    const ZXING_IMAGE_OPTS = {
+        formats: ZXING_TARGET_FORMATS,
+        tryHarder: true,
+        tryRotate: true,
+        tryInvert: true,
+        tryDownscale: true,
+        tryDenoise: true,
+        textMode: "Plain",
+        maxNumberOfSymbols: 10
+    };
+
     let masterDataRAM = [];
-    // Bộ đệm chỉ mục O(1) theo Model_Number đã chuẩn hóa sẵn các cột
     let masterDataIndex = new Map();
     let sortedUniqueModels = [];
     let modelBranchSummaryMap = new Map();
 
     let currentIdealFormat = "";
     let audioCtx = null;
-    let html5QrCode = null;
+
+    // Trạng thái Camera & Bộ giải mã Lai (Hybrid Decoder)
+    let nativeBarcodeDetector = null;
+    let nativeSupportsFullSet = false;
+    let nativeInitDone = false;
+    let zxingReadyPromise = null;
+    let activeMediaStream = null;
+    let currentVideoTrack = null;
+    let camLoopTimer = null;
+    let isFrameDecoding = false;
+    let camFrameCounter = 0;
+    let overlayClearTimer = null;
+
     let isCameraOpen = false;
     let isCameraBusy = false;
     let isProcessingCamHit = false;
@@ -227,7 +301,12 @@
     let isContinuousCam = false;
     let lastCamScanText = "";
     let lastCamScanTime = 0;
-    let currentVideoTrack = null;
+
+    // Canvas làm việc tái sử dụng trong RAM (không cấp phát lại mỗi khung hình, tránh giật GC)
+    const workCanvas = document.createElement("canvas");
+    const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+
+    let detectedMultiItems = [];
 
     let offlineLogsQueue = [];
     try {
@@ -328,7 +407,6 @@
         for (let y = 2025; y <= 2030; y++) { yearOpts += `<option value="${y}">${y}</option>`; }
         cmbY.innerHTML = yearOpts;
         
-        // Bổ sung đầy đủ Tuần 01 -> 53 khớp với hàm getVBAWeekNum dịp cuối năm
         const cmbW = document.getElementById("cmbRWeek");
         let weekOpts = '<option value="">- Chọn Tuần -</option>';
         for (let w = 1; w <= 53; w++) { 
@@ -339,6 +417,12 @@
 
         loadMasterDataFromSharePoint(false);
         focusScannerIfDesktop();
+
+        // Trên Điện thoại / Máy tính bảng: tự nạp sẵn ngầm nhân WASM sau 1.2 giây để bấm Mở Camera là lên tức thì (PC súng quét chỉ tải khi cần)
+        initNativeBarcodeDetector();
+        if (!isDesktopScannerEnv()) {
+            setTimeout(() => { ensureZXingReady().catch(() => {}); }, 1200);
+        }
     };
 
     // Tự động hút con trỏ về ô quét trên PC khi lỡ click chuột ra vùng trống
@@ -349,14 +433,14 @@
         }
         if (!isDesktopScannerEnv()) return;
         const tag = e.target.tagName;
-        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("#versionModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.id === "txtMachineId") {
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("#versionModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.id === "txtMachineId") {
             return;
         }
         const sel = window.getSelection ? window.getSelection().toString() : "";
         if (!sel) focusScannerIfDesktop();
     });
 
-    // Global Scanner Catcher trên PC: nếu con trỏ đang rơi ở ngoài (document.body) mà công nhân bóp cò súng quét, tự hứng ngay ký tự đầu tiên vào ô txtBarcode
+    // Global Scanner Catcher trên PC
     document.addEventListener("keydown", (e) => {
         if (!isDesktopScannerEnv() || isCameraOpen) return;
         const modal = document.getElementById("versionModal");
@@ -375,23 +459,311 @@
         }
     });
 
-    function buildScanTextWithAim(decodedText, formatName) {
+    // ======================== BỘ NẠP & GIẢI MÃ LAI (NATIVE BARCODEDETECTOR + ZXING-WASM C++) ========================
+    async function initNativeBarcodeDetector() {
+        if (nativeInitDone) return nativeBarcodeDetector;
+        nativeInitDone = true;
+        if (!("BarcodeDetector" in window)) return null;
+        try {
+            const supported = await window.BarcodeDetector.getSupportedFormats();
+            if (!Array.isArray(supported) || supported.length === 0) return null;
+            const usable = NATIVE_TARGET_FORMATS.filter(f => supported.includes(f));
+            if (usable.length === 0) return null;
+            nativeBarcodeDetector = new window.BarcodeDetector({ formats: usable });
+            const core7 = ["qr_code", "data_matrix", "code_128", "ean_13", "upc_a", "itf", "code_39"];
+            nativeSupportsFullSet = core7.every(f => usable.includes(f));
+            return nativeBarcodeDetector;
+        } catch (err) {
+            console.warn("Native BarcodeDetector không khả dụng:", err);
+            nativeBarcodeDetector = null;
+            return null;
+        }
+    }
+
+    function loadScriptSequential(urls) {
+        return new Promise((resolve, reject) => {
+            if (typeof window.ZXingWASM !== "undefined" && typeof window.ZXingWASM.readBarcodes === "function") {
+                resolve(window.ZXingWASM);
+                return;
+            }
+            let idx = 0;
+            function tryNext() {
+                if (idx >= urls.length) {
+                    reject(new Error("Không tải được thư viện giải mã ZXing từ ./vendor/ và CDN dự phòng."));
+                    return;
+                }
+                const s = document.createElement("script");
+                s.src = urls[idx++];
+                s.async = true;
+                s.onload = () => {
+                    if (typeof window.ZXingWASM !== "undefined" && typeof window.ZXingWASM.readBarcodes === "function") {
+                        resolve(window.ZXingWASM);
+                    } else {
+                        tryNext();
+                    }
+                };
+                s.onerror = () => {
+                    s.remove();
+                    tryNext();
+                };
+                document.head.appendChild(s);
+            }
+            tryNext();
+        });
+    }
+
+    async function fetchAndInstantiateWasm(imports) {
+        let lastErr = null;
+        for (let i = 0; i < ZXING_WASM_SOURCES.length; i++) {
+            const url = ZXING_WASM_SOURCES[i];
+            try {
+                const resp = await fetch(url);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status} tại ${url}`);
+                if (WebAssembly.instantiateStreaming) {
+                    try {
+                        return await WebAssembly.instantiateStreaming(resp.clone(), imports);
+                    } catch (mimeErr) {
+                        const buf = await resp.arrayBuffer();
+                        return await WebAssembly.instantiate(buf, imports);
+                    }
+                } else {
+                    const buf = await resp.arrayBuffer();
+                    return await WebAssembly.instantiate(buf, imports);
+                }
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+        throw lastErr || new Error("Không nạp được file zxing_reader.wasm");
+    }
+
+    function ensureZXingReady() {
+        if (zxingReadyPromise) return zxingReadyPromise;
+        zxingReadyPromise = (async () => {
+            const zxing = await loadScriptSequential(ZXING_JS_SOURCES);
+            await zxing.prepareZXingModule({
+                overrides: {
+                    instantiateWasm(imports, successCallback) {
+                        fetchAndInstantiateWasm(imports)
+                            .then(res => successCallback(res.instance, res.module))
+                            .catch(err => console.error("WASM instantiate error:", err));
+                        return {};
+                    }
+                },
+                fireImmediately: true
+            });
+            return zxing;
+        })().catch(err => {
+            zxingReadyPromise = null;
+            throw err;
+        });
+        return zxingReadyPromise;
+    }
+
+    function formatKeyToAimPrefix(fmt) {
+        const f = (fmt || "").toString().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        switch (f) {
+            case "CODE39": case "CODE39STD": case "CODE39EXT": return "]A0";
+            case "CODE128": return "]C0";
+            case "DATAMATRIX": return "]d1";
+            case "QRCODE": case "QRCODEMODEL1": case "QRCODEMODEL2": case "MICROQRCODE": case "RMQRCODE": return "]Q1";
+            case "ITF": case "ITF14": return "]I0";
+            case "EAN13": case "UPCA": case "EAN8": case "UPCE": return "]E0";
+            case "PDF417": case "COMPACTPDF417": case "MICROPDF417": return "]L0";
+            default: return "";
+        }
+    }
+
+    function getFriendlySymbologyLabel(rawPayload, aimPrefix, fmt) {
+        const clean = (rawPayload || "").replace(/\x1d/g, "");
+        const aimUpper = (aimPrefix || "").toUpperCase();
+        if (aimUpper === "]C1" || (/^\d+$/.test(clean) && clean.startsWith("02") && clean.length >= 27 && clean.length <= 34 && clean.substring(16, 18) === "11" && clean.substring(24, 26) === "37")) {
+            return "GS1-128";
+        }
+        const f = (fmt || "").toString().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (f.includes("QR")) return "QR Code";
+        if (f.includes("DATAMATRIX")) return "Data Matrix";
+        if (f === "EAN13" || (aimUpper.startsWith("]E") && clean.length === 13)) return "EAN-13";
+        if (f === "UPCA" || (aimUpper.startsWith("]E") && clean.length === 12)) return "UPC-A";
+        if (f.startsWith("ITF") || (clean.length === 14 && /^\d+$/.test(clean))) return "ITF-14";
+        if (f.startsWith("CODE39")) return "Code 39";
+        if (f.startsWith("PDF417")) return "PDF417";
+        if (f.startsWith("CODE128")) return "Code 128";
+        return fmt || "Barcode";
+    }
+
+    function buildScanTextWithAim(decodedText, formatName, symbologyIdentifier) {
+        if (!decodedText) return "";
         if (/^][A-Za-z][0-9A-Za-z]/.test(decodedText)) {
             return decodedText;
         }
         let aimPrefix = "";
-        switch (formatName) {
-            case "CODE_39": aimPrefix = "]A0"; break;
-            case "CODE_128": aimPrefix = "]C0"; break;
-            case "DATA_MATRIX": aimPrefix = "]d1"; break;
-            case "QR_CODE": aimPrefix = "]Q1"; break;
-            case "ITF": aimPrefix = "]I0"; break;
-            case "EAN_13": case "UPC_A": aimPrefix = "]E0"; break;
-            case "PDF_417": aimPrefix = "]L0"; break;
-            default: aimPrefix = "";
+        if (symbologyIdentifier && /^][A-Za-z][0-9A-Za-z]$/.test(symbologyIdentifier)) {
+            aimPrefix = symbologyIdentifier;
+        } else {
+            aimPrefix = formatKeyToAimPrefix(formatName);
         }
         return aimPrefix + decodedText;
     }
+
+    function normalizeZxingItem(res) {
+        if (!res || res.isValid === false || !res.text) return null;
+        const rawPayload = res.text;
+        const symId = (res.symbologyIdentifier && /^][A-Za-z][0-9A-Za-z]$/.test(res.symbologyIdentifier))
+            ? res.symbologyIdentifier
+            : formatKeyToAimPrefix(res.format);
+        const fullScanText = buildScanTextWithAim(rawPayload, res.format, symId);
+        let corners = null;
+        let cx = 0, cy = 0;
+        if (res.position && res.position.topLeft) {
+            const p = res.position;
+            corners = [p.topLeft, p.topRight, p.bottomRight, p.bottomLeft];
+            cx = (p.topLeft.x + p.topRight.x + p.bottomRight.x + p.bottomLeft.x) / 4;
+            cy = (p.topLeft.y + p.topRight.y + p.bottomRight.y + p.bottomLeft.y) / 4;
+        }
+        return {
+            rawPayload: rawPayload.replace(/^][A-Za-z][0-9A-Za-z]/, ""),
+            fullScanText,
+            label: getFriendlySymbologyLabel(rawPayload, symId, res.format),
+            corners,
+            center: { x: cx, y: cy },
+            engine: "ZXing-WASM"
+        };
+    }
+
+    function normalizeNativeItem(bar) {
+        if (!bar || !bar.rawValue) return null;
+        const rawPayload = bar.rawValue;
+        const aim = formatKeyToAimPrefix(bar.format);
+        const fullScanText = buildScanTextWithAim(rawPayload, bar.format, aim);
+        let corners = null;
+        let cx = 0, cy = 0;
+        if (Array.isArray(bar.cornerPoints) && bar.cornerPoints.length >= 4) {
+            corners = bar.cornerPoints.slice(0, 4);
+            for (let i = 0; i < 4; i++) { cx += corners[i].x; cy += corners[i].y; }
+            cx /= 4; cy /= 4;
+        } else if (bar.boundingBox) {
+            const b = bar.boundingBox;
+            corners = [
+                { x: b.x, y: b.y },
+                { x: b.x + b.width, y: b.y },
+                { x: b.x + b.width, y: b.y + b.height },
+                { x: b.x, y: b.y + b.height }
+            ];
+            cx = b.x + b.width / 2;
+            cy = b.y + b.height / 2;
+        }
+        return {
+            rawPayload: rawPayload.replace(/^][A-Za-z][0-9A-Za-z]/, ""),
+            fullScanText,
+            label: getFriendlySymbologyLabel(rawPayload, aim, bar.format),
+            corners,
+            center: { x: cx, y: cy },
+            engine: "BarcodeDetector"
+        };
+    }
+
+    function pickClosestToCenter(items, width, height) {
+        if (!items || items.length === 0) return null;
+        if (items.length === 1) return items[0];
+        const targetX = width / 2;
+        const targetY = height / 2;
+        let best = items[0];
+        let bestDistSq = Infinity;
+        for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const dx = (it.center ? it.center.x : targetX) - targetX;
+            const dy = (it.center ? it.center.y : targetY) - targetY;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                best = it;
+            }
+        }
+        return best;
+    }
+
+    function drawDetectedHighlight(item, frameW, frameH) {
+        const overlay = document.getElementById("camOverlay");
+        const video = document.getElementById("camVideo");
+        if (!overlay || !video || !item || !item.corners || !frameW || !frameH) return;
+
+        const rect = overlay.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        overlay.width = Math.round(rect.width);
+        overlay.height = Math.round(rect.height);
+        const ctx = overlay.getContext("2d");
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+
+        // Quy đổi tọa độ từ frame gốc (object-fit: cover) sang khung hiển thị thực tế
+        const scale = Math.max(overlay.width / frameW, overlay.height / frameH);
+        const offsetX = (overlay.width - frameW * scale) / 2;
+        const offsetY = (overlay.height - frameH * scale) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < item.corners.length; i++) {
+            const px = item.corners[i].x * scale + offsetX;
+            const py = item.corners[i].y * scale + offsetY;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "rgba(0, 230, 118, 0.24)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#00e676";
+        ctx.stroke();
+        ctx.restore();
+
+        if (overlayClearTimer) clearTimeout(overlayClearTimer);
+        overlayClearTimer = setTimeout(() => {
+            try { ctx.clearRect(0, 0, overlay.width, overlay.height); } catch (e) {}
+        }, 380);
+    }
+
+    // ======================== QUÉT ẢNH TẢI LÊN (HỖ TRỢ ẢNH NHIỀU MÃ, TEM ĐẢO MÀU, XOAY NGHIÊNG & 12-48MP) ========================
+    function hideMultiBarcodeBar() {
+        document.getElementById("multiBarcodeBar").style.display = "none";
+        document.getElementById("multiBarList").innerHTML = "";
+        detectedMultiItems = [];
+    }
+
+    function renderMultiBarcodeBar(items, selectedIndex) {
+        detectedMultiItems = items;
+        const bar = document.getElementById("multiBarcodeBar");
+        const title = document.getElementById("multiBarTitle");
+        const list = document.getElementById("multiBarList");
+
+        if (!items || items.length < 2) {
+            hideMultiBarcodeBar();
+            return;
+        }
+
+        title.innerText = `📸 Phát hiện ${items.length} mã trên cùng bức ảnh — Chạm để kiểm tra từng mã:`;
+        let html = [];
+        for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const dispText = it.rawPayload.replace(/\x1d/g, "");
+            const activeCls = (i === selectedIndex) ? " selected" : "";
+            html.push(`<button type="button" class="btn-multi-item${activeCls}" data-midx="${i}" title="${escapeHtml(dispText)}">
+                <span class="multi-item-badge">#${i + 1} • ${escapeHtml(it.label)}</span>
+                <span class="multi-item-text">${escapeHtml(dispText)}</span>
+            </button>`);
+        }
+        list.innerHTML = html.join("");
+        bar.style.display = "block";
+    }
+
+    document.getElementById("multiBarList").addEventListener("click", function(e) {
+        const btn = e.target.closest(".btn-multi-item");
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute("data-midx"), 10);
+        if (isNaN(idx) || !detectedMultiItems[idx]) return;
+        this.querySelectorAll(".btn-multi-item").forEach((el, i) => el.classList.toggle("selected", i === idx));
+        processBarcode(detectedMultiItems[idx].fullScanText, true);
+        focusScannerIfDesktop();
+    });
 
     function triggerImageUpload() {
         const targetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
@@ -400,128 +772,144 @@
         document.getElementById("fileBarcode").click();
     }
 
-    // Chuẩn hóa ảnh độ phân giải lớn + thêm viền trắng (Quiet Zone) khi ảnh gốc chụp quá sát hoặc quá nặng
-    function buildNormalizedImageFile(file, maxDim, highContrast) {
+    function loadImageElementFromFile(file) {
         return new Promise((resolve, reject) => {
             const url = URL.createObjectURL(file);
             const img = new Image();
-            img.onload = () => {
-                URL.revokeObjectURL(url);
-                try {
-                    let w = img.naturalWidth || img.width;
-                    let h = img.naturalHeight || img.height;
-                    if (!w || !h) { reject(new Error("Ảnh rỗng")); return; }
-                    if (w > maxDim || h > maxDim) {
-                        const ratio = Math.min(maxDim / w, maxDim / h);
-                        w = Math.round(w * ratio);
-                        h = Math.round(h * ratio);
-                    }
-                    const pad = Math.round(Math.max(w, h) * 0.06);
-                    const canvas = document.createElement("canvas");
-                    canvas.width = w + pad * 2;
-                    canvas.height = h + pad * 2;
-                    const ctx = canvas.getContext("2d");
-                    ctx.fillStyle = "#FFFFFF";
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    if (highContrast) {
-                        ctx.filter = "grayscale(100%) contrast(145%)";
-                    }
-                    ctx.drawImage(img, pad, pad, w, h);
-                    canvas.toBlob((blob) => {
-                        if (!blob) { reject(new Error("Lỗi tạo ảnh đệm")); return; }
-                        resolve(new File([blob], "normalized_scan.jpg", { type: "image/jpeg" }));
-                    }, "image/jpeg", 0.92);
-                } catch (err) {
-                    reject(err);
-                }
-            };
-            img.onerror = () => {
-                URL.revokeObjectURL(url);
-                reject(new Error("Không đọc được file ảnh"));
-            };
+            img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Không đọc được file ảnh")); };
             img.src = url;
         });
     }
 
-    async function stopCameraAsync() {
-        const btn = document.getElementById("btnToggleCam");
-        const camBox = document.getElementById("cameraContainer");
-        if (!isCameraOpen || !html5QrCode) return;
-        isCameraBusy = true;
-        btn.innerText = "ĐANG TẮT...";
-        try {
-            await html5QrCode.stop();
-            html5QrCode.clear();
-        } catch (err) {
-            console.warn("Stop camera warning:", err);
-        } finally {
-            camBox.style.display = "none";
-            camBox.classList.remove("scan-hit");
-            btn.innerText = "📷 MỞ CAMERA";
-            btn.classList.remove("active");
-            isCameraOpen = false;
-            isCameraBusy = false;
-            isProcessingCamHit = false;
-            isTorchOn = false;
-            currentVideoTrack = null;
+    function renderImageToImageData(img, maxDim, padRatio, highContrast) {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
         }
+        const pad = Math.round(Math.max(w, h) * padRatio);
+        workCanvas.width = w + pad * 2;
+        workCanvas.height = h + pad * 2;
+        workCtx.save();
+        workCtx.fillStyle = "#FFFFFF";
+        workCtx.fillRect(0, 0, workCanvas.width, workCanvas.height);
+        if (highContrast) {
+            workCtx.filter = "grayscale(100%) contrast(150%)";
+        }
+        workCtx.drawImage(img, pad, pad, w, h);
+        workCtx.restore();
+        return workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+    }
+
+    function mergeUniqueDetections(primaryList, secondaryList) {
+        const map = new Map();
+        const addAll = (arr) => {
+            for (let i = 0; i < arr.length; i++) {
+                const it = arr[i];
+                if (!it || !it.rawPayload) continue;
+                const key = it.rawPayload.replace(/\x1d/g, "").trim();
+                if (!key) continue;
+                if (!map.has(key)) map.set(key, it);
+            }
+        };
+        addAll(primaryList);
+        addAll(secondaryList);
+        return Array.from(map.values());
     }
 
     async function scanBarcodeFromImage(inputElement) {
         if (!inputElement.files || inputElement.files.length === 0) return;
-        if (typeof Html5Qrcode === "undefined") {
-            alert("Chưa tải được thư viện giải mã ảnh do nghẽn mạng. Vui lòng kiểm tra kết nối mạng và tải lại trang!");
-            inputElement.value = "";
-            return;
-        }
-
         const imageFile = inputElement.files[0];
         const resultBox = document.getElementById("resultBox");
-        
+
+        hideMultiBarcodeBar();
         resultBox.className = "result-warn";
-        resultBox.innerText = "⏳ Đang quét và phân tích mã trong ảnh...";
+        resultBox.innerText = "⏳ Đang phân tích ảnh bằng bộ giải mã Lai (ZXing-WASM C++ / BarcodeDetector)...";
 
         if (isCameraOpen) {
             await stopCameraAsync();
         }
 
-        if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-
         try {
-            let decodedResult = null;
+            const [zxing, nativeDet, imgElem] = await Promise.all([
+                ensureZXingReady(),
+                initNativeBarcodeDetector(),
+                loadImageElementFromFile(imageFile)
+            ]);
+
+            let zxingItems = [];
+            let nativeItems = [];
+
+            // Bước 1: Giải mã trực tiếp bằng ZXing-C++ WASM (có tryInvert, tryRotate, tryHarder, tryDownscale & chuẩn AIM ID ]C1)
             try {
-                decodedResult = await html5QrCode.scanFileV2(imageFile, false);
-            } catch (firstErr) {
-                // Thử chuẩn hóa lại kích thước + thêm viền trắng Quiet Zone (rất hiệu quả với ảnh 12MP-48MP hoặc ảnh cắt sát tem gửi qua Zalo)
-                try {
-                    const normFile = await buildNormalizedImageFile(imageFile, 1600, false);
-                    decodedResult = await html5QrCode.scanFileV2(normFile, false);
-                } catch (secondErr) {
-                    const contrastFile = await buildNormalizedImageFile(imageFile, 1200, true);
-                    decodedResult = await html5QrCode.scanFileV2(contrastFile, false);
-                }
+                const rawRes = await zxing.readBarcodes(imageFile, ZXING_IMAGE_OPTS);
+                zxingItems = rawRes.map(normalizeZxingItem).filter(Boolean);
+            } catch (e1) {
+                const imgData1 = renderImageToImageData(imgElem, 2000, 0.04, false);
+                const rawRes = await zxing.readBarcodes(imgData1, ZXING_IMAGE_OPTS);
+                zxingItems = rawRes.map(normalizeZxingItem).filter(Boolean);
             }
 
-            const decodedText = decodedResult.decodedText;
-            let formatName = decodedResult.result?.format?.formatName || "";
-            let fullScanText = buildScanTextWithAim(decodedText, formatName);
+            // Bước 2: Chạy bổ trợ Native BarcodeDetector (nếu thiết bị có ML Kit phần cứng) để gom thêm các mã bị mờ góc
+            if (nativeDet) {
+                try {
+                    const natRes = await nativeDet.detect(imgElem);
+                    nativeItems = natRes.map(normalizeNativeItem).filter(Boolean);
+                } catch (eNat) {}
+            }
 
-            const inputBarcode = document.getElementById("txtBarcode");
-            inputBarcode.value = fullScanText;
-            
-            // Không phát playSound('PASS') sớm ở đây; để processBarcode phát đúng âm PASS / WARN / NG thực tế
-            processBarcode(fullScanText);
-            inputBarcode.value = "";
+            let merged = mergeUniqueDetections(zxingItems, nativeItems);
+
+            // Bước 3: Nếu ảnh chụp cắt quá sát mép (mất viền trắng Quiet Zone) hoặc lóa nhẹ -> tự thêm viền trắng & tăng tương phản quét lại
+            if (merged.length === 0) {
+                const paddedData = renderImageToImageData(imgElem, 1800, 0.08, false);
+                const retry1 = (await zxing.readBarcodes(paddedData, ZXING_IMAGE_OPTS)).map(normalizeZxingItem).filter(Boolean);
+                merged = mergeUniqueDetections(retry1, []);
+            }
+            if (merged.length === 0) {
+                const contrastData = renderImageToImageData(imgElem, 1400, 0.08, true);
+                const retry2 = (await zxing.readBarcodes(contrastData, ZXING_IMAGE_OPTS)).map(normalizeZxingItem).filter(Boolean);
+                merged = mergeUniqueDetections(retry2, []);
+            }
+
+            if (merged.length === 0) {
+                showResult("NG", `NG - KHÔNG ĐỌC ĐƯỢC MÃ TỪ ẢNH!\nLỗi: Hình ảnh quá mờ, lóa sáng hoặc không chứa định dạng tem hợp lệ.\nHãy thử chụp lại gần và rõ nét hơn.`);
+                focusScannerIfDesktop();
+                return;
+            }
+
+            // Sắp xếp các mã trong ảnh theo thứ tự từ trên xuống dưới, trái qua phải để khớp trực quan với vị trí tem trên thùng/máy
+            merged.sort((a, b) => {
+                const ay = a.center ? a.center.y : 0;
+                const by = b.center ? b.center.y : 0;
+                if (Math.abs(ay - by) > 35) return ay - by;
+                return (a.center ? a.center.x : 0) - (b.center ? b.center.x : 0);
+            });
+
+            if (merged.length >= 2) {
+                // Chọn mặc định mã gần tâm bức ảnh nhất để kiểm tra đầu tiên, đồng thời mở thanh nút chọn đủ tất cả các mã trong ảnh
+                const centerPick = pickClosestToCenter(merged, imgElem.naturalWidth || 1000, imgElem.naturalHeight || 1000);
+                const initIdx = Math.max(0, merged.indexOf(centerPick));
+                renderMultiBarcodeBar(merged, initIdx);
+                processBarcode(merged[initIdx].fullScanText, true);
+            } else {
+                processBarcode(merged[0].fullScanText, false);
+            }
             focusScannerIfDesktop();
 
         } catch (err) {
-            showResult("NG", `NG - KHÔNG ĐỌC ĐƯỢC MÃ TỪ ẢNH!\nLỗi: Hình ảnh quá mờ, lóa sáng hoặc không chứa định dạng tem hợp lệ.\nHãy thử chụp lại gần và rõ nét hơn.`);
+            console.error("Image scan error:", err);
+            showResult("NG", `NG - LỖI KHI GIẢI MÃ ẢNH!\nChi tiết: ${err.message || err}`);
             focusScannerIfDesktop();
         } finally {
             inputElement.value = "";
         }
     }
 
+    // ======================== CAMERA LIVE VIEWFINDER (HYBRID ML KIT + ZXING-WASM) ========================
     function toggleContinuousMode() {
         isContinuousCam = !isContinuousCam;
         const btn = document.getElementById("btnContinuousCam");
@@ -537,110 +925,232 @@
         setTimeout(() => camBox.classList.remove("scan-hit"), 280);
     }
 
-    function toggleCamera() {
-        if (isCameraBusy) return;
-        if (typeof Html5Qrcode === "undefined") {
-            alert("Chưa tải được thư viện Camera do nghẽn mạng lúc mở trang. Vui lòng kiểm tra mạng và tải lại trang!");
-            return;
+    async function stopCameraAsync() {
+        const btn = document.getElementById("btnToggleCam");
+        const camBox = document.getElementById("cameraContainer");
+        const video = document.getElementById("camVideo");
+        const overlay = document.getElementById("camOverlay");
+
+        if (camLoopTimer) {
+            clearInterval(camLoopTimer);
+            camLoopTimer = null;
         }
+        if (overlayClearTimer) {
+            clearTimeout(overlayClearTimer);
+            overlayClearTimer = null;
+        }
+        isCameraBusy = true;
+        btn.innerText = "ĐANG TẮT...";
+
+        try {
+            if (activeMediaStream) {
+                activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+                activeMediaStream = null;
+            }
+            if (video) {
+                video.pause();
+                video.srcObject = null;
+            }
+            if (overlay) {
+                const ctx = overlay.getContext("2d");
+                if (ctx) ctx.clearRect(0, 0, overlay.width, overlay.height);
+            }
+        } finally {
+            camBox.style.display = "none";
+            camBox.classList.remove("scan-hit");
+            btn.innerText = "📷 MỞ CAMERA";
+            btn.classList.remove("active");
+            isCameraOpen = false;
+            isCameraBusy = false;
+            isFrameDecoding = false;
+            isProcessingCamHit = false;
+            isTorchOn = false;
+            currentVideoTrack = null;
+        }
+    }
+
+    async function decodeLiveCameraFrame() {
+        if (!isCameraOpen || isFrameDecoding || isProcessingCamHit) return;
+        const video = document.getElementById("camVideo");
+        if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+        isFrameDecoding = true;
+        camFrameCounter++;
+
+        try {
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            // Giới hạn chiều rộng xử lý tối đa 1280px giúp giữ độ nét HD cho mã 1D dài mà tốc độ giải mã < 12ms
+            const maxW = 1280;
+            const scale = (vw > maxW) ? (maxW / vw) : 1;
+            const cw = Math.round(vw * scale);
+            const ch = Math.round(vh * scale);
+
+            workCanvas.width = cw;
+            workCanvas.height = ch;
+            workCtx.drawImage(video, 0, 0, cw, ch);
+
+            let candidates = [];
+
+            // Nhánh 1: Ưu tiên Native BarcodeDetector phần cứng (nếu trình duyệt có ML Kit)
+            if (nativeBarcodeDetector) {
+                try {
+                    const natHits = await nativeBarcodeDetector.detect(workCanvas);
+                    if (natHits && natHits.length > 0) {
+                        candidates = natHits.map(normalizeNativeItem).filter(Boolean);
+                    }
+                } catch (eNat) {}
+            }
+
+            // Nhánh 2: Chạy ZXing-C++ WASM trên mọi khung hình của iPhone/iOS/PC, hoặc chạy đan xen mỗi 2 nhịp trống trên Android
+            // để bắt các tem khó mà ML Kit bỏ sót (Data Matrix đảo màu chữ trắng nền đen, tem nghiêng, chuẩn GS1 ]C1)
+            const shouldRunWasm = (candidates.length === 0) && (
+                !nativeBarcodeDetector ||
+                !nativeSupportsFullSet ||
+                (camFrameCounter % 2 === 0)
+            );
+
+            if (shouldRunWasm && typeof window.ZXingWASM !== "undefined" && typeof window.ZXingWASM.readBarcodes === "function") {
+                const imgData = workCtx.getImageData(0, 0, cw, ch);
+                const wasmHits = await window.ZXingWASM.readBarcodes(imgData, ZXING_CAMERA_OPTS);
+                if (wasmHits && wasmHits.length > 0) {
+                    candidates = wasmHits.map(normalizeZxingItem).filter(Boolean);
+                }
+            }
+
+            if (candidates.length === 0) return;
+
+            // Ưu tiên chọn mã nằm gần TÂM khung ngắm nhất khi trên thùng/máy có nhiều mã nằm sát nhau
+            const best = pickClosestToCenter(candidates, cw, ch);
+            if (!best || !best.fullScanText) return;
+
+            if (isContinuousCam) {
+                const now = Date.now();
+                if (best.fullScanText === lastCamScanText && (now - lastCamScanTime) < 2500) {
+                    return;
+                }
+                lastCamScanText = best.fullScanText;
+                lastCamScanTime = now;
+                drawDetectedHighlight(best, cw, ch);
+                pulseCameraHit();
+                hideMultiBarcodeBar();
+                processBarcode(best.fullScanText, false);
+                return;
+            }
+
+            isProcessingCamHit = true;
+            drawDetectedHighlight(best, cw, ch);
+            pulseCameraHit();
+            hideMultiBarcodeBar();
+
+            const inputBarcode = document.getElementById("txtBarcode");
+            inputBarcode.value = best.fullScanText;
+
+            // Giữ khung viền xanh xác nhận 140ms cho mắt người kịp nhìn thấy mã nào vừa bắt trúng rồi đóng Camera
+            setTimeout(() => {
+                stopCameraAsync().then(() => {
+                    processBarcode(best.fullScanText, false);
+                    inputBarcode.value = "";
+                    focusScannerIfDesktop();
+                });
+            }, 140);
+
+        } catch (err) {
+            console.warn("Frame decode warning:", err);
+        } finally {
+            isFrameDecoding = false;
+        }
+    }
+
+    async function toggleCamera() {
+        if (isCameraBusy) return;
 
         const btn = document.getElementById("btnToggleCam");
         const camBox = document.getElementById("cameraContainer");
+        const video = document.getElementById("camVideo");
+        const badge = document.getElementById("camEngineBadge");
 
         if (isCameraOpen) {
-            stopCameraAsync().then(() => {
-                focusScannerIfDesktop();
-            });
-        } else {
-            const targetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
-            if (targetModel && !checkDataConflict(targetModel)) return;
-            blurInputsOnTouch();
-            closeModelDropdown();
-            isCameraBusy = true;
-            isProcessingCamHit = false;
-            lastCamScanText = "";
-            lastCamScanTime = 0;
+            await stopCameraAsync();
+            focusScannerIfDesktop();
+            return;
+        }
 
-            camBox.style.display = "block";
-            btn.innerText = "ĐANG MỞ...";
-            btn.classList.add("active");
+        const targetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+        if (targetModel && !checkDataConflict(targetModel)) return;
 
-            if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Trình duyệt không cấp quyền Camera (Yêu cầu mở qua HTTPS trên Cloudflare/GitHub hoặc localhost)!");
+            return;
+        }
 
-            // Ưu tiên độ phân giải HD giúp bắt nhạy cả mã vạch 1D dài (GS1-128, Code 128) lẫn QR / DataMatrix
-            const cameraConfig = {
-                facingMode: "environment"
-            };
-            const scanConfig = {
-                fps: 12,
-                qrbox: (viewfinderWidth, viewfinderHeight) => {
-                    let boxW = Math.floor(viewfinderWidth * 0.86);
-                    let boxH = Math.floor(Math.min(viewfinderHeight * 0.72, boxW));
-                    return { width: Math.max(180, boxW), height: Math.max(140, boxH) };
-                },
-                videoConstraints: {
-                    facingMode: "environment",
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
+        blurInputsOnTouch();
+        closeModelDropdown();
+        isCameraBusy = true;
+        isProcessingCamHit = false;
+        lastCamScanText = "";
+        lastCamScanTime = 0;
+
+        camBox.style.display = "block";
+        btn.innerText = "ĐANG MỞ...";
+        btn.classList.add("active");
+        badge.innerText = "⚡ Đang nạp Engine & Ống kính...";
+
+        try {
+            // Khởi tạo song song luồng Camera HD và bộ giải mã Lai (BarcodeDetector + ZXing-WASM)
+            const streamPromise = navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: {
+                    facingMode: { ideal: "environment" },
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
                 }
-            };
-
-            html5QrCode.start(
-                cameraConfig,
-                scanConfig,
-                (decodedText, decodedResult) => {
-                    let formatName = decodedResult?.result?.format?.formatName || "";
-                    let fullScanText = buildScanTextWithAim(decodedText, formatName);
-
-                    if (isContinuousCam) {
-                        const now = Date.now();
-                        // Chống quét trùng lại cùng 1 mã khi tay vẫn đang giữ máy trước tem (cooldown 2.5 giây cho cùng mã)
-                        if (fullScanText === lastCamScanText && (now - lastCamScanTime) < 2500) {
-                            return;
-                        }
-                        lastCamScanText = fullScanText;
-                        lastCamScanTime = now;
-                        pulseCameraHit();
-                        processBarcode(fullScanText);
-                        return;
-                    }
-
-                    if (isProcessingCamHit) return;
-                    isProcessingCamHit = true;
-
-                    const inputBarcode = document.getElementById("txtBarcode");
-                    inputBarcode.value = fullScanText;
-                    pulseCameraHit();
-
-                    stopCameraAsync().then(() => {
-                        processBarcode(fullScanText);
-                        inputBarcode.value = "";
-                        focusScannerIfDesktop();
-                    });
-                },
-                () => {}
-            ).then(() => {
-                isCameraOpen = true;
-                isCameraBusy = false;
-                btn.innerText = "🛑 ĐÓNG CAMERA";
-                setTimeout(setupHardwareControls, 450);
-            }).catch((err) => {
-                isCameraBusy = false;
-                alert("Không mở được Camera!\nLỗi chi tiết: " + (err.message || err));
-                camBox.style.display = "none";
-                btn.innerText = "📷 MỞ CAMERA";
-                btn.classList.remove("active");
-                isCameraOpen = false;
             });
+
+            const [stream, natDet] = await Promise.all([
+                streamPromise,
+                initNativeBarcodeDetector()
+            ]);
+
+            // Tải ZXing-WASM: nếu có sẵn Native BarcodeDetector thì cho mở hình ngay trong lúc WASM nạp ngầm; nếu chưa có (iOS/PC) thì đợi WASM sẵn sàng
+            if (natDet) {
+                badge.innerText = "⚡ Hybrid: Phần cứng + ZXing C++ WASM";
+                ensureZXingReady().catch(e => console.warn("WASM fallback warning:", e));
+            } else {
+                await ensureZXingReady();
+                badge.innerText = "⚡ Engine: ZXing C++ WebAssembly";
+            }
+
+            activeMediaStream = stream;
+            video.srcObject = stream;
+            await video.play();
+
+            isCameraOpen = true;
+            isCameraBusy = false;
+            btn.innerText = "🛑 ĐÓNG CAMERA";
+
+            setupHardwareControls();
+            camLoopTimer = setInterval(decodeLiveCameraFrame, 65);
+
+        } catch (err) {
+            if (activeMediaStream) {
+                activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+                activeMediaStream = null;
+            }
+            isCameraBusy = false;
+            isCameraOpen = false;
+            camBox.style.display = "none";
+            btn.innerText = "📷 MỞ CAMERA";
+            btn.classList.remove("active");
+            alert("Không mở được Camera!\nLỗi chi tiết: " + (err.message || err));
         }
     }
 
     function setupHardwareControls() {
         try {
-            const videoElem = document.querySelector("#reader video");
+            const videoElem = document.getElementById("camVideo");
             if (videoElem && videoElem.srcObject) {
-                const stream = videoElem.srcObject;
-                const tracks = stream.getVideoTracks();
+                const tracks = videoElem.srcObject.getVideoTracks();
                 if (tracks.length > 0) {
                     currentVideoTrack = tracks[0];
                     const capabilities = currentVideoTrack.getCapabilities ? currentVideoTrack.getCapabilities() : {};
@@ -680,15 +1190,12 @@
 
     function handleTap(e) {
         if (!currentVideoTrack) return;
-        const container = document.getElementById("cameraContainer");
-        const rect = container.getBoundingClientRect();
+        const readerBox = document.getElementById("reader");
+        const rect = readerBox.getBoundingClientRect();
         const indicator = document.getElementById("focusIndicator");
         
-        let clientX = e.clientX;
-        let clientY = e.clientY;
-
-        indicator.style.left = `${clientX - rect.left}px`;
-        indicator.style.top = `${clientY - rect.top}px`;
+        indicator.style.left = `${e.clientX - rect.left}px`;
+        indicator.style.top = `${e.clientY - rect.top}px`;
         indicator.style.display = "block";
         indicator.style.width = "40px";
         indicator.style.height = "40px";
@@ -809,7 +1316,7 @@
         } catch (e) { console.error("Audio Error:", e); }
     }
 
-    // Xây dựng chỉ mục Map O(1) ngay khi nhận MasterData để tốc độ tra cứu mỗi phát bắn súng < 0.1ms
+    // Xây dựng chỉ mục Map O(1) ngay khi nhận MasterData
     function rebuildMasterDataIndex(rawArray) {
         masterDataRAM = Array.isArray(rawArray) ? rawArray : [];
         masterDataIndex = new Map();
@@ -880,7 +1387,6 @@
                 populateModelDropdown();
                 statusLbl.innerText = `Cập nhật lúc ${new Date().toLocaleTimeString()} (${sortedUniqueModels.length} model)`;
 
-                // Kiểm tra lại xung đột nếu trên màn hình đang chọn sẵn 1 Model
                 const currentModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
                 if (currentModel) checkDataConflict(currentModel);
             } else {
@@ -985,7 +1491,6 @@
             return;
         }
 
-        // Giới hạn hiển thị tối đa 150 dòng đầu giúp cuộn mượt 60fps trên mọi điện thoại
         const renderLimit = Math.min(currentFilteredModels.length, 150);
         let htmlParts = [];
         for (let i = 0; i < renderLimit; i++) {
@@ -1026,7 +1531,6 @@
         if (dropdown.style.display === "block") {
             closeModelDropdown();
         } else {
-            // Bấm nút mũi tên ▾ luôn xổ toàn bộ danh sách để dễ chọn lại Model khác
             openModelDropdown(false);
             if (isDesktopScannerEnv()) {
                 document.getElementById("cmbTargetModel").focus();
@@ -1037,6 +1541,7 @@
     function resetScanFeedbackOnModelChange() {
         currentIdealFormat = "";
         document.getElementById("btnCopyFormat").style.display = "none";
+        hideMultiBarcodeBar();
         const box = document.getElementById("resultBox");
         box.innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
         box.className = "";
@@ -1180,7 +1685,6 @@
 
     function restoreTelex(s) {
         if (!s) return "";
-        // Nếu hoàn toàn là ký tự ASCII thuần thì trả về nguyên gốc ngay (tránh biến đổi nhầm khi Unikey đã tắt)
         if (!/[^\x00-\x7F]/.test(s)) {
             document.getElementById("telexNotice").style.display = "none";
             return s;
@@ -1188,7 +1692,6 @@
 
         document.getElementById("telexNotice").style.display = "block";
 
-        // 1. Tách và khôi phục tiền tố AIM ID ở đầu chuỗi khi phím ']' bị Unikey biến thành 'ư' / 'Ư' (hỗ trợ cả trường hợp nhiều AIM ID liên tiếp)
         let aimPart = "";
         let body = s;
         while (/^(?:\]|ư|Ư)[A-Za-z][0-9A-Za-z]/.test(body)) {
@@ -1196,8 +1699,6 @@
             body = body.substring(3);
         }
 
-        // 2. Xử lý riêng cho mã KA FORMAT 10 ký tự (YR + Mã Năm E/F/G/H/J/K + 7 chữ số):
-        // Khi bật Unikey Telex: Y+R -> Ỷ; gõ tiếp F (2026) -> Ỳ; gõ tiếp J (2029) -> Ỵ; gõ tiếp S -> Ý; gõ tiếp X -> Ỹ
         body = body
             .replace(/^Ỳ(\d{7})$/, "YRF$1").replace(/^ỳ(\d{7})$/, "yrf$1")
             .replace(/^Ỵ(\d{7})$/, "YRJ$1").replace(/^ỵ(\d{7})$/, "yrj$1")
@@ -1205,22 +1706,18 @@
             .replace(/^Ỹ(\d{7})$/, "YRX$1").replace(/^ỹ(\d{7})$/, "yrx$1")
             .replace(/^Ỷ([A-Za-z]\d{7})$/, "YR$1").replace(/^ỷ([A-Za-z]\d{7})$/, "yr$1");
 
-        // 3. Khôi phục các cụm bỏ dấu tự do qua phụ âm (VD: E+M+R+G -> ẺMG trong Unikey Telex)
         body = body
             .replace(/ẺMG/g, "EMRG").replace(/ẻmg/g, "emrg")
             .replace(/ẺM/g, "EMR").replace(/ẻm/g, "emr")
             .replace(/ĂMG/g, "EMRG").replace(/ămg/g, "emrg").replace(/ĂM/g, "EMR")
             .replace(/ỄMG/g, "EMRG").replace(/ẽmg/g, "emrg").replace(/ỄM/g, "EMR");
 
-        // 4. Khôi phục toàn bộ nguyên âm / phụ âm tiếng Việt còn lại theo bảng Telex chuẩn
         let out = "";
         for (let i = 0; i < body.length; i++) {
             const ch = body[i];
             out += (TELEX_CHAR_MAP[ch] !== undefined) ? TELEX_CHAR_MAP[ch] : ch;
         }
 
-        // 5. Nếu là link URL (như PPWR QR: https://www.qr.ryobitools.eu/... hoặc aeg-powertools.eu/...),
-        // trong Telex gõ 'www' bị gom thành 'ww' và 'powertools' có thể bị bỏ dấu tự do thành 'pởetôls' -> chuẩn hóa lại chuẩn URL
         if (/^https?:\/\//i.test(out)) {
             out = out.replace(/^(https?:\/\/)(?:ww|wW|Ww|WW)\./, "$1www.")
                      .replace(/powretools/gi, "powertools");
@@ -1322,11 +1819,12 @@
             if (!this.value) return;
             const val = this.value;
             this.value = "";
-            processBarcode(val);
+            hideMultiBarcodeBar();
+            processBarcode(val, false);
         }
     });
 
-    function processBarcode(rawScan) {
+    function processBarcode(rawScan, keepMultiBar = false) {
         let modeNote = "";
         let originalText = "";
         let rawText = "";
@@ -1380,11 +1878,11 @@
         const btnCopy = document.getElementById("btnCopyFormat");
         const targetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
 
+        if (!keepMultiBar) hideMultiBarcodeBar();
         btnCopy.style.display = "none";
         resultBox.className = "";
         if (!rawScan) return;
 
-        // Chốt chặn an toàn ở mọi luồng (Súng quét, Camera, Tải ảnh) nếu Model đang bị xung đột thị trường trên MasterData
         if (targetModel && !checkDataConflict(targetModel)) {
             return;
         }
@@ -1828,7 +2326,6 @@
             } else if (!skipDayCheck) { isPass = false; errDetails += "[-] Thiếu thông tin Ca trên tem.\n"; }
         }
 
-        // Thu thập trước danh sách EAN / GTIN / SKU hợp lệ (khử trùng lặp cho Combo Kit)
         for (let k = 0; k < modelsFound; k++) {
             const r = matchedRows[k];
             if (r.ean && !seenEAN.has(r.ean)) {
@@ -1865,8 +2362,6 @@
             let t_m_Prefix = row.prefix;
             let t_m_GTIN = row.gtin;
 
-            // Tính điểm tương đồng để khi Combo Kit có nhiều dòng SKU bị lỗi chi tiết (Console/FW/Qty...),
-            // hệ thống sẽ báo đúng lỗi & gợi ý đúng cấu trúc của chính dòng SKU đang quét thay vì luôn ép về dòng đầu tiên
             let expectedSKUForRow = (branchName === "FC EMEA RATING") ? (t_m_SKU_Rating || t_m_SKU_SN) : (branchName.includes("RATING") ? t_m_SKU_Rating : t_m_SKU_SN);
             if (t_SKU && expectedSKUForRow && t_SKU === expectedSKUForRow) rowScore += 100;
             if (isGS1128 && t_m_EAN && gs1_GTIN === ("0" + t_m_EAN)) rowScore += 60;
@@ -1928,7 +2423,6 @@
                 if (!t_m_SKU_SN) { tempPass = false; tempErr += "[-] MasterData chưa khai báo SKU SN cho Model này.\n"; }
                 else if (rawText !== t_m_SKU_SN) { tempPass = false; tempErr += `[-] Mã KA SKU sai: Quét [${rawText}] -> MasterData yêu cầu [${t_m_SKU_SN}]\n`; }
             } else {
-                // CHỐT CHẶN CHÉO THỊ TRƯỜNG TỪ CỘT B
                 if (t_m_Branch !== "") {
                     let modelMarket = getMarketFromBranchStr(t_m_Branch);
                     let scanMarket = getMarketFromBranchStr(branchName);
@@ -2270,7 +2764,7 @@
             model: model, 
             barcode: scan, 
             result: result, 
-            version: "WEB-MOBILE-V1.7", 
+            version: "WEB-MOBILE-V1.8", 
             details: details,
             pcname: currentMachineID 
         };
