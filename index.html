@@ -1625,6 +1625,64 @@
             else if (hasPend && modelPendingBadgeMap.get(model) !== "RJ") modelPendingBadgeMap.set(model, "PENDING");
         };
 
+        const isDocOverlayEq = (a, b) => {
+            const na = /^\d$/.test((a || "").trim()) ? ("0" + a.trim()) : (a || "").trim().toUpperCase();
+            const nb = /^\d$/.test((b || "").trim()) ? ("0" + b.trim()) : (b || "").trim().toUpperCase();
+            return na === nb;
+        };
+        const isQtyOverlayEq = (a, b) => {
+            const na = parseQtyNum(a), nb = parseQtyNum(b);
+            return !isNaN(na) && !isNaN(nb) && na === nb;
+        };
+        const syncedFieldCleanupList = [];
+
+        const applyOverlayFieldsToRow = (targetRow, ov, modelKey, isFromExcel) => {
+            if (!ov || !ov.fields) return;
+            const resolveOne = (officialVal, officialPresent, currentPendingRaw, fieldName, eqCheck) => {
+                const ovVal = ov.fields[fieldName];
+                if (!ovVal) return currentPendingRaw;
+                if (officialPresent) {
+                    if (isFromExcel && eqCheck(officialVal, ovVal)) {
+                        syncedFieldCleanupList.push({ model: modelKey, fieldName });
+                    }
+                    return currentPendingRaw;
+                }
+                const pCur = parsePendingCell(currentPendingRaw);
+                const prevRaw = (ov.prevPendingRaw && ov.prevPendingRaw[fieldName] !== undefined) ? ov.prevPendingRaw[fieldName] : "";
+                if (isFromExcel && (
+                    (pCur.state === "PENDING" && eqCheck(pCur.val, ovVal)) ||
+                    (pCur.state === "RJ" && (!pCur.val || eqCheck(pCur.val, ovVal)) && currentPendingRaw !== prevRaw)
+                )) {
+                    syncedFieldCleanupList.push({ model: modelKey, fieldName });
+                    return currentPendingRaw;
+                }
+                return ovVal;
+            };
+
+            targetRow.pendingEAN = resolveOne(targetRow.ean, !!targetRow.ean, targetRow.pendingEAN, "Pending_EAN", isEanEquivalent);
+            targetRow.pendingGTIN = resolveOne(targetRow.gtin, !!targetRow.gtin, targetRow.pendingGTIN, "Pending_GTIN", (a, b) => a === b);
+            targetRow.pendingConsole = resolveOne(targetRow.consoleCode, !!targetRow.consoleCode, targetRow.pendingConsole, "Pending_Console", (a, b) => a === b);
+            targetRow.pendingDoc = resolveOne(targetRow.doc, !!targetRow.doc, targetRow.pendingDoc, "Pending_Doc", isDocOverlayEq);
+            targetRow.pendingQty = resolveOne(targetRow.qty, !isNaN(parseQtyNum(targetRow.qty)), targetRow.pendingQty, "Pending_Qty", isQtyOverlayEq);
+            targetRow.pendingPrefix = resolveOne(targetRow.prefix, !!targetRow.prefix, targetRow.pendingPrefix, "Pending_Prefix", (a, b) => a === b);
+
+            if (!targetRow.pendingBy && ov.pendingBy) targetRow.pendingBy = ov.pendingBy;
+        };
+
+        const clearNewModelPartFromOverlay = (key) => {
+            const item = localPendingOverlay[key];
+            if (!item) return;
+            delete item.isNewModel;
+            delete item.isComboKit;
+            delete item.isResubmit;
+            delete item.prevRjPendingBy;
+            delete item.newRow;
+            if (!item.fields || Object.keys(item.fields).length === 0) {
+                delete localPendingOverlay[key];
+            }
+            overlayChanged = true;
+        };
+
         for (let i = 0; i < masterDataRAM.length; i++) {
             const row = masterDataRAM[i];
             if (!row || typeof row !== "object") continue;
@@ -1656,94 +1714,70 @@
 
             const ov = localPendingOverlay[model];
             if (ov && ov.fields) {
-                const isDocOverlayEq = (a, b) => {
-                    const na = /^\d$/.test((a || "").trim()) ? ("0" + a.trim()) : (a || "").trim().toUpperCase();
-                    const nb = /^\d$/.test((b || "").trim()) ? ("0" + b.trim()) : (b || "").trim().toUpperCase();
-                    return na === nb;
-                };
-                const isQtyOverlayEq = (a, b) => {
-                    const na = parseQtyNum(a), nb = parseQtyNum(b);
-                    return !isNaN(na) && !isNaN(nb) && na === nb;
-                };
-                const applyFieldOverlay = (officialPresent, currentPendingRaw, fieldName, eqCheck) => {
-                    const ovVal = ov.fields[fieldName];
-                    if (!ovVal) return currentPendingRaw;
-                    if (officialPresent) {
-                        delete ov.fields[fieldName];
-                        overlayChanged = true;
-                        return currentPendingRaw;
-                    }
-                    const pCur = parsePendingCell(currentPendingRaw);
-                    const prevRaw = (ov.prevPendingRaw && ov.prevPendingRaw[fieldName] !== undefined) ? ov.prevPendingRaw[fieldName] : "";
-                    if ((pCur.state === "PENDING" && eqCheck(pCur.val, ovVal)) ||
-                        (pCur.state === "RJ" && (!pCur.val || eqCheck(pCur.val, ovVal)) && currentPendingRaw !== prevRaw)) {
-                        delete ov.fields[fieldName];
-                        overlayChanged = true;
-                        return currentPendingRaw;
-                    }
-                    return ovVal;
-                };
-
-                normRow.pendingEAN = applyFieldOverlay(!!normRow.ean, normRow.pendingEAN, "Pending_EAN", isEanEquivalent);
-                normRow.pendingGTIN = applyFieldOverlay(!!normRow.gtin, normRow.pendingGTIN, "Pending_GTIN", (a, b) => a === b);
-                normRow.pendingConsole = applyFieldOverlay(!!normRow.consoleCode, normRow.pendingConsole, "Pending_Console", (a, b) => a === b);
-                normRow.pendingDoc = applyFieldOverlay(!!normRow.doc, normRow.pendingDoc, "Pending_Doc", isDocOverlayEq);
-                normRow.pendingQty = applyFieldOverlay(!isNaN(parseQtyNum(normRow.qty)), normRow.pendingQty, "Pending_Qty", isQtyOverlayEq);
-                normRow.pendingPrefix = applyFieldOverlay(!!normRow.prefix, normRow.pendingPrefix, "Pending_Prefix", (a, b) => a === b);
-
-                if (!normRow.pendingBy && ov.pendingBy) normRow.pendingBy = ov.pendingBy;
-                if (!ov.isNewModel && Object.keys(ov.fields).length === 0) {
-                    delete localPendingOverlay[model];
-                    overlayChanged = true;
-                }
+                applyOverlayFieldsToRow(normRow, ov, model, true);
             }
 
             registerNormRow(normRow);
         }
 
+        for (let c = 0; c < syncedFieldCleanupList.length; c++) {
+            const { model: mClean, fieldName: fClean } = syncedFieldCleanupList[c];
+            const ovClean = localPendingOverlay[mClean];
+            if (ovClean && ovClean.fields && ovClean.fields[fClean]) {
+                delete ovClean.fields[fClean];
+                if (ovClean.prevPendingRaw) delete ovClean.prevPendingRaw[fClean];
+                overlayChanged = true;
+                if (!ovClean.isNewModel && Object.keys(ovClean.fields).length === 0) {
+                    delete localPendingOverlay[mClean];
+                }
+            }
+        }
+
         for (const mKey in localPendingOverlay) {
             const ov = localPendingOverlay[mKey];
             if (ov && ov.isNewModel && ov.newRow) {
+                const mergedNewRow = Object.assign({}, ov.newRow);
+                applyOverlayFieldsToRow(mergedNewRow, ov, mKey, false);
+
                 if (ov.isResubmit) {
                     const existingBucket = masterDataIndex.get(mKey) || [];
                     const rjIdx = existingBucket.findIndex(r => parsePendingCell(r.modelStatus).state === "RJ");
                     if (rjIdx !== -1) {
                         const curRow = existingBucket[rjIdx];
                         if (ov.prevRjPendingBy !== undefined && curRow.pendingBy !== ov.prevRjPendingBy) {
-                            // Admin đã từ chối (RJ) lần thứ 2 trên đơn khai báo lại mới này -> xóa đệm local để hiện ngay lỗi RJ mới!
-                            delete localPendingOverlay[mKey];
-                            overlayChanged = true;
+                            // Admin đã từ chối (RJ) lần thứ 2 trên đơn khai báo lại mới này -> chỉ xóa phần newModel để hiện ngay lỗi RJ mới!
+                            clearNewModelPartFromOverlay(mKey);
                         } else {
-                            Object.assign(curRow, ov.newRow);
+                            Object.assign(curRow, mergedNewRow);
                             if (modelPendingBadgeMap.get(mKey) === "RJ") {
                                 modelPendingBadgeMap.set(mKey, "PENDING");
                             }
                         }
                     } else if (existingBucket.length > 0) {
-                        // Excel đã cập nhật sang PENDING hoặc APPROVED -> xóa đệm local, dùng trực tiếp dữ liệu Excel
-                        delete localPendingOverlay[mKey];
-                        overlayChanged = true;
+                        // Excel đã cập nhật dòng sang PENDING hoặc APPROVED -> xóa riêng phần newRow nhưng GIỮ NGUYÊN ov.fields nếu còn trường SUBMIT_FIELDS chưa đồng bộ!
+                        clearNewModelPartFromOverlay(mKey);
                     } else {
-                        registerNormRow(Object.assign({}, ov.newRow));
+                        registerNormRow(mergedNewRow);
                     }
                 } else if (ov.isComboKit) {
                     const existingBucket = masterDataIndex.get(mKey) || [];
+                    const isPfxMarket = (mergedNewRow.branch && (mergedNewRow.branch.includes("FC EMEA") || mergedNewRow.branch.includes("FC THA")));
                     const dupSku = existingBucket.some(r =>
-                        ((ov.newRow.skuSN && r.skuSN === ov.newRow.skuSN) || !ov.newRow.skuSN) &&
-                        ((ov.newRow.skuRating && r.skuRating === ov.newRow.skuRating) || !ov.newRow.skuRating) &&
-                        (ov.newRow.skuSN || ov.newRow.skuRating)
+                        ((mergedNewRow.skuSN && r.skuSN === mergedNewRow.skuSN) || !mergedNewRow.skuSN) &&
+                        ((mergedNewRow.skuRating && r.skuRating === mergedNewRow.skuRating) || !mergedNewRow.skuRating) &&
+                        (!isPfxMarket || !mergedNewRow.prefix || r.prefix === mergedNewRow.prefix) &&
+                        (mergedNewRow.skuSN || mergedNewRow.skuRating || (isPfxMarket && mergedNewRow.prefix))
                     );
                     if (dupSku) {
-                        delete localPendingOverlay[mKey];
-                        overlayChanged = true;
+                        clearNewModelPartFromOverlay(mKey);
                     } else {
-                        registerNormRow(Object.assign({}, ov.newRow));
+                        registerNormRow(mergedNewRow);
                     }
                 } else if (masterDataIndex.has(mKey)) {
-                    delete localPendingOverlay[mKey];
-                    overlayChanged = true;
+                    // Dòng NEW_MODEL đã đồng bộ về từ Excel -> chỉ xóa phần newRow tạm, GIỮ NGUYÊN ov.fields của luồng SUBMIT_FIELDS thứ 2!
+                    clearNewModelPartFromOverlay(mKey);
                 } else {
-                    registerNormRow(Object.assign({}, ov.newRow));
+                    registerNormRow(mergedNewRow);
                 }
             }
         }
@@ -3925,6 +3959,7 @@
                 const nm = payload.newModelData;
                 const curBucket = masterDataIndex.get(targetModel) || [];
                 const curRjRow = curBucket.find(r => parsePendingCell(r.modelStatus).state === "RJ");
+                const prevExistingOv = localPendingOverlay[targetModel];
                 localPendingOverlay[targetModel] = {
                     ts: Date.now(),
                     isNewModel: true,
@@ -3932,6 +3967,8 @@
                     isResubmit: submittedIsResubmit,
                     prevRjPendingBy: curRjRow ? (curRjRow.pendingBy || "") : undefined,
                     pendingBy: stampStr,
+                    fields: (prevExistingOv && prevExistingOv.fields) ? prevExistingOv.fields : undefined,
+                    prevPendingRaw: (prevExistingOv && prevExistingOv.prevPendingRaw) ? prevExistingOv.prevPendingRaw : undefined,
                     newRow: {
                         branch: payload.branch,
                         skuSN: nm.skuSN,
