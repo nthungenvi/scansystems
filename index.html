@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HỆ THỐNG KIỂM TRA TEM V1.8</title>
+    <title>HỆ THỐNG KIỂM TRA TEM V1.9</title>
     <!-- THÊM DÒNG NÀY ĐỂ ĐỔI LOGO FAVICON -->
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
@@ -55,6 +55,8 @@
         .model-option mark { background: transparent; color: #ffeb3b; font-weight: bold; padding: 0; }
         .model-option-tag { font-size: 11px; color: #aaa; background: #333; padding: 2px 6px; border-radius: 4px; margin-left: 8px; white-space: nowrap; }
         .model-option.active .model-option-tag, .model-option:hover .model-option-tag { background: rgba(0,0,0,0.35); color: #e0f7fa; }
+        .model-option-tag.tag-pending { background: #ff8f00; color: #000; font-weight: bold; }
+        .model-option-tag.tag-rj { background: #d50000; color: #fff; font-weight: bold; }
         .model-empty { padding: 12px; font-size: 14px; color: #aaa; text-align: center; font-style: italic; }
 
         /* CẢNH BÁO NHẸ KHI PHÁT HIỆN ĐANG BẬT BỘ GÕ TIẾNG VIỆT UNIKEY */
@@ -103,14 +105,43 @@
         .result-warn { background-color: #ffc107 !important; color: black !important; border-color: #d39e00 !important; }
         .btn-copy { display: none; margin-top: 10px; padding: 10px 18px; background: #ff9800; color: black; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 15px; }
         .btn-copy:hover { background: #e68a00; }
-        @media (max-width: 600px) { body { padding: 8px; } .container { padding: 15px; } .header h2 { font-size: 17px; } .sync-box { gap: 8px; justify-content: space-between; width: 100%; } }
+
+        /* NÚT & HỘP THOẠI CAM KẾT GỬI MÃ TẠM / MODEL TẠM CHỜ ADMIN DUYỆT (V1.9) */
+        .btn-submit-temp { display: none; margin-top: 10px; padding: 12px 18px; background: #00e5ff; color: #000; font-weight: bold; border: 2px solid #fff; border-radius: 5px; cursor: pointer; width: 100%; font-size: 15px; box-shadow: 0 3px 10px rgba(0, 229, 255, 0.35); }
+        .btn-submit-temp:hover { background: #00b8d4; }
+        .btn-new-model { display: none; margin-top: 10px; padding: 12px 18px; background: #ab47bc; color: #fff; font-weight: bold; border: 2px solid #e1bee7; border-radius: 5px; cursor: pointer; width: 100%; font-size: 15px; box-shadow: 0 3px 10px rgba(171, 71, 188, 0.4); }
+        .btn-new-model:hover { background: #8e24aa; }
+        .approval-modal-card { background: #333; padding: 18px; border-radius: 8px; max-width: 540px; width: 100%; max-height: 90dvh; display: flex; flex-direction: column; border: 2px solid #00e5ff; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.8); }
+        .approval-modal-body { overflow-y: auto; flex: 1; padding-right: 4px; -webkit-overflow-scrolling: touch; }
+        .pending-field-box { background: #222; border: 1px solid #00bcd4; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+        .pending-field-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed #444; font-size: 14px; gap: 8px; }
+        .pending-field-row:last-child { border-bottom: none; }
+        .pending-field-val { font-family: Consolas, monospace; font-weight: bold; color: #00e676; font-size: 15px; background: #111; padding: 2px 8px; border-radius: 4px; word-break: break-all; }
+        .commit-box { background: rgba(255, 193, 7, 0.14); border: 1.5px solid #ffc107; border-radius: 6px; padding: 10px 12px; margin-top: 10px; }
+        .commit-box label { color: #ffe082; font-weight: bold; font-size: 13.5px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin: 0; line-height: 1.45; }
+        .commit-box input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; cursor: pointer; accent-color: #00e676; }
+        .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 14px; flex-shrink: 0; }
+        .btn-modal-cancel { flex: 1; padding: 10px; background: #555; color: #fff; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-modal-confirm { flex: 2; padding: 10px; background: #00c853; color: #fff; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-modal-confirm:disabled { background: #555; color: #999; cursor: not-allowed; opacity: 0.65; }
+        .btn-modal-draft-clear { flex: 0 0 auto; padding: 10px 12px; background: #6d4c41; color: #ffe0b2; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .btn-modal-draft-clear:hover { background: #5d4037; }
+        .btn-manual-new-model { margin-top: 10px; padding: 9px 14px; background: #8e24aa; color: #fff; font-weight: bold; border: 1.5px solid #e1bee7; border-radius: 5px; cursor: pointer; width: 100%; font-size: 13.5px; }
+        .btn-manual-new-model:hover { background: #7b1fa2; }
+        .combo-kit-box { background: rgba(0, 188, 212, 0.12); border: 1px dashed #4dd0e1; border-radius: 5px; padding: 8px 10px; margin-bottom: 10px; }
+        .combo-kit-box label { color: #80deea; font-weight: bold; font-size: 12.5px; display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; }
+        .combo-kit-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: #00e5ff; cursor: pointer; flex-shrink: 0; }
+        .req-star { color: #ff5252; font-weight: bold; }
+
+        @media (max-width: 600px) { body { padding: 8px; } .container { padding: 15px; } .header h2 { font-size: 17px; } .sync-box { gap: 8px; justify-content: space-between; width: 100%; } .modal-grid-2 { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <h2>HỆ THỐNG KIỂM TRA TEM V1.8 <span onclick="openVersionModal()" style="cursor:pointer; font-size:12px; background:#ffeb3b; color:black; padding:3px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">ℹ️</span></h2>
+        <h2>HỆ THỐNG KIỂM TRA TEM V1.9 <span onclick="openVersionModal()" style="cursor:pointer; font-size:12px; background:#ffeb3b; color:black; padding:3px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">ℹ️</span></h2>
         <div class="sync-box">
             <div>
                 <span id="txtMachineId" class="machine-id-text" title="Chạm đúp để đổi tên máy">ID: ...</span>
@@ -122,7 +153,7 @@
     </div>
 
     <!-- KHỐI CHỨC NĂNG GIAO CA & REWORK (MẶC ĐỊNH THU GỌN CHỐNG BẤM NHẦM) -->
-    <details class="advanced-controls" id="modeAccordion">
+    <details class="advanced-controls" id="modeAccordion" ontoggle="focusScannerIfDesktop(true)">
         <summary class="advanced-summary">
             <span>⚙️ CHẾ ĐỘ ĐẶC BIỆT (GIAO CA / REWORK)</span>
             <span id="modeBadge" class="mode-status-badge">Đang tắt</span>
@@ -130,17 +161,17 @@
         <div class="advanced-body">
             <div class="chk-group">
                 <label><input type="checkbox" id="chkNextShift" onchange="toggleNextShift()"> IN TEM GIAO CA </label>
-                <label id="lblOffSunday" style="display:none;"><input type="checkbox" id="chkOffSunday" onchange="updateSpecialModeUI(); focusScannerIfDesktop();"> NGHỈ CHỦ NHẬT </label>
+                <label id="lblOffSunday" style="display:none;"><input type="checkbox" id="chkOffSunday" onchange="updateSpecialModeUI(); focusScannerIfDesktop(true);"> NGHỈ CHỦ NHẬT </label>
                 <span class="separator"></span>
                 <label><input type="checkbox" id="chkRework" onchange="toggleRework()"> REWORK-DONE JOB </label>
             </div>
             
             <div class="rework-dropdowns" id="reworkPanel">
-                <div><label>Năm (Year)</label><select id="cmbRYear" onchange="focusScannerIfDesktop()"></select></div>
-                <div><label>Tuần (Week)</label><select id="cmbRWeek" onchange="focusScannerIfDesktop()"></select></div>
+                <div><label>Năm (Year)</label><select id="cmbRYear" onchange="focusScannerIfDesktop(true)"></select></div>
+                <div><label>Tuần (Week)</label><select id="cmbRWeek" onchange="focusScannerIfDesktop(true)"></select></div>
                 <div>
                     <label>Thứ (Day)</label>
-                    <select id="cmbRDay" onchange="focusScannerIfDesktop()">
+                    <select id="cmbRDay" onchange="focusScannerIfDesktop(true)">
                         <option value="">- Chọn Thứ -</option>
                         <option value="0">0 - Chủ nhật</option><option value="1">1 - Thứ 2</option>
                         <option value="2">2 - Thứ 3</option><option value="3">3 - Thứ 4</option>
@@ -150,12 +181,13 @@
                 </div>
                 <div>
                     <label>Ca (Shift)</label>
-                    <select id="cmbRShift" onchange="focusScannerIfDesktop()">
+                    <select id="cmbRShift" onchange="focusScannerIfDesktop(true)">
                         <option value="">- Chọn Ca -</option>
                         <option value="D">D - Ca ngày</option><option value="N">N - Ca đêm</option>
                     </select>
                 </div>
             </div>
+            <button type="button" class="btn-manual-new-model" onclick="openManualNewModelModal()">➕ ĐĂNG KÝ MODEL MỚI</button>
         </div>
     </details>
 
@@ -218,15 +250,134 @@
     </div>
 
     <div id="resultBox">SẴN SÀNG CHỜ QUÉT MÃ...</div>
+    <button id="btnSubmitTempFields" type="button" class="btn-submit-temp" onclick="openSubmitFieldsModal()">📤 ĐỐI CHIẾU TÀI LIỆU &amp; GỬI MÃ TẠM CHỜ ADMIN DUYỆT</button>
+    <button id="btnRegisterTempModel" type="button" class="btn-new-model" onclick="openNewModelModal()">➕ ĐĂNG KÝ MODEL MỚI TẠM THỜI CHỜ ADMIN DUYỆT</button>
     <button id="btnCopyFormat" type="button" class="btn-copy" onclick="copyFormat()">COPY GỢI Ý CẤU TRÚC CHUẨN</button>
+</div>
+
+<!-- MODAL CAM KẾT GỬI MÃ TẠM / ĐĂNG KÝ MODEL MỚI CHỜ ADMIN DUYỆT TRÊN TEAMS -->
+<div id="submitApprovalModal" style="display:none; position:fixed; inset:0; padding:14px; background:rgba(0,0,0,0.84); z-index:9998; justify-content:center; align-items:center;">
+    <div class="approval-modal-card">
+        <h3 id="approvalModalTitle" style="color:#00e5ff; margin:0 0 10px 0; flex-shrink:0; font-size:17px;">📤 Gửi Mã Tạm Chờ Admin Duyệt</h3>
+        <div class="approval-modal-body">
+            <!-- Chế độ 1: Gửi bổ sung các trường trống của Model đã có -->
+            <div id="panelExistingModelFields">
+                <div style="font-size:13px; color:#ccc; margin-bottom:8px;">Model: <b id="lblModalModel" style="color:#ffeb3b; font-size:15px;"></b> (<span id="lblModalBranch" style="color:#80deea;"></span>)</div>
+                <div id="modalExtractedFieldsList" class="pending-field-box"></div>
+                <div id="gs1CheckDigitWarn" style="display:none; background:rgba(220,53,69,0.25); border:1px solid #ff5252; color:#ff8a80; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px;"></div>
+            </div>
+
+            <!-- Chế độ 2: Đăng ký Model mới hoàn toàn chưa có trên MasterData -->
+            <div id="panelNewTempModel" style="display:none;">
+                <div style="background:rgba(171,71,188,0.18); border:1px solid #ce93d8; color:#f3e5f5; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px;">
+                    Model chưa có trong MasterData. Vui lòng chọn đúng <b>Thị trường (Branch)</b> và nhập thông số theo <b>Tài liệu kỹ thuật / BOM</b> để tạo Model tạm chờ Admin duyệt:
+                </div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label style="font-size:12.5px;">Mã Model (Cột C) <span class="req-star">*</span></label>
+                        <input type="text" id="inpNewModelCode" readonly placeholder="Nhập mã Model..." oninput="onNewModelFormInput()" style="background:#181818; color:#ffeb3b; font-weight:bold; text-transform:uppercase;">
+                    </div>
+                    <div>
+                        <label style="font-size:12.5px;">Thị trường / Branch (Cột B) <span class="req-star">*</span></label>
+                        <select id="cmbNewModelBranch" onchange="onNewModelFormInput()">
+                            <option value="">-- Chọn Thị trường --</option>
+                            <option value="CPT US">CPT US</option>
+                            <option value="CPT EMEA">CPT EMEA (Ryobi)</option>
+                            <option value="CPT EMEA AEG">CPT EMEA AEG</option>
+                            <option value="CPT ANZ">CPT ANZ</option>
+                            <option value="CPT RU">CPT RU</option>
+                            <option value="FC US">FC US</option>
+                            <option value="FC EMEA">FC EMEA</option>
+                            <option value="FC ANZ">FC ANZ</option>
+                            <option value="FC THA">FC THA</option>
+                            <option value="KA">KA</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="combo-kit-box">
+                    <label>
+                        <input type="checkbox" id="chkIsComboKit" onchange="onNewModelFormInput()">
+                        <span>Đây là Combo Kit (khai báo thêm mã con / SKU thứ 2 cho Model đã có)</span>
+                    </label>
+                </div>
+                <div id="newModelValidationWarn" style="display:none; background:rgba(220,53,69,0.22); border:1px solid #ff5252; color:#ff8a80; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px; line-height:1.45;"></div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label id="lblNewSkuSN" style="font-size:12px; color:#ddd;">SKU SN (Hộp / Thùng / Máy)</label>
+                        <input type="text" id="inpNewSkuSN" placeholder="VD: PCL780B / PCL780K..." oninput="onNewModelFormInput()" style="text-transform:uppercase; font-size:14px; padding:8px;">
+                    </div>
+                    <div>
+                        <label id="lblNewSkuRating" style="font-size:12px; color:#ddd;">SKU Rating (Tem thân máy)</label>
+                        <input type="text" id="inpNewSkuRating" placeholder="VD: PCL780 / PCL705..." oninput="onNewModelFormInput()" style="text-transform:uppercase; font-size:14px; padding:8px;">
+                    </div>
+                </div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label style="font-size:12px; color:#ddd;">EAN-13 / UPC-A (Cột D)</label>
+                        <input type="text" id="inpNewEAN" placeholder="12 hoặc 13 chữ số..." oninput="onNewModelFormInput()" style="font-size:14px; padding:8px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#ddd;">GTIN-14 / ITF-14 (Cột K)</label>
+                        <input type="text" id="inpNewGTIN" placeholder="14 chữ số..." oninput="onNewModelFormInput()" style="font-size:14px; padding:8px;">
+                    </div>
+                </div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label id="lblNewConsoleOrPrefix" style="font-size:12px; color:#ddd;">Console (6 số) / Prefix (Cột J)</label>
+                        <input type="text" id="inpNewConsoleOrPrefix" placeholder="Console 6 số hoặc Prefix..." oninput="onNewModelFormInput()" style="text-transform:uppercase; font-size:14px; padding:8px;">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                        <div>
+                            <label style="font-size:12px; color:#ddd;">Doc (Cột F)</label>
+                            <input type="text" id="inpNewDoc" placeholder="VD: 01" oninput="onNewModelFormInput()" style="text-transform:uppercase; font-size:14px; padding:8px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; color:#ddd;">Q'ty (Cột H)</label>
+                            <input type="text" id="inpNewQty" placeholder="VD: 02" oninput="onNewModelFormInput()" style="font-size:14px; padding:8px;">
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px; color:#ddd;">Firmware (Cột G - chỉ điền nếu FC US có yêu cầu)</label>
+                    <input type="text" id="inpNewFW" placeholder="Để trống nếu không có Firmware..." oninput="onNewModelFormInput()" style="text-transform:uppercase; font-size:14px; padding:8px;">
+                </div>
+            </div>
+
+            <!-- Thông tin người kiểm & Cam kết bắt buộc -->
+            <div style="border-top:1px solid #555; padding-top:10px; margin-top:4px;">
+                <div class="modal-grid-2">
+                    <div>
+                        <label style="font-size:12.5px;">Họ và tên người kiểm *</label>
+                        <input type="text" id="inpSubmitterName" placeholder="Nhập họ và tên..." oninput="validateApprovalForm()" style="font-size:14.5px; padding:9px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12.5px;">Mã số nhân viên (MSNV) *</label>
+                        <input type="text" id="inpSubmitterEmpId" placeholder="VD: VN1088..." oninput="validateApprovalForm()" style="text-transform:uppercase; font-size:14.5px; padding:9px;">
+                    </div>
+                </div>
+                <div class="commit-box">
+                    <label>
+                        <input type="checkbox" id="chkCommitSpec" onchange="validateApprovalForm()">
+                        <span>Tôi cam kết đã kiểm tra và đối chiếu trực tiếp thông tin trên tem với <b>Tài liệu kỹ thuật / Spec / BOM hiện hành là ĐÚNG</b> và chịu trách nhiệm về dữ liệu gửi duyệt.</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" id="btnClearModelDraft" class="btn-modal-draft-clear" style="display:none;" onclick="clearCurrentNewModelDraft()">XÓA NHÁP</button>
+            <button type="button" class="btn-modal-cancel" onclick="closeApprovalModal()">HỦY BỎ</button>
+            <button type="button" id="btnConfirmSubmitApproval" class="btn-modal-confirm" disabled onclick="submitApprovalToPowerAutomate()">📤 XÁC NHẬN GỬI ADMIN DUYỆT</button>
+        </div>
+    </div>
 </div>
 
 <!-- MODAL VERSION INFO -->
 <div id="versionModal" onclick="if(event.target===this) closeVersionModal()" style="display:none; position:fixed; inset:0; padding:16px; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
     <div style="background:#3a3a3a; padding:16px; border-radius:8px; max-width:560px; width:100%; max-height:85dvh; display:flex; flex-direction:column; border:2px solid #00bcd4; color:white; box-shadow: 0 4px 15px rgba(0,229,255,0.3);">
-        <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.8</h3>
+        <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.9</h3>
         <div style="overflow-y:auto; flex:1; padding-right:4px; -webkit-overflow-scrolling:touch;">
             <ul style="line-height:1.55; padding-left:18px; margin:0; font-size:13.5px;">
+                <li><b>[GỬI MÃ TẠM &amp; MODEL MỚI CHỜ ADMIN DUYỆT TEAMS] (V1.9):</b> Khi thiếu <code>EAN/UPC</code>, <code>GTIN-14</code>, <code>Console</code>, <code>Doc No</code> <code>Q'ty</code> (báo Đỏ) và khi gặp <b>Model mới chưa có trên MasterData</b>, người kiểm có thể cam kết đúng tài liệu (Họ tên + MSNV) để gửi nhóm Admin ca Ngày/Đêm duyệt trên Microsoft Teams; quét tạm hiện nền <b>Vàng (Chờ duyệt)</b> kèm đồng bộ nhanh mỗi <b>60 giây</b>, tự động lên <b>Xanh</b> khi Approve hoặc khóa <b>Đỏ</b> kèm lý do khi Reject (<code>RJ</code>).</li>
                 <li><b>[TỐI ƯU MOBILE &amp; CẬP NHẬT FORMAT] (V1.8):</b> Sửa lỗi bấm nhầm <code>IN TEM GIAO CA</code> / <code>NGHỈ CHỦ NHẬT</code> trên điện thoại (trị lỗi Ghost Click khi chọn Model, thu gọn thanh Chế độ đặc biệt kèm cảnh báo màu cam khi bật); chuyển model <code>025652014</code> &amp; <code>025652015</code> về chuẩn 21 số (<code>FC EMEA SN</code>), chỉ giữ <code>025652002</code> ở dạng 3 cụm.</li>
                 <li><b>[NÂNG CẤP NHÂN QUÉT MÃ LAI — BARCODEDETECTOR + ZXING-WASM C++] (V1.8):</b> Loại bỏ hoàn toàn <code>html5-qrcode</code>; tích hợp kiến trúc Lai kết hợp chip phần cứng <code>BarcodeDetector</code> (Android ML Kit) và nhân <code>ZXing-C++ WebAssembly</code> (<code>./vendor/</code> trên GitHub/Cloudflare kèm dự phòng 2 CDN), đọc mượt trên cả iPhone/iOS, Android và PC.</li>
                 <li><b>[HỖ TRỢ TEM KHÓ &amp; CHUẨN AIM ID THẬT] (V1.8):</b> Hỗ trợ giải mã tem <b>Data Matrix đảo màu</b> (chữ trắng nền nhựa đen / khắc laser), tem xoay nghiêng 90°–180°, tự co giãn ảnh 12MP–48MP và nhận diện chuẩn cờ gốc <code>]C1</code> của <b>GS1-128</b>.</li>
@@ -246,6 +397,8 @@
     const PPWR_QR_RYOBI = "https://www.qr.ryobitools.eu/VFZU7P9JU";
     const PPWR_QR_AEG = "https://www.qr.aeg-powertools.eu/JI5FJ42XO";
     const WEBHOOK_LOG_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/8bf455924c00450fba07242e29f7071a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=RHVCTPmoBMFCqB0v1RB4wnOG75tOpabFs6kf-6RPo7k";
+    // DÁN ĐƯỜNG DẪN HTTP POST CỦA FLOW POWER AUTOMATE DUYỆT MASTERDATA (TEAMS APPROVALS) VÀO ĐÂY:
+    const WEBHOOK_SUBMIT_APPROVAL_URL = "https://default8b8cc6cf0eaa4b6498e46d4672c449.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/6d4ec2a959d04177be7832f37f7ae062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=7y5l5W6anmQ_Q4OgkpX27eRz_kErlx17aSigknt1lEY";
 
     // Cấu hình đường dẫn tự chủ trên GitHub/Cloudflare (./vendor/) kèm dự phòng 2 CDN quốc tế
     const ZXING_VER = "3.1.9";
@@ -291,6 +444,16 @@
     let masterDataIndex = new Map();
     let sortedUniqueModels = [];
     let modelBranchSummaryMap = new Map();
+    let modelPendingBadgeMap = new Map();
+
+    // Trạng thái phục vụ gửi mã tạm & đăng ký Model mới chờ Admin duyệt (V1.9)
+    let currentApprovalMode = "SUBMIT_FIELDS";
+    let lastSubmittableContext = null;
+    let lastNewModelContext = null;
+    let localPendingOverlay = {};
+    try {
+        localPendingOverlay = JSON.parse(localStorage.getItem("LOCAL_PENDING_OVERLAY_V19") || "{}") || {};
+    } catch (e) { localPendingOverlay = {}; }
 
     let currentIdealFormat = "";
     let audioCtx = null;
@@ -346,20 +509,29 @@
         return true;
     }
 
-    function focusScannerIfDesktop() {
+    function isAnyModalOpen() {
+        const vModal = document.getElementById("versionModal");
+        const aModal = document.getElementById("submitApprovalModal");
+        return (vModal && vModal.style.display === "flex") || (aModal && aModal.style.display === "flex");
+    }
+
+    function focusScannerIfDesktop(forceFromControl = false) {
         const txt = document.getElementById("txtBarcode");
-        if (!txt || txt.disabled || isCameraOpen) return;
-        const modal = document.getElementById("versionModal");
-        if (modal && modal.style.display === "flex") return;
+        if (!txt || txt.disabled || isCameraOpen || isAnyModalOpen()) return;
 
         if (isDesktopScannerEnv()) {
             setTimeout(() => {
+                if (isAnyModalOpen()) return;
                 const active = document.activeElement;
-                if (active && (active.id === "cmbTargetModel" || active.tagName === "SELECT" || active.type === "range")) return;
+                if (active && (active.id === "cmbTargetModel" || active.type === "range" || active.closest("#submitApprovalModal"))) return;
+                if (!forceFromControl && active && active.tagName === "SELECT") return;
                 if (!txt.disabled && !isCameraOpen) {
+                    if (forceFromControl && active && active !== txt && typeof active.blur === "function") {
+                        active.blur();
+                    }
                     txt.focus({ preventScroll: true });
                 }
-            }, 20);
+            }, forceFromControl ? 40 : 20);
         }
     }
 
@@ -446,7 +618,7 @@
         }
         if (!isDesktopScannerEnv()) return;
         const tag = e.target.tagName;
-        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("#modeAccordion") || e.target.closest("#versionModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.id === "txtMachineId") {
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("summary") || e.target.closest("#versionModal") || e.target.closest("#submitApprovalModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.id === "txtMachineId") {
             return;
         }
         const sel = window.getSelection ? window.getSelection().toString() : "";
@@ -455,11 +627,14 @@
 
     // Global Scanner Catcher trên PC
     document.addEventListener("keydown", (e) => {
-        if (!isDesktopScannerEnv() || isCameraOpen) return;
-        const modal = document.getElementById("versionModal");
-        if (modal && modal.style.display === "flex") return;
+        if (!isDesktopScannerEnv() || isCameraOpen || isAnyModalOpen()) return;
         const active = document.activeElement;
-        if (active && (active.tagName === "INPUT" || active.tagName === "SELECT" || active.tagName === "TEXTAREA")) return;
+        const isTextOrSelect = active && (
+            active.tagName === "SELECT" ||
+            active.tagName === "TEXTAREA" ||
+            (active.tagName === "INPUT" && active.type !== "checkbox" && active.type !== "radio" && active.type !== "button")
+        );
+        if (isTextOrSelect) return;
         if (e.ctrlKey || e.altKey || e.metaKey) return;
 
         const txt = document.getElementById("txtBarcode");
@@ -1294,7 +1469,7 @@
             chkSunday.checked = false;
         }
         updateSpecialModeUI();
-        focusScannerIfDesktop();
+        focusScannerIfDesktop(true);
     }
 
     function toggleRework() {
@@ -1310,7 +1485,7 @@
         }
         toggleReworkPanel();
         updateSpecialModeUI();
-        focusScannerIfDesktop();
+        focusScannerIfDesktop(true);
     }
 
     function toggleReworkPanel() {
@@ -1357,13 +1532,98 @@
         } catch (e) { console.error("Audio Error:", e); }
     }
 
-    // Xây dựng chỉ mục Map O(1) ngay khi nhận MasterData
+    // Phân tích trạng thái ô Pending_* hoặc Model_Status trên Excel ("", "APPROVED", "PENDING:...", "03328...", "RJ:03328...|Lý do")
+    function parsePendingCell(rawStr) {
+        if (rawStr === undefined || rawStr === null) return { state: "NONE", val: "", reason: "" };
+        const s = rawStr.toString().trim();
+        if (!s || /^APPROVED$/i.test(s)) return { state: "NONE", val: "", reason: "" };
+        if (/^RJ[:|]/i.test(s)) {
+            const rest = s.substring(3).trim();
+            const pipeIdx = rest.indexOf("|");
+            if (pipeIdx !== -1) {
+                return { state: "RJ", val: rest.slice(0, pipeIdx).trim().toUpperCase(), reason: rest.slice(pipeIdx + 1).trim() };
+            }
+            return { state: "RJ", val: rest.toUpperCase(), reason: "" };
+        }
+        if (/^PENDING:/i.test(s)) {
+            return { state: "PENDING", val: s.substring(8).trim().toUpperCase(), reason: "" };
+        }
+        return { state: "PENDING", val: s.toUpperCase(), reason: "" };
+    }
+
+    function isEanEquivalent(a, b) {
+        if (!a || !b) return false;
+        const x = a.toString().trim().toUpperCase();
+        const y = b.toString().trim().toUpperCase();
+        if (x === y) return true;
+        if (x.length === 13 && x.startsWith("0") && x.substring(1) === y) return true;
+        if (y.length === 13 && y.startsWith("0") && y.substring(1) === x) return true;
+        return false;
+    }
+
+    function isValidGS1CheckDigit(code) {
+        if (!code || !/^\d+$/.test(code) || (code.length !== 12 && code.length !== 13 && code.length !== 14)) return false;
+        let sum = 0;
+        let weight = 3;
+        for (let i = code.length - 2; i >= 0; i--) {
+            sum += parseInt(code.charAt(i), 10) * weight;
+            weight = (weight === 3) ? 1 : 3;
+        }
+        const expected = (10 - (sum % 10)) % 10;
+        return expected === parseInt(code.charAt(code.length - 1), 10);
+    }
+
+    function saveLocalPendingOverlay() {
+        try {
+            localStorage.setItem("LOCAL_PENDING_OVERLAY_V19", JSON.stringify(localPendingOverlay));
+        } catch (e) {}
+    }
+
+    // Xây dựng chỉ mục Map O(1) ngay khi nhận MasterData + trộn lớp đệm Pending vừa gửi tại trạm (chống trễ Excel vài giây đầu)
     function rebuildMasterDataIndex(rawArray) {
         masterDataRAM = Array.isArray(rawArray) ? rawArray : [];
         masterDataIndex = new Map();
         modelBranchSummaryMap = new Map();
+        modelPendingBadgeMap = new Map();
 
         const norm = (v) => (v === undefined || v === null) ? "" : v.toString().trim().toUpperCase();
+        const normDoc = (v) => { const s = norm(v); return /^\d$/.test(s) ? ("0" + s) : s; };
+        const keepText = (v) => (v === undefined || v === null) ? "" : v.toString().trim();
+        const nowTs = Date.now();
+        let overlayChanged = false;
+
+        const ttlMs = WEBHOOK_SUBMIT_APPROVAL_URL ? (30 * 60 * 1000) : (12 * 60 * 60 * 1000);
+        for (const mKey in localPendingOverlay) {
+            if (!localPendingOverlay[mKey] || (nowTs - (localPendingOverlay[mKey].ts || 0)) > ttlMs) {
+                delete localPendingOverlay[mKey];
+                overlayChanged = true;
+            }
+        }
+
+        const registerNormRow = (normRow) => {
+            const model = normRow.model;
+            let bucket = masterDataIndex.get(model);
+            if (!bucket) {
+                bucket = [];
+                masterDataIndex.set(model, bucket);
+            }
+            bucket.push(normRow);
+
+            if (normRow.branch && !modelBranchSummaryMap.has(model)) {
+                modelBranchSummaryMap.set(model, normRow.branch);
+            }
+
+            const ms = parsePendingCell(normRow.modelStatus);
+            const hasRj = (ms.state === "RJ") ||
+                [normRow.pendingEAN, normRow.pendingGTIN, normRow.pendingConsole, normRow.pendingDoc, normRow.pendingQty, normRow.pendingPrefix]
+                    .some(c => parsePendingCell(c).state === "RJ");
+            const hasPend = (ms.state === "PENDING") ||
+                [normRow.pendingEAN, normRow.pendingGTIN, normRow.pendingConsole, normRow.pendingDoc, normRow.pendingQty, normRow.pendingPrefix]
+                    .some(c => parsePendingCell(c).state === "PENDING");
+
+            if (hasRj) modelPendingBadgeMap.set(model, "RJ");
+            else if (hasPend && modelPendingBadgeMap.get(model) !== "RJ") modelPendingBadgeMap.set(model, "PENDING");
+        };
 
         for (let i = 0; i < masterDataRAM.length; i++) {
             const row = masterDataRAM[i];
@@ -1379,25 +1639,116 @@
                 model: model,
                 ean: norm(row["EAN_UPC_Code (Cot D)"]),
                 consoleCode: norm(row["Console_Code (Cot E)"]),
-                doc: norm(row["Doc_Version (Cot F)"]),
+                doc: normDoc(row["Doc_Version (Cot F)"]),
                 fw: norm(row["Firmware (Cot G)"]),
                 qty: norm(row["Qty (Cot H)"]),
                 prefix: norm(row["Prefix_FC_EMEA (Cot J)"]),
-                gtin: norm(row["GTIN-14 (Cot K)"])
+                gtin: norm(row["GTIN-14 (Cot K)"]),
+                pendingEAN: keepText(row["Pending_EAN"]),
+                pendingGTIN: keepText(row["Pending_GTIN"]),
+                pendingConsole: keepText(row["Pending_Console"]),
+                pendingDoc: keepText(row["Pending_Doc"]),
+                pendingQty: keepText(row["Pending_Qty"]),
+                pendingPrefix: keepText(row["Pending_Prefix"]),
+                modelStatus: keepText(row["Model_Status"]),
+                pendingBy: keepText(row["Pending_By"])
             };
 
-            let bucket = masterDataIndex.get(model);
-            if (!bucket) {
-                bucket = [];
-                masterDataIndex.set(model, bucket);
-            }
-            bucket.push(normRow);
+            const ov = localPendingOverlay[model];
+            if (ov && ov.fields) {
+                const isDocOverlayEq = (a, b) => {
+                    const na = /^\d$/.test((a || "").trim()) ? ("0" + a.trim()) : (a || "").trim().toUpperCase();
+                    const nb = /^\d$/.test((b || "").trim()) ? ("0" + b.trim()) : (b || "").trim().toUpperCase();
+                    return na === nb;
+                };
+                const isQtyOverlayEq = (a, b) => {
+                    const na = parseQtyNum(a), nb = parseQtyNum(b);
+                    return !isNaN(na) && !isNaN(nb) && na === nb;
+                };
+                const applyFieldOverlay = (officialPresent, currentPendingRaw, fieldName, eqCheck) => {
+                    const ovVal = ov.fields[fieldName];
+                    if (!ovVal) return currentPendingRaw;
+                    if (officialPresent) {
+                        delete ov.fields[fieldName];
+                        overlayChanged = true;
+                        return currentPendingRaw;
+                    }
+                    const pCur = parsePendingCell(currentPendingRaw);
+                    const prevRaw = (ov.prevPendingRaw && ov.prevPendingRaw[fieldName] !== undefined) ? ov.prevPendingRaw[fieldName] : "";
+                    if ((pCur.state === "PENDING" && eqCheck(pCur.val, ovVal)) ||
+                        (pCur.state === "RJ" && (!pCur.val || eqCheck(pCur.val, ovVal)) && currentPendingRaw !== prevRaw)) {
+                        delete ov.fields[fieldName];
+                        overlayChanged = true;
+                        return currentPendingRaw;
+                    }
+                    return ovVal;
+                };
 
-            if (normRow.branch && !modelBranchSummaryMap.has(model)) {
-                modelBranchSummaryMap.set(model, normRow.branch);
+                normRow.pendingEAN = applyFieldOverlay(!!normRow.ean, normRow.pendingEAN, "Pending_EAN", isEanEquivalent);
+                normRow.pendingGTIN = applyFieldOverlay(!!normRow.gtin, normRow.pendingGTIN, "Pending_GTIN", (a, b) => a === b);
+                normRow.pendingConsole = applyFieldOverlay(!!normRow.consoleCode, normRow.pendingConsole, "Pending_Console", (a, b) => a === b);
+                normRow.pendingDoc = applyFieldOverlay(!!normRow.doc, normRow.pendingDoc, "Pending_Doc", isDocOverlayEq);
+                normRow.pendingQty = applyFieldOverlay(!isNaN(parseQtyNum(normRow.qty)), normRow.pendingQty, "Pending_Qty", isQtyOverlayEq);
+                normRow.pendingPrefix = applyFieldOverlay(!!normRow.prefix, normRow.pendingPrefix, "Pending_Prefix", (a, b) => a === b);
+
+                if (!normRow.pendingBy && ov.pendingBy) normRow.pendingBy = ov.pendingBy;
+                if (!ov.isNewModel && Object.keys(ov.fields).length === 0) {
+                    delete localPendingOverlay[model];
+                    overlayChanged = true;
+                }
+            }
+
+            registerNormRow(normRow);
+        }
+
+        for (const mKey in localPendingOverlay) {
+            const ov = localPendingOverlay[mKey];
+            if (ov && ov.isNewModel && ov.newRow) {
+                if (ov.isResubmit) {
+                    const existingBucket = masterDataIndex.get(mKey) || [];
+                    const rjIdx = existingBucket.findIndex(r => parsePendingCell(r.modelStatus).state === "RJ");
+                    if (rjIdx !== -1) {
+                        const curRow = existingBucket[rjIdx];
+                        if (ov.prevRjPendingBy !== undefined && curRow.pendingBy !== ov.prevRjPendingBy) {
+                            // Admin đã từ chối (RJ) lần thứ 2 trên đơn khai báo lại mới này -> xóa đệm local để hiện ngay lỗi RJ mới!
+                            delete localPendingOverlay[mKey];
+                            overlayChanged = true;
+                        } else {
+                            Object.assign(curRow, ov.newRow);
+                            if (modelPendingBadgeMap.get(mKey) === "RJ") {
+                                modelPendingBadgeMap.set(mKey, "PENDING");
+                            }
+                        }
+                    } else if (existingBucket.length > 0) {
+                        // Excel đã cập nhật sang PENDING hoặc APPROVED -> xóa đệm local, dùng trực tiếp dữ liệu Excel
+                        delete localPendingOverlay[mKey];
+                        overlayChanged = true;
+                    } else {
+                        registerNormRow(Object.assign({}, ov.newRow));
+                    }
+                } else if (ov.isComboKit) {
+                    const existingBucket = masterDataIndex.get(mKey) || [];
+                    const dupSku = existingBucket.some(r =>
+                        ((ov.newRow.skuSN && r.skuSN === ov.newRow.skuSN) || !ov.newRow.skuSN) &&
+                        ((ov.newRow.skuRating && r.skuRating === ov.newRow.skuRating) || !ov.newRow.skuRating) &&
+                        (ov.newRow.skuSN || ov.newRow.skuRating)
+                    );
+                    if (dupSku) {
+                        delete localPendingOverlay[mKey];
+                        overlayChanged = true;
+                    } else {
+                        registerNormRow(Object.assign({}, ov.newRow));
+                    }
+                } else if (masterDataIndex.has(mKey)) {
+                    delete localPendingOverlay[mKey];
+                    overlayChanged = true;
+                } else {
+                    registerNormRow(Object.assign({}, ov.newRow));
+                }
             }
         }
 
+        if (overlayChanged) saveLocalPendingOverlay();
         sortedUniqueModels = Array.from(masterDataIndex.keys()).sort();
     }
 
@@ -1544,7 +1895,13 @@
                 }
             }
             const branchTag = modelBranchSummaryMap.get(m) || "";
-            const tagHtml = branchTag ? `<span class="model-option-tag">${escapeHtml(branchTag)}</span>` : "";
+            const pendState = modelPendingBadgeMap.get(m) || "";
+            let badgeSuffix = "";
+            let extraTagCls = "";
+            if (pendState === "PENDING") { badgeSuffix = " ⏳"; extraTagCls = " tag-pending"; }
+            else if (pendState === "RJ") { badgeSuffix = " ⛔RJ"; extraTagCls = " tag-rj"; }
+            const tagText = (branchTag + badgeSuffix).trim();
+            const tagHtml = tagText ? `<span class="model-option-tag${extraTagCls}">${escapeHtml(tagText)}</span>` : "";
             htmlParts.push(`<div class="model-option" data-idx="${i}"><span class="model-option-name">${labelHtml}</span>${tagHtml}</div>`);
         }
         if (currentFilteredModels.length > renderLimit) {
@@ -1579,9 +1936,17 @@
         }
     }
 
+    function hideApprovalActionButtons() {
+        document.getElementById("btnSubmitTempFields").style.display = "none";
+        document.getElementById("btnRegisterTempModel").style.display = "none";
+        lastSubmittableContext = null;
+        lastNewModelContext = null;
+    }
+
     function resetScanFeedbackOnModelChange() {
         currentIdealFormat = "";
         document.getElementById("btnCopyFormat").style.display = "none";
+        hideApprovalActionButtons();
         hideMultiBarcodeBar();
         const box = document.getElementById("resultBox");
         box.innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
@@ -1691,7 +2056,20 @@
         }
     });
 
+    function currentSelectedModelHasPending() {
+        const m = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+        if (!m) return false;
+        return modelPendingBadgeMap.get(m) === "PENDING";
+    }
+
+    // Chu kỳ chuẩn 10 phút/lần cho toàn xưởng
     setInterval(() => { loadMasterDataFromSharePoint(false); syncOfflineLogs(); }, 10 * 60 * 1000);
+    // Chu kỳ tăng tốc mỗi 60 giây/lần khi Model đang chọn có mã tạm "Chờ Admin duyệt" để cập nhật kết quả Approve / Reject gần như tức thì
+    setInterval(() => {
+        if (currentSelectedModelHasPending()) {
+            loadMasterDataFromSharePoint(false);
+        }
+    }, 60 * 1000);
 
     function isAllDigits(str) { return /^\d+$/.test(str); }
     function isTwoDigits(str) { return /^\d{2}$/.test(str); }
@@ -1911,6 +2289,11 @@
         let isAnyRowPass = false;
         let bestRowErrDetails = "";
         let bestRowMatchScore = -1;
+        let bestRowHasHardErr = false;
+        let activePendingNotes = [];
+        let activePendingBy = "";
+        let activeSubmittableFields = [];
+        let modelWasRejected = false;
         let listAllowedEAN = [], listAllowedGTIN = [], listAllowedGS1GTIN = [], listAllowedSKUs = [];
         let seenEAN = new Set(), seenGTIN = new Set(), seenSKU = new Set();
         let m_Branch = "", m_SKU_SN = "", m_SKU_Rating = "", m_Model = "", m_EAN = "", m_Console = "", m_Doc = "", m_FW = "", m_Qty = "", m_Prefix = "", m_GTIN = "";
@@ -1928,6 +2311,7 @@
 
         if (!keepMultiBar) hideMultiBarcodeBar();
         btnCopy.style.display = "none";
+        hideApprovalActionButtons();
         resultBox.className = "";
         if (!rawScan) return;
 
@@ -2095,11 +2479,19 @@
                 isFormatError = true;
             }
         } else if (isSingleRetailBarcode) {
-            // Đồng bộ chuẩn 12 số (UPC-A) <-> 13 số có '0' đầu (EAN-13) giữa bộ giải mã Camera/Súng quét và MasterData
-            if (rawText.length === 13 && rawText.startsWith("0") && matchedRows.some(r => r.ean && r.ean.length === 12)) {
+            // Đồng bộ chuẩn 12 số (UPC-A) <-> 13 số có '0' đầu (EAN-13) giữa bộ giải mã Camera/Súng quét và MasterData (bao gồm cả Pending_EAN)
+            const has12DigitRef = matchedRows.some(r => {
+                const pE = parsePendingCell(r.pendingEAN);
+                return (r.ean && r.ean.length === 12) || (pE.state === "PENDING" && pE.val.length === 12);
+            });
+            const has13DigitRef = matchedRows.some(r => {
+                const pE = parsePendingCell(r.pendingEAN);
+                return (r.ean && r.ean.length === 13 && r.ean === ("0" + rawText)) || (pE.state === "PENDING" && pE.val.length === 13 && pE.val === ("0" + rawText));
+            });
+            if (rawText.length === 13 && rawText.startsWith("0") && has12DigitRef) {
                 rawText = rawText.substring(1);
                 if (barcodeType === "EAN-13") barcodeType = "UPC-A";
-            } else if (rawText.length === 12 && matchedRows.some(r => r.ean && r.ean.length === 13 && r.ean === ("0" + rawText))) {
+            } else if (rawText.length === 12 && has13DigitRef) {
                 rawText = "0" + rawText;
                 if (barcodeType === "UPC-A") barcodeType = "EAN-13";
             }
@@ -2404,6 +2796,9 @@
             const row = matchedRows[j];
             let tempErr = "";
             let tempPass = true;
+            let rowHasHardErr = false;
+            let rowUsedPending = [];
+            let rowSubmittable = [];
             let rowScore = 0;
 
             let t_m_Branch = row.branch;
@@ -2418,139 +2813,249 @@
             let t_m_Prefix = row.prefix;
             let t_m_GTIN = row.gtin;
 
+            const msObj = parsePendingCell(row.modelStatus);
+            if (msObj.state === "RJ") {
+                tempPass = false;
+                rowHasHardErr = true;
+                modelWasRejected = true;
+                tempErr += `⛔ MODEL TẠM [${targetModel}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${msObj.reason ? " Lý do: [" + msObj.reason + "]" : ""}\n`;
+            } else if (msObj.state === "PENDING") {
+                rowUsedPending.push(`- Model mới [${targetModel}] (${t_m_Branch || "Chưa rõ Branch"}) đang chờ Admin phê duyệt`);
+            }
+
             let expectedSKUForRow = (branchName === "FC EMEA RATING") ? (t_m_SKU_Rating || t_m_SKU_SN) : (branchName.includes("RATING") ? t_m_SKU_Rating : t_m_SKU_SN);
             if (t_SKU && expectedSKUForRow && t_SKU === expectedSKUForRow) rowScore += 100;
             if (isGS1128 && t_m_EAN && gs1_GTIN === ("0" + t_m_EAN)) rowScore += 60;
-            if (t_EAN && t_m_EAN && t_EAN === t_m_EAN) rowScore += 50;
+            if (t_EAN && t_m_EAN && isEanEquivalent(t_EAN, t_m_EAN)) rowScore += 50;
             if (t_Prefix && t_m_Prefix && t_Prefix === t_m_Prefix) rowScore += 30;
             if (t_Console && t_m_Console && t_Console === t_m_Console) rowScore += 20;
             if (t_m_Branch && getMarketFromBranchStr(t_m_Branch) === getMarketFromBranchStr(branchName)) rowScore += 10;
 
-            if (isPPWRQR) {
-                let modelMarket = getMarketFromBranchStr(t_m_Branch);
-                if (!t_m_Branch) {
-                    tempPass = false;
-                    tempErr += "[-] MasterData chưa khai báo Branch (Thị trường) cho Model này.\n";
-                } else if (modelMarket !== "EMEA") {
-                    tempPass = false;
-                    tempErr += `[-] LỖI SAI THỊ TRƯỜNG: Model này thuộc [${t_m_Branch}], không áp dụng PPWR QR Code của EMEA!\n`;
-                } else {
-                    let isAEG = t_m_Branch.includes("AEG");
-                    let expectedBrand = isAEG ? "AEG" : "RYOBI";
-                    let expectedQR = isAEG ? PPWR_QR_AEG : PPWR_QR_RYOBI;
-                    if (rawText !== expectedQR) {
+            // Hàm kiểm tra chung cho các trường BẮT BUỘC (EAN/UPC, GTIN-14, Console, Doc No, Prefix): trống & chưa gửi -> ĐỎ + cho gửi; PENDING khớp -> VÀNG; RJ -> ĐỎ khóa mã sai
+            const isDocEq = (a, b) => {
+                const na = /^\d$/.test((a || "").trim()) ? ("0" + a.trim()) : (a || "").trim().toUpperCase();
+                const nb = /^\d$/.test((b || "").trim()) ? ("0" + b.trim()) : (b || "").trim().toUpperCase();
+                return na === nb;
+            };
+            const checkMandatoryField = (officialVal, pendingCellRaw, scannedVal, fieldKey, colName, pendingCol, displayLabel, useEanEq = false) => {
+                if (!scannedVal) return;
+                const eqFn = (a, b) => useEanEq ? isEanEquivalent(a, b) : (fieldKey === "DOC" ? isDocEq(a, b) : (a === b));
+                if (officialVal) {
+                    if (!eqFn(scannedVal, officialVal)) {
                         tempPass = false;
-                        if (rawText === PPWR_QR_RYOBI || rawText === PPWR_QR_AEG) {
-                            let scannedBrand = (rawText === PPWR_QR_AEG) ? "AEG" : "RYOBI";
-                            tempErr += `[-] LỖI NHẦM THƯƠNG HIỆU (BRAND): Model [${t_m_Branch}] phải dùng QR [${expectedBrand}], nhưng tem đang in QR [${scannedBrand}]!\n`;
-                        } else {
-                            tempErr += `[-] Link PPWR QR sai: Quét [${rawText}] -> Yêu cầu [${expectedQR}]\n`;
-                        }
+                        rowHasHardErr = true;
+                        tempErr += `[-] ${displayLabel} sai: Quét [${scannedVal}] -> MasterData yêu cầu [${officialVal}]\n`;
                     }
+                    return;
                 }
-            } else if (isGS1128) {
-                if (t_m_Branch !== "") {
-                    let modelMarket = getMarketFromBranchStr(t_m_Branch);
-                    if (modelMarket !== "" && modelMarket !== "EMEA") {
-                        tempPass = false;
-                        tempErr += `[-] LỖI SAI THỊ TRƯỜNG: Model này thuộc [${t_m_Branch}], không được sử dụng tem GS1-128 của EMEA!\n`;
-                    }
-                }
-                if (t_m_EAN && gs1_GTIN) {
-                    let expectedGS1GTIN = "0" + t_m_EAN;
-                    if (gs1_GTIN !== expectedGS1GTIN) {
-                        tempPass = false;
-                        tempErr += `[-] AI (02) sai: In [${gs1_GTIN}] -> Đúng là [${expectedGS1GTIN}] (0 + EAN-13: ${t_m_EAN})\n`;
-                    }
-                }
-                let mdQtyNum = parseQtyNum(t_m_Qty);
-                let scanQtyNum = parseQtyNum(gs1_Qty);
-                if (!isNaN(mdQtyNum) && !isNaN(scanQtyNum) && scanQtyNum !== mdQtyNum) {
-                    tempPass = false;
-                    tempErr += `[-] Q'ty (AI 37) sai: In [${gs1_Qty}] -> Đúng phải là [${mdQtyNum}]\n`;
-                }
-            } else if (isSingleRetailBarcode) {
-                if (!t_m_EAN) { tempPass = false; tempErr += "[-] MasterData chưa khai báo EAN/UPC.\n"; }
-                else if (rawText !== t_m_EAN) { tempPass = false; tempErr += `[-] Mã EAN/UPC trên hộp sai: Quét [${rawText}] -> Yêu cầu [${t_m_EAN}]\n`; }
-            } else if (isITF14ShippingMark) {
-                if (!t_m_GTIN) { tempPass = false; tempErr += "[-] MasterData chưa khai báo GTIN-14.\n"; }
-                else if (rawText !== t_m_GTIN) { tempPass = false; tempErr += `[-] GTIN-14 Shipping Mark sai: Quét [${rawText}] -> Yêu cầu [${t_m_GTIN}]\n`; }
-            } else if (isKASKU) {
-                if (!t_m_SKU_SN) { tempPass = false; tempErr += "[-] MasterData chưa khai báo SKU SN cho Model này.\n"; }
-                else if (rawText !== t_m_SKU_SN) { tempPass = false; tempErr += `[-] Mã KA SKU sai: Quét [${rawText}] -> MasterData yêu cầu [${t_m_SKU_SN}]\n`; }
-            } else {
-                if (t_m_Branch !== "") {
-                    let modelMarket = getMarketFromBranchStr(t_m_Branch);
-                    let scanMarket = getMarketFromBranchStr(branchName);
-                    
-                    let scanPlant = branchName.includes("CPT") ? "CPT " : (branchName.includes("FC") ? "FC " : "");
-                    let scanBranch = (scanMarket === "KA") ? "KA" : (scanPlant + scanMarket).trim();
-                    
-                    if (modelMarket !== "" && scanMarket !== "" && modelMarket !== scanMarket) {
-                        tempPass = false;
-                        tempErr += `[-] LỖI SAI THỊ TRƯỜNG: Model này thuộc [${t_m_Branch}], không được sử dụng tem [${scanBranch}]!\n`;
-                    }
-                }
-
-                if ((branchName === "FC EMEA SN" || branchName === "FC EMEA RATING" || branchName === "FC THA") && t_m_Prefix && t_Prefix && t_Prefix !== t_m_Prefix) {
-                    tempPass = false;
-                    tempErr += (branchName === "FC THA") ? `[-] Tiền tố sai: In [${t_Prefix}] -> Đúng là [${t_m_Prefix}]\n` : `[-] Tiền tố 12 số sai: In [${t_Prefix}] -> Đúng là [${t_m_Prefix}]\n`;
-                }
-                
-                if (branchName === "CPT ANZ SHIPPING MARK" || branchName === "CPT EMEA SHIPPING MARK" || branchName === "CPT RU SHIPPING MARK") {
-                    let mdQtyNum = parseQtyNum(t_m_Qty);
-                    let scanQtyNum = parseQtyNum(t_Qty);
-                    if (!isNaN(mdQtyNum)) {
-                        if (!t_Qty || !isTwoDigits(t_Qty) || isNaN(scanQtyNum) || scanQtyNum !== mdQtyNum) {
-                            tempPass = false;
-                            tempErr += `[-] Q'ty (Master Carton) sai: In [${t_Qty || "TRỐNG"}] -> Đúng phải là [${mdQtyNum.toString().padStart(2, "0")}]\n`;
-                        }
+                const pObj = parsePendingCell(pendingCellRaw);
+                if (pObj.state === "PENDING") {
+                    if (eqFn(scannedVal, pObj.val)) {
+                        const dispPend = (fieldKey === "DOC" && /^\d$/.test(pObj.val)) ? ("0" + pObj.val) : pObj.val;
+                        rowUsedPending.push(`- ${displayLabel} khớp mã tạm chờ duyệt: [${dispPend}]`);
                     } else {
-                        if (!t_Qty) {
-                            tempPass = false;
-                            tempErr += "[-] Thiếu thông tin số lượng (Q'ty) trên tem.\n";
-                        }
-                    }
-                }
-                
-                if (t_SKU) {
-                    if (expectedSKUForRow && t_SKU !== expectedSKUForRow) {
                         tempPass = false;
-                        if (modelsFound > 1 && listAllowedSKUs.length > 1) {
-                            tempErr += `[-] SKU sai: In [${t_SKU}] -> Combo Kit chấp nhận: ${listAllowedSKUs.join(", ")}\n`;
-                        } else {
-                            tempErr += `[-] SKU sai: In [${t_SKU}] -> Đúng là [${expectedSKUForRow}]\n`;
+                        rowHasHardErr = true;
+                        tempErr += `[-] ${displayLabel} khác với mã tạm đang chờ Admin duyệt: Quét [${scannedVal}] -> Đang chờ duyệt [${pObj.val}]\n`;
+                    }
+                } else if (pObj.state === "RJ" && (!pObj.val || eqFn(scannedVal, pObj.val))) {
+                    tempPass = false;
+                    rowHasHardErr = true;
+                    tempErr += `⛔ ${displayLabel} [${scannedVal}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${pObj.reason ? " Lý do: [" + pObj.reason + "]" : ""}\n`;
+                } else {
+                    tempPass = false;
+                    if (pObj.state === "RJ") {
+                        tempErr += `[-] MasterData chưa khai báo ${displayLabel} (Mã cũ [${pObj.val}] đã bị Reject${pObj.reason ? ": " + pObj.reason : ""}). Có thể cam kết gửi mã mới [${scannedVal}] lên duyệt!\n`;
+                    } else {
+                        tempErr += `[-] MasterData chưa khai báo ${displayLabel}. Vui lòng đối chiếu tài liệu và bấm Gửi mã tạm chờ Admin duyệt!\n`;
+                    }
+                    rowSubmittable.push({ key: fieldKey, colName: colName, pendingCol: pendingCol, label: displayLabel, value: scannedVal });
+                }
+            };
+
+            // Hàm kiểm tra BẮT BUỘC ĐỎ cho trường Q'ty thùng (Cột H): trống & chưa gửi -> ĐỎ + hiện rõ dòng thiếu Q'ty + cho gửi; PENDING khớp -> VÀNG; lệch hoặc RJ -> ĐỎ
+            const checkMandatoryQty = (officialQtyRaw, pendingQtyRaw, scannedQtyStr, formatTwoDigits) => {
+                const mdQtyNum = parseQtyNum(officialQtyRaw);
+                const scanQtyNum = parseQtyNum(scannedQtyStr);
+                if (!isNaN(mdQtyNum)) {
+                    const validFmt = formatTwoDigits ? (scannedQtyStr && isTwoDigits(scannedQtyStr)) : !isNaN(scanQtyNum);
+                    if (!validFmt || isNaN(scanQtyNum) || scanQtyNum !== mdQtyNum) {
+                        tempPass = false;
+                        rowHasHardErr = true;
+                        const expDisp = formatTwoDigits ? mdQtyNum.toString().padStart(2, "0") : mdQtyNum.toString();
+                        tempErr += `[-] Q'ty sai: In [${scannedQtyStr || "TRỐNG"}] -> Đúng phải là [${expDisp}]\n`;
+                    }
+                    return;
+                }
+                const validScanFmt = formatTwoDigits ? (scannedQtyStr && isTwoDigits(scannedQtyStr)) : (!isNaN(scanQtyNum));
+                if (!scannedQtyStr || isNaN(scanQtyNum) || !validScanFmt) {
+                    tempPass = false;
+                    rowHasHardErr = true;
+                    tempErr += "[-] Thiếu thông tin số lượng (Q'ty) hợp lệ trên tem.\n";
+                    return;
+                }
+                const submitVal = formatTwoDigits ? scanQtyNum.toString().padStart(2, "0") : scanQtyNum.toString();
+                const pQty = parsePendingCell(pendingQtyRaw);
+                const pendQtyNum = parseQtyNum(pQty.val);
+                if (pQty.state === "PENDING") {
+                    if (!isNaN(pendQtyNum) && scanQtyNum === pendQtyNum) {
+                        rowUsedPending.push(`- Số lượng Q'ty thùng (Cột H) khớp số lượng tạm chờ duyệt: [${formatTwoDigits ? pendQtyNum.toString().padStart(2, "0") : pQty.val}]`);
+                    } else {
+                        tempPass = false;
+                        rowHasHardErr = true;
+                        tempErr += `[-] Số lượng Q'ty thùng (Cột H) khác với số lượng tạm đang chờ Admin duyệt: In [${scannedQtyStr}] -> Đang chờ duyệt [${pQty.val}]\n`;
+                    }
+                } else if (pQty.state === "RJ" && (isNaN(pendQtyNum) || scanQtyNum === pendQtyNum)) {
+                    tempPass = false;
+                    rowHasHardErr = true;
+                    tempErr += `⛔ Số lượng Q'ty [${scannedQtyStr}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${pQty.reason ? " Lý do: [" + pQty.reason + "]" : ""}\n`;
+                } else {
+                    tempPass = false;
+                    if (pQty.state === "RJ") {
+                        tempErr += `[-] MasterData chưa khai báo Số lượng Q'ty thùng (Cột H) (Số lượng cũ [${pQty.val}] đã bị Reject${pQty.reason ? ": " + pQty.reason : ""}). Có thể cam kết gửi số lượng mới [${submitVal}] lên duyệt!\n`;
+                    } else {
+                        tempErr += `[-] MasterData chưa khai báo Số lượng Q'ty thùng (Cột H) (trên tem đang in [${scannedQtyStr}]). Vui lòng đối chiếu tài liệu và bấm Gửi mã tạm chờ Admin duyệt!\n`;
+                    }
+                    rowSubmittable.push({ key: "QTY", colName: "Qty (Cot H)", pendingCol: "Pending_Qty", label: "Số lượng Q'ty thùng (Cột H)", value: submitVal });
+                }
+            };
+
+            if (!msObj || msObj.state !== "RJ") {
+                if (isPPWRQR) {
+                    let modelMarket = getMarketFromBranchStr(t_m_Branch);
+                    if (!t_m_Branch) {
+                        tempPass = false; rowHasHardErr = true;
+                        tempErr += "[-] MasterData chưa khai báo Branch (Thị trường) cho Model này.\n";
+                    } else if (modelMarket !== "EMEA") {
+                        tempPass = false; rowHasHardErr = true;
+                        tempErr += `[-] LỖI SAI THỊ TRƯỜNG: Model này thuộc [${t_m_Branch}], không áp dụng PPWR QR Code của EMEA!\n`;
+                    } else {
+                        let isAEG = t_m_Branch.includes("AEG");
+                        let expectedBrand = isAEG ? "AEG" : "RYOBI";
+                        let expectedQR = isAEG ? PPWR_QR_AEG : PPWR_QR_RYOBI;
+                        if (rawText !== expectedQR) {
+                            tempPass = false; rowHasHardErr = true;
+                            if (rawText === PPWR_QR_RYOBI || rawText === PPWR_QR_AEG) {
+                                let scannedBrand = (rawText === PPWR_QR_AEG) ? "AEG" : "RYOBI";
+                                tempErr += `[-] LỖI NHẦM THƯƠNG HIỆU (BRAND): Model [${t_m_Branch}] phải dùng QR [${expectedBrand}], nhưng tem đang in QR [${scannedBrand}]!\n`;
+                            } else {
+                                tempErr += `[-] Link PPWR QR sai: Quét [${rawText}] -> Yêu cầu [${expectedQR}]\n`;
+                            }
                         }
                     }
-                } else if (!["FC US SN", "FC ANZ SN", "FC EMEA SN", "FC THA", "CPT US SN", "CPT ANZ SN", "KA FORMAT"].includes(branchName)) {
-                    tempPass = false; tempErr += "[-] Thiếu SKU trên tem.\n";
-                }
-                
-                if (branchName === "FC US RATING") {
-                    if (t_m_FW) {
-                        if (!t_FW) { tempPass = false; tempErr += `[-] Thiếu Firmware trên tem! Phải in: [${t_m_FW}]\n`; }
-                        else if (t_FW !== t_m_FW) { tempPass = false; tempErr += `[-] Firmware sai: In [${t_FW}] -> Đúng là [${t_m_FW}]\n`; }
-                    } else if (t_FW) {
-                        tempPass = false; tempErr += `[-] Thừa Firmware trên tem! In: [${t_FW}]\n`;
+                } else if (isGS1128) {
+                    if (t_m_Branch !== "") {
+                        let modelMarket = getMarketFromBranchStr(t_m_Branch);
+                        if (modelMarket !== "" && modelMarket !== "EMEA") {
+                            tempPass = false; rowHasHardErr = true;
+                            tempErr += `[-] LỖI SAI THỊ TRƯỜNG: Model này thuộc [${t_m_Branch}], không được sử dụng tem GS1-128 của EMEA!\n`;
+                        }
+                    }
+                    if (gs1_GTIN) {
+                        const gs1ExtractedEan = gs1_GTIN.startsWith("0") ? gs1_GTIN.substring(1) : gs1_GTIN;
+                        if (t_m_EAN) {
+                            const expectedGS1GTIN = (t_m_EAN.length === 12) ? ("00" + t_m_EAN) : ("0" + t_m_EAN);
+                            if (gs1_GTIN !== expectedGS1GTIN) {
+                                tempPass = false; rowHasHardErr = true;
+                                tempErr += `[-] AI (02) sai: In [${gs1_GTIN}] -> Đúng là [${expectedGS1GTIN}] (0 + EAN: ${t_m_EAN})\n`;
+                            }
+                        } else {
+                            checkMandatoryField("", row.pendingEAN, gs1ExtractedEan, "EAN", "EAN_UPC_Code (Cot D)", "Pending_EAN", "Mã EAN-13 từ GS1-128 (Cột D)", true);
+                        }
+                    }
+                    if (gs1_Qty) {
+                        checkMandatoryQty(t_m_Qty, row.pendingQty, gs1_Qty, false);
+                    }
+                } else if (isSingleRetailBarcode) {
+                    checkMandatoryField(t_m_EAN, row.pendingEAN, rawText, "EAN", "EAN_UPC_Code (Cot D)", "Pending_EAN", "Mã hộp EAN/UPC (Cột D)", true);
+                } else if (isITF14ShippingMark) {
+                    checkMandatoryField(t_m_GTIN, row.pendingGTIN, rawText, "GTIN", "GTIN-14 (Cot K)", "Pending_GTIN", "Mã thùng GTIN-14 (Cột K)", false);
+                } else if (isKASKU) {
+                    if (!t_m_SKU_SN) { tempPass = false; rowHasHardErr = true; tempErr += "[-] MasterData chưa khai báo SKU SN cho Model này.\n"; }
+                    else if (rawText !== t_m_SKU_SN) { tempPass = false; rowHasHardErr = true; tempErr += `[-] Mã KA SKU sai: Quét [${rawText}] -> MasterData yêu cầu [${t_m_SKU_SN}]\n`; }
+                } else {
+                    if (t_m_Branch !== "") {
+                        let modelMarket = getMarketFromBranchStr(t_m_Branch);
+                        let scanMarket = getMarketFromBranchStr(branchName);
+                        
+                        let scanPlant = branchName.includes("CPT") ? "CPT " : (branchName.includes("FC") ? "FC " : "");
+                        let scanBranch = (scanMarket === "KA") ? "KA" : (scanPlant + scanMarket).trim();
+                        
+                        if (modelMarket !== "" && scanMarket !== "" && modelMarket !== scanMarket) {
+                            tempPass = false; rowHasHardErr = true;
+                            tempErr += `[-] LỖI SAI THỊ TRƯỜNG: Model này thuộc [${t_m_Branch}], không được sử dụng tem [${scanBranch}]!\n`;
+                        }
+                    }
+
+                    if (branchName === "FC EMEA SN" || branchName === "FC EMEA RATING" || branchName === "FC THA") {
+                        const pfxLabel = (branchName === "FC THA") ? "Tiền tố Prefix FC THA (Cột J)" : "Tiền tố Prefix 12 số (Cột J)";
+                        if (t_Prefix) checkMandatoryField(t_m_Prefix, row.pendingPrefix, t_Prefix, "PREFIX", "Prefix_FC_EMEA (Cot J)", "Pending_Prefix", pfxLabel, false);
+                    }
+                    
+                    if (branchName === "CPT ANZ SHIPPING MARK" || branchName === "CPT EMEA SHIPPING MARK" || branchName === "CPT RU SHIPPING MARK") {
+                        checkMandatoryQty(t_m_Qty, row.pendingQty, t_Qty, true);
+                    }
+                    
+                    if (t_SKU) {
+                        if (expectedSKUForRow && t_SKU !== expectedSKUForRow) {
+                            tempPass = false; rowHasHardErr = true;
+                            if (modelsFound > 1 && listAllowedSKUs.length > 1) {
+                                tempErr += `[-] SKU sai: In [${t_SKU}] -> Combo Kit chấp nhận: ${listAllowedSKUs.join(", ")}\n`;
+                            } else {
+                                tempErr += `[-] SKU sai: In [${t_SKU}] -> Đúng là [${expectedSKUForRow}]\n`;
+                            }
+                        }
+                    } else if (!["FC US SN", "FC ANZ SN", "FC EMEA SN", "FC THA", "CPT US SN", "CPT ANZ SN", "KA FORMAT"].includes(branchName)) {
+                        tempPass = false; rowHasHardErr = true; tempErr += "[-] Thiếu SKU trên tem.\n";
+                    }
+                    
+                    if (branchName === "FC US RATING") {
+                        if (t_m_FW) {
+                            if (!t_FW) { tempPass = false; rowHasHardErr = true; tempErr += `[-] Thiếu Firmware trên tem! Phải in: [${t_m_FW}]\n`; }
+                            else if (t_FW !== t_m_FW) { tempPass = false; rowHasHardErr = true; tempErr += `[-] Firmware sai: In [${t_FW}] -> Đúng là [${t_m_FW}]\n`; }
+                        } else if (t_FW) {
+                            tempPass = false; rowHasHardErr = true; tempErr += `[-] Thừa Firmware trên tem! In: [${t_FW}]\n`;
+                        }
+                    }
+                    
+                    if (branchName === "FC EMEA RATING" && !t_Model) { tempPass = false; rowHasHardErr = true; tempErr += "[-] Thiếu mã Model trên tem.\n"; }
+                    if (t_Model && t_m_Model && t_Model !== t_m_Model) { tempPass = false; rowHasHardErr = true; tempErr += `[-] Model sai: In [${t_Model}] -> Đúng là [${t_m_Model}]\n`; }
+
+                    if (branchName === "CPT EMEA SN" || branchName === "CPT EMEA SHIPPING MARK") {
+                        if (t_EAN) checkMandatoryField(t_m_EAN, row.pendingEAN, t_EAN, "EAN", "EAN_UPC_Code (Cot D)", "Pending_EAN", "Mã EAN-13 trên tem (Cột D)", true);
+                    } else if (t_EAN && t_m_EAN && !isEanEquivalent(t_EAN, t_m_EAN)) {
+                        tempPass = false; rowHasHardErr = true; tempErr += `[-] EAN sai: In [${t_EAN}] -> Đúng là [${t_m_EAN}]\n`;
+                    }
+
+                    if (branchName === "CPT EMEA RATING" || branchName === "CPT RU RATING") {
+                        if (t_Console) checkMandatoryField(t_m_Console, row.pendingConsole, t_Console, "CONSOLE", "Console_Code (Cot E)", "Pending_Console", "Mã Console (Cột E)", false);
+                    } else if (t_Console && t_m_Console && t_Console !== t_m_Console) {
+                        tempPass = false; rowHasHardErr = true; tempErr += `[-] Console sai: In [${t_Console}] -> Đúng là [${t_m_Console}]\n`;
+                    }
+
+                    if (branchName === "CPT EMEA RATING") {
+                        if (t_Doc) checkMandatoryField(t_m_Doc, row.pendingDoc, t_Doc, "DOC", "Doc_Version (Cot F)", "Pending_Doc", "Mã Doc No. (Cột F)", false);
+                    } else {
+                        let expectedDoc = t_m_Doc || (branchName === "CPT RU RATING" ? "00" : "");
+                        if (t_Doc && expectedDoc && t_Doc !== expectedDoc) { tempPass = false; rowHasHardErr = true; tempErr += `[-] Doc sai: In [${t_Doc}] -> Đúng là [${expectedDoc}]\n`; }
                     }
                 }
-                
-                if (branchName === "FC EMEA RATING" && !t_Model) { tempPass = false; tempErr += "[-] Thiếu mã Model trên tem.\n"; }
-                if (t_Model && t_m_Model && t_Model !== t_m_Model) { tempPass = false; tempErr += `[-] Model sai: In [${t_Model}] -> Đúng là [${t_m_Model}]\n`; }
-                if (t_EAN && t_m_EAN && t_EAN !== t_m_EAN) { tempPass = false; tempErr += `[-] EAN sai: In [${t_EAN}] -> Đúng là [${t_m_EAN}]\n`; }
-                if (t_Console && t_m_Console && t_Console !== t_m_Console) { tempPass = false; tempErr += `[-] Console sai: In [${t_Console}] -> Đúng là [${t_m_Console}]\n`; }
-                let expectedDoc = t_m_Doc || (branchName === "CPT RU RATING" ? "00" : "");
-                if (t_Doc && expectedDoc && t_Doc !== expectedDoc) { tempPass = false; tempErr += `[-] Doc sai: In [${t_Doc}] -> Đúng là [${expectedDoc}]\n`; }
             }
 
             if (tempPass) {
                 isAnyRowPass = true;
+                activePendingNotes = rowUsedPending;
+                activePendingBy = row.pendingBy || "";
+                activeSubmittableFields = rowSubmittable;
                 m_Branch = t_m_Branch; m_SKU_SN = t_m_SKU_SN; m_SKU_Rating = t_m_SKU_Rating; m_Model = t_m_Model; m_EAN = t_m_EAN;
                 m_Console = t_m_Console; m_Doc = t_m_Doc; m_FW = t_m_FW; m_Qty = t_m_Qty; m_Prefix = t_m_Prefix; m_GTIN = t_m_GTIN;
                 break;
             } else if (rowScore > bestRowMatchScore) {
                 bestRowMatchScore = rowScore;
                 bestRowErrDetails = tempErr;
+                bestRowHasHardErr = rowHasHardErr;
+                activeSubmittableFields = rowSubmittable;
+                activePendingBy = row.pendingBy || "";
                 m_Branch = t_m_Branch; m_SKU_SN = t_m_SKU_SN; m_SKU_Rating = t_m_SKU_Rating; m_Model = t_m_Model; m_EAN = t_m_EAN;
                 m_Console = t_m_Console; m_Doc = t_m_Doc; m_FW = t_m_FW; m_Qty = t_m_Qty; m_Prefix = t_m_Prefix; m_GTIN = t_m_GTIN;
             }
@@ -2692,62 +3197,40 @@
             }
         }
 
+        const inferSuggestedBranch = () => {
+            if (isPPWRQR) return (rawText === PPWR_QR_AEG) ? "CPT EMEA AEG" : "CPT EMEA";
+            if (isGS1128 || branchName.includes("CPT EMEA")) return "CPT EMEA";
+            if (branchName.includes("CPT US")) return "CPT US";
+            if (branchName.includes("CPT ANZ")) return "CPT ANZ";
+            if (branchName.includes("CPT RU")) return "CPT RU";
+            if (branchName.includes("FC US")) return "FC US";
+            if (branchName.includes("FC EMEA")) return "FC EMEA";
+            if (branchName.includes("FC ANZ")) return "FC ANZ";
+            if (branchName === "FC THA") return "FC THA";
+            if (branchName === "KA FORMAT" || branchName === "KA SKU") return "KA";
+            return "";
+        };
+
         if (isPass && !isFormatError) {
             let missingFields = [];
             let missingLogParts = [];
-
-            if (!isSingleRetailBarcode && !isITF14ShippingMark && !isKASKU && !isPPWRQR) {
-                if (isGS1128) {
-                    if (!m_EAN) {
-                        missingFields.push(`- AI (02) trên tem: [${gs1_GTIN || "TRỐNG"}] (MasterData đang trống EAN-13)`);
-                        missingLogParts.push(`GS1_EAN=${gs1_GTIN || "TRONG"}`);
-                    }
-                    if (isNaN(parseQtyNum(m_Qty))) {
-                        missingFields.push(`- Số lượng Q'ty AI (37) trên tem: [${gs1_Qty || "TRỐNG"}] (MasterData đang trống cột Q'ty)`);
-                        missingLogParts.push(`GS1_Qty=${gs1_Qty || "TRONG"}`);
-                    }
-                } else {
-                    if (branchName.includes("SHIPPING MARK") && isNaN(parseQtyNum(m_Qty))) {
-                        missingFields.push(`- Q'ty trên tem: [${t_Qty || "TRỐNG"}] (MasterData đang trống cột Q'ty)`);
-                        missingLogParts.push(`SM_Qty=${t_Qty || "TRONG"}`);
-                    }
-                    if ((branchName === "FC EMEA SN" || branchName === "FC EMEA RATING") && !m_Prefix) {
-                        missingFields.push(`- Prefix 12 số trên tem: [${t_Prefix || "TRỐNG"}] (MasterData đang trống)`);
-                        missingLogParts.push(`Prefix=${t_Prefix || "TRONG"}`);
-                    }
-                    if (branchName === "FC THA" && !m_Prefix) {
-                        missingFields.push(`- Tiền tố (Prefix) trên tem: [${t_Prefix || "TRỐNG"}] (MasterData đang trống Cột J)`);
-                        missingLogParts.push(`Prefix=${t_Prefix || "TRONG"}`);
-                    }
-                    if (branchName === "CPT EMEA RATING") {
-                        if (!m_Console) {
-                            missingFields.push(`- Console Code trên tem: [${t_Console || "TRỐNG"}] (MasterData đang trống)`);
-                            missingLogParts.push(`Console=${t_Console || "TRONG"}`);
-                        }
-                        if (!m_Doc) {
-                            missingFields.push(`- Doc No. trên tem: [${t_Doc || "TRỐNG"}] (MasterData đang trống)`);
-                            missingLogParts.push(`Doc=${t_Doc || "TRONG"}`);
-                        }
-                    }
-                    if (branchName === "CPT RU RATING" && !m_Console) {
-                        missingFields.push(`- Console Code trên tem: [${t_Console || "TRỐNG"}] (MasterData đang trống)`);
-                        missingLogParts.push(`Console=${t_Console || "TRONG"}`);
-                    }
-                    if ((branchName === "CPT EMEA SN" || branchName === "CPT EMEA SHIPPING MARK") && !m_EAN) {
-                        missingFields.push(`- Mã EAN trên tem: [${t_EAN || "TRỐNG"}] (MasterData đang trống)`);
-                        missingLogParts.push(`EAN=${t_EAN || "TRONG"}`);
-                    }
-                }
-            }
+            const hasActivePendingMatch = activePendingNotes.length > 0;
+            const isYellowWarn = (missingFields.length > 0) || hasActivePendingMatch;
+            const pendingBannerTitle = hasActivePendingMatch ? "PASS TẠM (ĐANG CHỜ ADMIN DUYỆT)" : "PASS";
 
             if (isPPWRQR) {
                 let brandPass = (m_Branch && m_Branch.includes("AEG")) ? "AEG" : "RYOBI";
-                passMsg = `PASS - PPWR QR CODE (${brandPass})\nLoại mã: ${barcodeType}\nBranch: ${m_Branch}\nLink khớp chuẩn: ${rawText}`;
-            } else if (isSingleRetailBarcode) passMsg = `PASS - MÃ EAN/UPC\nLoại mã: ${barcodeType}\nMã quét: ${rawText}\nKhớp MasterData: ${m_EAN}`;
-            else if (isITF14ShippingMark) passMsg = `PASS - SHIPPING MARK\nLoại mã: ${barcodeType}\nMã quét: ${rawText}\nKhớp MasterData GTIN-14: ${m_GTIN}`;
-            else if (isKASKU) passMsg = `PASS - KA SKU\nLoại mã vạch: ${barcodeType}\nMã quét: ${rawText}\nSKU match: ${m_SKU_SN}`;
-            else {
-                let passHeader = (missingFields.length > 0) ? `PASS (CẦN KIỂM TRA THỦ CÔNG - THIẾU MASTERDATA) - ${branchName}` : `PASS - ${branchName}`;
+                passMsg = `${pendingBannerTitle} - PPWR QR CODE (${brandPass})\nLoại mã: ${barcodeType}\nBranch: ${m_Branch}\nLink khớp chuẩn: ${rawText}`;
+            } else if (isSingleRetailBarcode) {
+                passMsg = `${pendingBannerTitle} - MÃ EAN/UPC\nLoại mã: ${barcodeType}\nMã quét: ${rawText}\n${m_EAN ? ("Khớp MasterData: " + m_EAN) : "Khớp mã tạm đang chờ Admin duyệt"}`;
+            } else if (isITF14ShippingMark) {
+                passMsg = `${pendingBannerTitle} - SHIPPING MARK\nLoại mã: ${barcodeType}\nMã quét: ${rawText}\n${m_GTIN ? ("Khớp MasterData GTIN-14: " + m_GTIN) : "Khớp GTIN-14 tạm đang chờ Admin duyệt"}`;
+            } else if (isKASKU) {
+                passMsg = `${pendingBannerTitle} - KA SKU\nLoại mã vạch: ${barcodeType}\nMã quét: ${rawText}\nSKU match: ${m_SKU_SN}`;
+            } else {
+                let passHeader = hasActivePendingMatch
+                    ? `PASS TẠM (ĐANG CHỜ ADMIN DUYỆT) - ${branchName}`
+                    : ((missingFields.length > 0) ? `PASS (CẦN KIỂM TRA THỦ CÔNG - THIẾU MASTERDATA) - ${branchName}` : `PASS - ${branchName}`);
                 passMsg = `${passHeader}\nLoại mã vạch: ${barcodeType}\nMã quét: ${rawText}\n${okDetails}`;
                 if (isGS1128 && m_EAN) passMsg += `\nEAN-13 match: ${m_EAN}`;
                 if ((isGS1128 || branchName.includes("SHIPPING MARK")) && !isNaN(parseQtyNum(m_Qty))) {
@@ -2761,15 +3244,38 @@
                 }
                 if (branchName === "FC EMEA RATING" && m_Model) passMsg += `\nModel match: ${m_Model}`;
                 if (t_FW) passMsg += `\nFirmware match: ${t_FW}`;
-                if (missingFields.length > 0) {
-                    passMsg += `\n\n[!] CHƯA CÓ TRONG MASTERDATA - VUI LÒNG ĐỐI CHIẾU THỦ CÔNG:\n${missingFields.join("\n")}\nVui lòng kiểm tra lại theo TÀI LIỆU và báo cập nhật MasterData!`;
-                }
+            }
+
+            if (hasActivePendingMatch) {
+                passMsg += `\n\n[⏳ THÔNG TIN TẠM ĐANG CHỜ ADMIN PHÊ DUYỆT TRÊN TEAMS]:\n${activePendingNotes.join("\n")}`;
+                if (activePendingBy) passMsg += `\nNgười cam kết gửi: ${activePendingBy}`;
+                passMsg += `\n(Hệ thống đang tự động đồng bộ mỗi 60 giây để cập nhật kết quả Duyệt/Từ chối)`;
+            }
+            if (missingFields.length > 0) {
+                passMsg += `\n\n[!] CHƯA CÓ TRONG MASTERDATA - VUI LÒNG ĐỐI CHIẾU THỦ CÔNG:\n${missingFields.join("\n")}\nVui lòng kiểm tra lại theo TÀI LIỆU và báo cập nhật MasterData!`;
             }
             
             currentIdealFormat = ""; btnCopy.style.display = "none";
-            if (missingFields.length > 0) {
+
+            if (activeSubmittableFields.length > 0) {
+                lastSubmittableContext = {
+                    model: targetModel,
+                    branch: m_Branch,
+                    rawScan: rawScan,
+                    fields: activeSubmittableFields
+                };
+                const btnSub = document.getElementById("btnSubmitTempFields");
+                const qVal = activeSubmittableFields[0].value;
+                btnSub.innerText = `📤 GỬI Q'TY [${qVal}] LÊN CHO ADMIN DUYỆT CẬP NHẬT MASTERDATA`;
+                btnSub.style.display = "block";
+            }
+
+            if (isYellowWarn) {
                 showResult("WARN", passMsg);
-                sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - [WARN - THIEU MASTERDATA: ${missingLogParts.join(", ")}]`);
+                const warnTag = hasActivePendingMatch
+                    ? `[WARN - CHO ADMIN DUYET: ${activePendingNotes.length} muc]`
+                    : `[WARN - THIEU MASTERDATA: ${missingLogParts.join(", ")}]`;
+                sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - ${warnTag}`);
             } else {
                 showResult("PASS", passMsg);
                 sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - Formatted OK`);
@@ -2778,7 +3284,46 @@
             finalMsg = `NG - SAI THÔNG TIN ${branchName}!\nLoại mã vạch: ${barcodeType}\n${errDetails}\n\n>>> GỢI Ý CẤU TRÚC TEM CHUẨN:\n${templateRaw}`;
             currentIdealFormat = templateRaw;
             showResult("NG", finalMsg);
-            btnCopy.style.display = "block";
+
+            const hasDateOrStructErr = isFormatError || errDetails.includes("In sai [") || errDetails.includes("LỖI TIỀN TỐ") || errDetails.includes("sai định dạng") || errDetails.includes("Thiếu thông tin Thứ") || errDetails.includes("Thiếu thông tin Ca") || errDetails.includes("LỖI CẤU TRÚC");
+
+            if (!hasDateOrStructErr && (modelsFound === 0 || modelWasRejected)) {
+                lastNewModelContext = {
+                    model: targetModel,
+                    suggestedBranch: m_Branch || inferSuggestedBranch(),
+                    rawScan: rawScan,
+                    skuSN: (!branchName.includes("RATING") && t_SKU) ? t_SKU : "",
+                    skuRating: (branchName.includes("RATING") && t_SKU) ? t_SKU : "",
+                    ean: isSingleRetailBarcode ? rawText : (isGS1128 && gs1_GTIN ? gs1_GTIN.substring(1) : t_EAN),
+                    gtin: isITF14ShippingMark ? rawText : "",
+                    consoleCode: t_Console || "",
+                    prefix: t_Prefix || "",
+                    doc: t_Doc || "",
+                    qty: (isGS1128 ? gs1_Qty : t_Qty) || "",
+                    fw: t_FW || ""
+                };
+                const btnNewM = document.getElementById("btnRegisterTempModel");
+                btnNewM.innerText = modelWasRejected
+                    ? `➕ KHAI BÁO LẠI THÔNG TIN MODEL MỚI [${targetModel}] CHỜ ADMIN DUYỆT`
+                    : `➕ ĐĂNG KÝ MODEL MỚI TẠM THỜI [${targetModel}] CHỜ ADMIN DUYỆT`;
+                btnNewM.style.display = "block";
+                btnCopy.style.display = "none";
+            } else if (!hasDateOrStructErr && modelsFound > 0 && !bestRowHasHardErr && activeSubmittableFields.length > 0) {
+                lastSubmittableContext = {
+                    model: targetModel,
+                    branch: m_Branch,
+                    rawScan: rawScan,
+                    fields: activeSubmittableFields
+                };
+                const fieldNamesShort = activeSubmittableFields.map(f => f.key).join(" + ");
+                const btnSub = document.getElementById("btnSubmitTempFields");
+                btnSub.innerText = `📤 ĐỐI CHIẾU TÀI LIỆU & GỬI MÃ TẠM CHỜ ADMIN DUYỆT (${fieldNamesShort})`;
+                btnSub.style.display = "block";
+                btnCopy.style.display = "none";
+            } else {
+                btnCopy.style.display = "block";
+            }
+
             sendWebhookLog(targetModel, rawText, "NG", modeNote + `[${branchName} | ${barcodeType}] ${errDetails.replace(/\n/g, " | ")}`);
         }
     }
@@ -2814,13 +3359,639 @@
         focusScannerIfDesktop();
     }
 
+    // ======================== HỘP THOẠI CAM KẾT GỬI MÃ TẠM & MODEL MỚI LÊN TEAMS APPROVALS ========================
+    let isSubmittingApproval = false;
+    let currentModalGs1Blocked = false;
+    let isManualNewModelMode = false;
+    const NEW_MODEL_DRAFT_STORAGE_KEY = "NEW_MODEL_DRAFTS_V19";
+
+    const BOTH_SKU_REQUIRED_BRANCHES = ["CPT ANZ", "CPT EMEA", "CPT EMEA AEG", "CPT RU"];
+    const RATING_SKU_REQUIRED_BRANCHES = ["CPT US"];
+    const PREFIX_REQUIRED_BRANCHES = ["FC EMEA", "FC THA"];
+
+    function loadAllNewModelDrafts() {
+        try {
+            return JSON.parse(sessionStorage.getItem(NEW_MODEL_DRAFT_STORAGE_KEY) || "{}") || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveAllNewModelDrafts(map) {
+        try {
+            sessionStorage.setItem(NEW_MODEL_DRAFT_STORAGE_KEY, JSON.stringify(map));
+        } catch (e) {}
+    }
+
+    function getCurrentDraftKey() {
+        const m = document.getElementById("inpNewModelCode").value.trim().toUpperCase();
+        return m || "__MANUAL__";
+    }
+
+    function saveCurrentNewModelDraft() {
+        if (currentApprovalMode !== "NEW_MODEL" && currentApprovalMode !== "RESUBMIT_MODEL") return;
+        const drafts = loadAllNewModelDrafts();
+        const key = getCurrentDraftKey();
+        drafts[key] = {
+            model: document.getElementById("inpNewModelCode").value.trim().toUpperCase(),
+            branch: document.getElementById("cmbNewModelBranch").value,
+            isComboKit: document.getElementById("chkIsComboKit").checked,
+            skuSN: document.getElementById("inpNewSkuSN").value,
+            skuRating: document.getElementById("inpNewSkuRating").value,
+            ean: document.getElementById("inpNewEAN").value,
+            gtin: document.getElementById("inpNewGTIN").value,
+            consoleOrPrefix: document.getElementById("inpNewConsoleOrPrefix").value,
+            doc: document.getElementById("inpNewDoc").value,
+            qty: document.getElementById("inpNewQty").value,
+            fw: document.getElementById("inpNewFW").value
+        };
+        if (key !== "__MANUAL__" && drafts["__MANUAL__"]) {
+            delete drafts["__MANUAL__"];
+        }
+        if (isManualNewModelMode) {
+            drafts["__LAST_MANUAL_KEY__"] = key;
+        }
+        saveAllNewModelDrafts(drafts);
+    }
+
+    function clearNewModelDraftByKey(key) {
+        const drafts = loadAllNewModelDrafts();
+        if (key && drafts[key]) delete drafts[key];
+        if (drafts["__MANUAL__"]) delete drafts["__MANUAL__"];
+        if (!key || drafts["__LAST_MANUAL_KEY__"] === key || key === "__MANUAL__") {
+            delete drafts["__LAST_MANUAL_KEY__"];
+        }
+        saveAllNewModelDrafts(drafts);
+    }
+
+    function clearCurrentNewModelDraft() {
+        const modelKey = getCurrentDraftKey();
+        clearNewModelDraftByKey(modelKey);
+        if (isManualNewModelMode) {
+            document.getElementById("inpNewModelCode").value = "";
+        }
+        document.getElementById("cmbNewModelBranch").value = (lastNewModelContext && !isManualNewModelMode) ? (lastNewModelContext.suggestedBranch || "") : "";
+        document.getElementById("chkIsComboKit").checked = false;
+        document.getElementById("inpNewSkuSN").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.skuSN || "") : "";
+        document.getElementById("inpNewSkuRating").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.skuRating || "") : "";
+        document.getElementById("inpNewEAN").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.ean || "") : "";
+        document.getElementById("inpNewGTIN").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.gtin || "") : "";
+        document.getElementById("inpNewConsoleOrPrefix").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.consoleCode || lastNewModelContext.prefix || "") : "";
+        document.getElementById("inpNewDoc").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.doc || "") : "";
+        document.getElementById("inpNewQty").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.qty || "") : "";
+        document.getElementById("inpNewFW").value = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.fw || "") : "";
+        validateApprovalForm();
+    }
+
+    function updateSkuRequirementLabels(branchVal) {
+        const lblSN = document.getElementById("lblNewSkuSN");
+        const lblRating = document.getElementById("lblNewSkuRating");
+        const lblPfx = document.getElementById("lblNewConsoleOrPrefix");
+        if (!lblSN || !lblRating) return;
+
+        if (lblPfx) {
+            if (branchVal === "FC EMEA") {
+                lblPfx.innerHTML = 'Prefix 12 số (Cột J) <span class="req-star">*</span>';
+            } else if (branchVal === "FC THA") {
+                lblPfx.innerHTML = 'Prefix V-xxxxxx (Cột J) <span class="req-star">*</span>';
+            } else {
+                lblPfx.innerHTML = 'Console (6 số) / Prefix (Cột J)';
+            }
+        }
+
+        if (BOTH_SKU_REQUIRED_BRANCHES.includes(branchVal)) {
+            lblSN.innerHTML = 'SKU SN (Hộp / Thùng / Máy) <span class="req-star">*</span>';
+            lblRating.innerHTML = 'SKU Rating (Tem thân máy) <span class="req-star">*</span>';
+        } else if (RATING_SKU_REQUIRED_BRANCHES.includes(branchVal)) {
+            lblSN.innerHTML = 'SKU SN (Khuyến nghị nếu có)';
+            lblRating.innerHTML = 'SKU Rating (Tem thân máy) <span class="req-star">*</span>';
+        } else if (PREFIX_REQUIRED_BRANCHES.includes(branchVal)) {
+            lblSN.innerHTML = 'SKU SN (Tùy chọn nếu có)';
+            lblRating.innerHTML = 'SKU Rating (Tùy chọn nếu có)';
+        } else if (branchVal) {
+            lblSN.innerHTML = 'SKU SN <span style="color:#ffca28;">(Cần ít nhất 1 trong 2)</span>';
+            lblRating.innerHTML = 'SKU Rating <span style="color:#ffca28;">(Cần ít nhất 1 trong 2)</span>';
+        } else {
+            lblSN.innerHTML = 'SKU SN (Hộp / Thùng / Máy)';
+            lblRating.innerHTML = 'SKU Rating (Tem thân máy)';
+        }
+    }
+
+    function evaluateNewModelRules() {
+        const modelVal = document.getElementById("inpNewModelCode").value.trim().toUpperCase();
+        const branchVal = document.getElementById("cmbNewModelBranch").value.trim().toUpperCase();
+        const isComboKit = document.getElementById("chkIsComboKit").checked;
+        const skuSN = document.getElementById("inpNewSkuSN").value.trim().toUpperCase();
+        const skuRating = document.getElementById("inpNewSkuRating").value.trim().toUpperCase();
+        const conOrPfx = document.getElementById("inpNewConsoleOrPrefix").value.trim().toUpperCase();
+        const ean = document.getElementById("inpNewEAN").value.trim().toUpperCase();
+        const gtin = document.getElementById("inpNewGTIN").value.trim().toUpperCase();
+
+        updateSkuRequirementLabels(branchVal);
+
+        const errors = [];
+        const infos = [];
+        let resolvedAction = "NEW_MODEL";
+        let isResubmit = false;
+
+        if (!modelVal) {
+            errors.push("Vui lòng nhập Mã Model (Cột C).");
+        } else {
+            const existingRows = masterDataIndex.get(modelVal) || [];
+            if (existingRows.length > 0) {
+                const hasRjRow = existingRows.some(r => parsePendingCell(r.modelStatus).state === "RJ");
+                const hasActiveRow = existingRows.some(r => parsePendingCell(r.modelStatus).state !== "RJ");
+
+                if (hasRjRow && !hasActiveRow && !isComboKit) {
+                    resolvedAction = "RESUBMIT_MODEL";
+                    isResubmit = true;
+                    infos.push(`ℹ️ Model [${modelVal}] đang ở trạng thái bị từ chối (RJ). Khi gửi sẽ cập nhật đè lên chính dòng cũ (không tạo dòng trùng).`);
+                } else if (hasActiveRow) {
+                    if (!isComboKit) {
+                        const existingSkus = existingRows.map(r => [r.skuSN, r.skuRating, r.prefix].filter(Boolean).join(" / ") || "trống").join("; ");
+                        errors.push(`⛔ Model [${modelVal}] ĐÃ TỒN TẠI trong MasterData (Thông tin hiện có: ${existingSkus}). Nếu đây là Combo Kit, hãy tích chọn "Đây là Combo Kit" và nhập SKU mới khác biệt!`);
+                    } else {
+                        const isPfxBranch = PREFIX_REQUIRED_BRANCHES.includes(branchVal);
+                        const isExactSubsetDup = existingRows.some(r =>
+                            (!skuSN || r.skuSN === skuSN) &&
+                            (!skuRating || r.skuRating === skuRating) &&
+                            (!isPfxBranch || !conOrPfx || r.prefix === conOrPfx)
+                        );
+                        if (!skuSN && !skuRating && !(isPfxBranch && conOrPfx)) {
+                            errors.push("Vui lòng nhập SKU (hoặc Prefix mới) cho dòng Combo Kit!");
+                        } else if (isExactSubsetDup) {
+                            errors.push(`⛔ Thông tin SKU/Prefix của Combo Kit bị trùng với dòng đã có của Model [${modelVal}]! Vui lòng nhập mã con khác.`);
+                        } else {
+                            infos.push(`ℹ️ Sẽ thêm dòng Combo Kit thứ ${existingRows.length + 1} cho Model [${modelVal}].`);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!branchVal) {
+            errors.push("Vui lòng chọn Thị trường / Branch (Cột B).");
+        } else if (BOTH_SKU_REQUIRED_BRANCHES.includes(branchVal)) {
+            if (!skuSN || !skuRating) {
+                errors.push(`Thị trường [${branchVal}] bắt buộc nhập ĐỦ CẢ 2: SKU SN và SKU Rating!`);
+            }
+        } else if (RATING_SKU_REQUIRED_BRANCHES.includes(branchVal)) {
+            if (!skuRating) {
+                errors.push(`Thị trường [CPT US] bắt buộc nhập SKU Rating!`);
+            }
+        } else if (branchVal === "FC EMEA") {
+            if (!conOrPfx || !/^\d{12}$/.test(conOrPfx)) {
+                errors.push("Thị trường [FC EMEA] bắt buộc nhập Prefix đúng 12 chữ số ở Cột J!");
+            }
+        } else if (branchVal === "FC THA") {
+            if (!conOrPfx || !/^V-\d{6}$/.test(conOrPfx)) {
+                errors.push("Thị trường [FC THA] bắt buộc nhập Prefix đúng chuẩn V-xxxxxx (VD: V-142812) ở Cột J!");
+            }
+        } else {
+            if (!skuSN && !skuRating) {
+                errors.push(`Thị trường [${branchVal}] bắt buộc nhập ít nhất 1 trong 2: SKU SN hoặc SKU Rating!`);
+            }
+        }
+
+        if (ean && !isValidGS1CheckDigit(ean)) {
+            errors.push(`Mã EAN/UPC [${ean}] sai số kiểm tra chuẩn quốc tế GS1 (12 hoặc 13 số)!`);
+        }
+        if (gtin && !isValidGS1CheckDigit(gtin)) {
+            errors.push(`Mã GTIN-14 [${gtin}] sai số kiểm tra chuẩn quốc tế GS1 (14 số)!`);
+        }
+
+        const warnBox = document.getElementById("newModelValidationWarn");
+        if (errors.length > 0) {
+            warnBox.style.background = "rgba(220,53,69,0.22)";
+            warnBox.style.borderColor = "#ff5252";
+            warnBox.style.color = "#ff8a80";
+            warnBox.innerText = errors.join("\n");
+            warnBox.style.display = "block";
+        } else if (infos.length > 0) {
+            warnBox.style.background = "rgba(0,188,212,0.18)";
+            warnBox.style.borderColor = "#00e5ff";
+            warnBox.style.color = "#b2ebf2";
+            warnBox.innerText = infos.join("\n");
+            warnBox.style.display = "block";
+        } else {
+            warnBox.style.display = "none";
+        }
+
+        currentApprovalMode = resolvedAction;
+        return { ok: errors.length === 0, actionType: resolvedAction, isResubmit, isComboKit };
+    }
+
+    function onNewModelFormInput() {
+        saveCurrentNewModelDraft();
+        validateApprovalForm();
+    }
+
+    function prefillInspectorIdentity() {
+        try {
+            const savedName = sessionStorage.getItem("LAST_INSPECTOR_NAME") || "";
+            const savedEmp = sessionStorage.getItem("LAST_INSPECTOR_EMPID") || "";
+            if (savedName && !document.getElementById("inpSubmitterName").value) {
+                document.getElementById("inpSubmitterName").value = savedName;
+            }
+            if (savedEmp && !document.getElementById("inpSubmitterEmpId").value) {
+                document.getElementById("inpSubmitterEmpId").value = savedEmp;
+            }
+        } catch (e) {}
+        document.getElementById("chkCommitSpec").checked = false;
+    }
+
+    function openSubmitFieldsModal() {
+        if (!lastSubmittableContext || !lastSubmittableContext.fields || lastSubmittableContext.fields.length === 0) return;
+        currentApprovalMode = "SUBMIT_FIELDS";
+        isManualNewModelMode = false;
+        currentModalGs1Blocked = false;
+
+        document.getElementById("approvalModalTitle").innerText = "📤 Cam Kết Gửi Mã Tạm Chờ Admin Duyệt";
+        document.getElementById("panelExistingModelFields").style.display = "block";
+        document.getElementById("panelNewTempModel").style.display = "none";
+        document.getElementById("btnClearModelDraft").style.display = "none";
+
+        document.getElementById("lblModalModel").innerText = lastSubmittableContext.model;
+        document.getElementById("lblModalBranch").innerText = lastSubmittableContext.branch || "N/A";
+
+        const listBox = document.getElementById("modalExtractedFieldsList");
+        const warnBox = document.getElementById("gs1CheckDigitWarn");
+        let rowsHtml = [];
+        let badGs1Msgs = [];
+
+        for (let i = 0; i < lastSubmittableContext.fields.length; i++) {
+            const f = lastSubmittableContext.fields[i];
+            rowsHtml.push(`<div class="pending-field-row">
+                <span style="color:#ddd;">${escapeHtml(f.label)}:</span>
+                <span class="pending-field-val">${escapeHtml(f.value)}</span>
+            </div>`);
+
+            if ((f.key === "EAN" || f.key === "GTIN") && !isValidGS1CheckDigit(f.value)) {
+                badGs1Msgs.push(`⛔ Mã [${f.value}] sai số kiểm tra chuẩn quốc tế GS1 (Modulo-10 Check Digit)! Nghi ngờ tem in lỗi hoặc gõ tay sai số.`);
+            }
+        }
+        listBox.innerHTML = rowsHtml.join("");
+
+        if (badGs1Msgs.length > 0) {
+            currentModalGs1Blocked = true;
+            warnBox.innerText = badGs1Msgs.join("\n");
+            warnBox.style.display = "block";
+        } else {
+            warnBox.style.display = "none";
+        }
+
+        prefillInspectorIdentity();
+        validateApprovalForm();
+        document.getElementById("submitApprovalModal").style.display = "flex";
+    }
+
+    function openNewModelModal() {
+        if (!lastNewModelContext || !lastNewModelContext.model) return;
+        currentApprovalMode = "NEW_MODEL";
+        isManualNewModelMode = false;
+        currentModalGs1Blocked = false;
+
+        document.getElementById("approvalModalTitle").innerText = "➕ Đăng Ký Model Mới Tạm Thời Chờ Admin Duyệt";
+        document.getElementById("panelExistingModelFields").style.display = "none";
+        document.getElementById("panelNewTempModel").style.display = "block";
+        document.getElementById("btnClearModelDraft").style.display = "inline-block";
+
+        const modelInp = document.getElementById("inpNewModelCode");
+        modelInp.readOnly = true;
+        modelInp.style.background = "#181818";
+        modelInp.value = lastNewModelContext.model;
+
+        const drafts = loadAllNewModelDrafts();
+        const saved = drafts[lastNewModelContext.model];
+        if (saved) {
+            document.getElementById("cmbNewModelBranch").value = saved.branch || lastNewModelContext.suggestedBranch || "";
+            document.getElementById("chkIsComboKit").checked = !!saved.isComboKit;
+            document.getElementById("inpNewSkuSN").value = saved.skuSN !== undefined ? saved.skuSN : (lastNewModelContext.skuSN || "");
+            document.getElementById("inpNewSkuRating").value = saved.skuRating !== undefined ? saved.skuRating : (lastNewModelContext.skuRating || "");
+            document.getElementById("inpNewEAN").value = saved.ean !== undefined ? saved.ean : (lastNewModelContext.ean || "");
+            document.getElementById("inpNewGTIN").value = saved.gtin !== undefined ? saved.gtin : (lastNewModelContext.gtin || "");
+            document.getElementById("inpNewConsoleOrPrefix").value = saved.consoleOrPrefix !== undefined ? saved.consoleOrPrefix : (lastNewModelContext.consoleCode || lastNewModelContext.prefix || "");
+            document.getElementById("inpNewDoc").value = saved.doc !== undefined ? saved.doc : (lastNewModelContext.doc || "");
+            document.getElementById("inpNewQty").value = saved.qty !== undefined ? saved.qty : (lastNewModelContext.qty || "");
+            document.getElementById("inpNewFW").value = saved.fw !== undefined ? saved.fw : (lastNewModelContext.fw || "");
+        } else {
+            document.getElementById("cmbNewModelBranch").value = lastNewModelContext.suggestedBranch || "";
+            document.getElementById("chkIsComboKit").checked = false;
+            document.getElementById("inpNewSkuSN").value = lastNewModelContext.skuSN || "";
+            document.getElementById("inpNewSkuRating").value = lastNewModelContext.skuRating || "";
+            document.getElementById("inpNewEAN").value = lastNewModelContext.ean || "";
+            document.getElementById("inpNewGTIN").value = lastNewModelContext.gtin || "";
+            document.getElementById("inpNewConsoleOrPrefix").value = lastNewModelContext.consoleCode || lastNewModelContext.prefix || "";
+            document.getElementById("inpNewDoc").value = lastNewModelContext.doc || "";
+            document.getElementById("inpNewQty").value = lastNewModelContext.qty || "";
+            document.getElementById("inpNewFW").value = lastNewModelContext.fw || "";
+        }
+
+        prefillInspectorIdentity();
+        validateApprovalForm();
+        document.getElementById("submitApprovalModal").style.display = "flex";
+    }
+
+    function openManualNewModelModal() {
+        currentApprovalMode = "NEW_MODEL";
+        isManualNewModelMode = true;
+        currentModalGs1Blocked = false;
+
+        document.getElementById("approvalModalTitle").innerText = "➕ Đăng Ký Model Mới Thủ Công Chờ Admin Duyệt";
+        document.getElementById("panelExistingModelFields").style.display = "none";
+        document.getElementById("panelNewTempModel").style.display = "block";
+        document.getElementById("btnClearModelDraft").style.display = "inline-block";
+
+        const modelInp = document.getElementById("inpNewModelCode");
+        modelInp.readOnly = false;
+        modelInp.style.background = "#222";
+
+        const typedTargetModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+        const drafts = loadAllNewModelDrafts();
+        const lastManualKey = drafts["__LAST_MANUAL_KEY__"] || "__MANUAL__";
+        const draftKey = typedTargetModel
+            ? (drafts[typedTargetModel] ? typedTargetModel : "")
+            : (drafts[lastManualKey] ? lastManualKey : "");
+        const saved = draftKey ? drafts[draftKey] : null;
+
+        if (saved) {
+            modelInp.value = saved.model || typedTargetModel || "";
+            document.getElementById("cmbNewModelBranch").value = saved.branch || "";
+            document.getElementById("chkIsComboKit").checked = !!saved.isComboKit;
+            document.getElementById("inpNewSkuSN").value = saved.skuSN || "";
+            document.getElementById("inpNewSkuRating").value = saved.skuRating || "";
+            document.getElementById("inpNewEAN").value = saved.ean || "";
+            document.getElementById("inpNewGTIN").value = saved.gtin || "";
+            document.getElementById("inpNewConsoleOrPrefix").value = saved.consoleOrPrefix || "";
+            document.getElementById("inpNewDoc").value = saved.doc || "";
+            document.getElementById("inpNewQty").value = saved.qty || "";
+            document.getElementById("inpNewFW").value = saved.fw || "";
+        } else {
+            modelInp.value = typedTargetModel || "";
+            document.getElementById("cmbNewModelBranch").value = "";
+            document.getElementById("chkIsComboKit").checked = false;
+            document.getElementById("inpNewSkuSN").value = "";
+            document.getElementById("inpNewSkuRating").value = "";
+            document.getElementById("inpNewEAN").value = "";
+            document.getElementById("inpNewGTIN").value = "";
+            document.getElementById("inpNewConsoleOrPrefix").value = "";
+            document.getElementById("inpNewDoc").value = "";
+            document.getElementById("inpNewQty").value = "";
+            document.getElementById("inpNewFW").value = "";
+        }
+
+        lastNewModelContext = { model: modelInp.value.trim().toUpperCase(), rawScan: "" };
+        prefillInspectorIdentity();
+        validateApprovalForm();
+        document.getElementById("submitApprovalModal").style.display = "flex";
+    }
+
+    function closeApprovalModal() {
+        if (isSubmittingApproval) return;
+        document.getElementById("submitApprovalModal").style.display = "none";
+        focusScannerIfDesktop();
+    }
+
+    function validateApprovalForm() {
+        const nameVal = document.getElementById("inpSubmitterName").value.trim();
+        const empVal = document.getElementById("inpSubmitterEmpId").value.trim();
+        const committed = document.getElementById("chkCommitSpec").checked;
+        const btn = document.getElementById("btnConfirmSubmitApproval");
+
+        let modeOk = true;
+        if (currentApprovalMode === "SUBMIT_FIELDS") {
+            if (currentModalGs1Blocked) modeOk = false;
+        } else {
+            const evalRes = evaluateNewModelRules();
+            modeOk = evalRes.ok;
+        }
+
+        btn.disabled = !(nameVal.length >= 2 && empVal.length >= 2 && committed && modeOk && !isSubmittingApproval);
+    }
+
+    async function submitApprovalToPowerAutomate() {
+        if (isSubmittingApproval) return;
+        const nameVal = document.getElementById("inpSubmitterName").value.trim();
+        const empVal = document.getElementById("inpSubmitterEmpId").value.trim().toUpperCase();
+        const committed = document.getElementById("chkCommitSpec").checked;
+        if (!nameVal || !empVal || !committed) return;
+
+        let payload = null;
+        let scanToReRun = "";
+        let targetModel = "";
+        let submittedIsComboKit = false;
+        let submittedIsResubmit = false;
+        const stampStr = `${nameVal} (MSNV: ${empVal}) | ${currentMachineID} | ${getLocalTimeString()}`;
+
+        if (currentApprovalMode === "SUBMIT_FIELDS") {
+            if (!lastSubmittableContext) return;
+            targetModel = lastSubmittableContext.model;
+            scanToReRun = lastSubmittableContext.rawScan;
+
+            const fieldsObj = {
+                Pending_EAN: "",
+                Pending_GTIN: "",
+                Pending_Console: "",
+                Pending_Doc: "",
+                Pending_Qty: "",
+                Pending_Prefix: ""
+            };
+            const summaryLines = [];
+            lastSubmittableContext.fields.forEach(f => {
+                fieldsObj[f.pendingCol] = f.value;
+                summaryLines.push(`${f.label}: [${f.value}]`);
+            });
+
+            payload = {
+                actionType: "SUBMIT_FIELDS",
+                dateTime: getLocalTimeString(),
+                stationId: currentMachineID,
+                inspectorName: nameVal,
+                employeeId: empVal,
+                pendingByText: stampStr,
+                model: targetModel,
+                branch: lastSubmittableContext.branch || "",
+                summaryText: summaryLines.join(" ; "),
+                fields: fieldsObj,
+                isComboKit: false,
+                newModelData: {
+                    skuSN: "", skuRating: "", ean: "", gtin: "", consoleCode: "", doc: "", fw: "", qty: "", prefix: ""
+                }
+            };
+        } else {
+            const evalRes = evaluateNewModelRules();
+            if (!evalRes.ok) return;
+            submittedIsComboKit = evalRes.isComboKit;
+            submittedIsResubmit = evalRes.isResubmit;
+
+            targetModel = document.getElementById("inpNewModelCode").value.trim().toUpperCase();
+            const branchVal = document.getElementById("cmbNewModelBranch").value.trim().toUpperCase();
+            const skuSN = document.getElementById("inpNewSkuSN").value.trim().toUpperCase();
+            const skuRating = document.getElementById("inpNewSkuRating").value.trim().toUpperCase();
+            const ean = document.getElementById("inpNewEAN").value.trim().toUpperCase();
+            const gtin = document.getElementById("inpNewGTIN").value.trim().toUpperCase();
+            const conOrPfx = document.getElementById("inpNewConsoleOrPrefix").value.trim().toUpperCase();
+            const doc = document.getElementById("inpNewDoc").value.trim().toUpperCase();
+            const qty = document.getElementById("inpNewQty").value.trim().toUpperCase();
+            const fw = document.getElementById("inpNewFW").value.trim().toUpperCase();
+
+            const isFcPrefixMarket = (branchVal.includes("FC EMEA") || branchVal.includes("FC THA"));
+            const consoleCode = isFcPrefixMarket ? "" : conOrPfx;
+            const prefix = isFcPrefixMarket ? conOrPfx : "";
+
+            scanToReRun = (!isManualNewModelMode && lastNewModelContext) ? (lastNewModelContext.rawScan || "") : "";
+            const summaryParts = [`Branch=[${branchVal}]`];
+            if (submittedIsComboKit) summaryParts.push(`ComboKit=[YES]`);
+            if (submittedIsResubmit) summaryParts.push(`Resubmit=[YES]`);
+            if (skuSN) summaryParts.push(`SKU_SN=[${skuSN}]`);
+            if (skuRating) summaryParts.push(`SKU_Rating=[${skuRating}]`);
+            if (ean) summaryParts.push(`EAN=[${ean}]`);
+            if (gtin) summaryParts.push(`GTIN=[${gtin}]`);
+            if (consoleCode) summaryParts.push(`Console=[${consoleCode}]`);
+            if (prefix) summaryParts.push(`Prefix=[${prefix}]`);
+            if (doc) summaryParts.push(`Doc=[${doc}]`);
+            if (qty) summaryParts.push(`Qty=[${qty}]`);
+            if (fw) summaryParts.push(`FW=[${fw}]`);
+
+            payload = {
+                actionType: evalRes.actionType,
+                dateTime: getLocalTimeString(),
+                stationId: currentMachineID,
+                inspectorName: nameVal,
+                employeeId: empVal,
+                pendingByText: stampStr,
+                model: targetModel,
+                branch: branchVal,
+                summaryText: summaryParts.join(" ; "),
+                fields: {
+                    Pending_EAN: "", Pending_GTIN: "", Pending_Console: "", Pending_Doc: "", Pending_Qty: "", Pending_Prefix: ""
+                },
+                isComboKit: submittedIsComboKit,
+                newModelData: {
+                    skuSN, skuRating, ean, gtin, consoleCode, doc, fw, qty, prefix
+                }
+            };
+        }
+
+        const btn = document.getElementById("btnConfirmSubmitApproval");
+        const oldBtnTxt = btn.innerText;
+        isSubmittingApproval = true;
+        btn.disabled = true;
+        btn.innerText = "⏳ ĐANG GỬI LÊN HỆ THỐNG...";
+
+        try {
+            try {
+                sessionStorage.setItem("LAST_INSPECTOR_NAME", nameVal);
+                sessionStorage.setItem("LAST_INSPECTOR_EMPID", empVal);
+            } catch (e) {}
+
+            if (WEBHOOK_SUBMIT_APPROVAL_URL && WEBHOOK_SUBMIT_APPROVAL_URL.trim() !== "") {
+                const resp = await fetch(WEBHOOK_SUBMIT_APPROVAL_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!resp.ok) {
+                    throw new Error(`Máy chủ Power Automate phản hồi lỗi HTTP ${resp.status}`);
+                }
+            } else {
+                alert("Lưu ý: Bạn chưa dán link Flow Power Automate vào biến WEBHOOK_SUBMIT_APPROVAL_URL trong index.html.\n\nHệ thống sẽ lưu tạm trạng thái [CHỜ ADMIN DUYỆT] ngay trên máy này để bạn kiểm tra thử giao diện Vàng!");
+            }
+
+            if (payload.actionType === "SUBMIT_FIELDS") {
+                const curBucket = masterDataIndex.get(targetModel) || [];
+                const curRow0 = curBucket[0] || {};
+                const prevMap = {
+                    Pending_EAN: curRow0.pendingEAN || "",
+                    Pending_GTIN: curRow0.pendingGTIN || "",
+                    Pending_Console: curRow0.pendingConsole || "",
+                    Pending_Doc: curRow0.pendingDoc || "",
+                    Pending_Qty: curRow0.pendingQty || "",
+                    Pending_Prefix: curRow0.pendingPrefix || ""
+                };
+                const existingOv = localPendingOverlay[targetModel] || { ts: Date.now(), fields: {}, prevPendingRaw: {} };
+                existingOv.ts = Date.now();
+                existingOv.pendingBy = stampStr;
+                existingOv.fields = existingOv.fields || {};
+                existingOv.prevPendingRaw = existingOv.prevPendingRaw || {};
+                Object.keys(payload.fields).forEach(k => {
+                    if (payload.fields[k]) {
+                        existingOv.fields[k] = payload.fields[k];
+                        existingOv.prevPendingRaw[k] = prevMap[k] || "";
+                    }
+                });
+                localPendingOverlay[targetModel] = existingOv;
+            } else {
+                const nm = payload.newModelData;
+                const curBucket = masterDataIndex.get(targetModel) || [];
+                const curRjRow = curBucket.find(r => parsePendingCell(r.modelStatus).state === "RJ");
+                localPendingOverlay[targetModel] = {
+                    ts: Date.now(),
+                    isNewModel: true,
+                    isComboKit: submittedIsComboKit,
+                    isResubmit: submittedIsResubmit,
+                    prevRjPendingBy: curRjRow ? (curRjRow.pendingBy || "") : undefined,
+                    pendingBy: stampStr,
+                    newRow: {
+                        branch: payload.branch,
+                        skuSN: nm.skuSN,
+                        skuRating: nm.skuRating,
+                        model: targetModel,
+                        ean: nm.ean,
+                        consoleCode: nm.consoleCode,
+                        doc: nm.doc,
+                        fw: nm.fw,
+                        qty: nm.qty,
+                        prefix: nm.prefix,
+                        gtin: nm.gtin,
+                        pendingEAN: "",
+                        pendingGTIN: "",
+                        pendingConsole: "",
+                        pendingDoc: "",
+                        pendingQty: "",
+                        pendingPrefix: "",
+                        modelStatus: "PENDING",
+                        pendingBy: stampStr
+                    }
+                };
+                clearNewModelDraftByKey(targetModel);
+            }
+            saveLocalPendingOverlay();
+            rebuildMasterDataIndex(masterDataRAM);
+            populateModelDropdown();
+
+            sendWebhookLog(targetModel, scanToReRun || payload.actionType, "PENDING_SUBMIT",
+                `[${payload.actionType}] ${payload.summaryText} | Cam ket boi: ${nameVal} (${empVal})`);
+
+            isSubmittingApproval = false;
+            document.getElementById("submitApprovalModal").style.display = "none";
+
+            if (scanToReRun) {
+                processBarcode(scanToReRun, false);
+            } else if (payload.actionType !== "SUBMIT_FIELDS") {
+                selectModelValue(targetModel);
+                hideApprovalActionButtons();
+                const actionLabel = submittedIsResubmit ? "Khai báo lại Model bị từ chối" : (submittedIsComboKit ? "Thêm dòng Combo Kit tạm thời" : "Đăng ký Model mới tạm thời");
+                showResult("WARN", `⏳ ${actionLabel} [${targetModel}] (${payload.branch}) ĐANG CHỜ ADMIN PHÊ DUYỆT!\n\nNgười cam kết gửi: ${stampStr}\n(Sẵn sàng quét tem để kiểm tra tạm trên nền VÀNG — hệ thống tự đồng bộ mỗi 60 giây)`);
+            }
+            focusScannerIfDesktop();
+
+        } catch (err) {
+            alert("Không gửi được yêu cầu lên Power Automate!\nChi tiết lỗi: " + (err.message || err) + "\nVui lòng kiểm tra kết nối mạng và thử lại.");
+        } finally {
+            isSubmittingApproval = false;
+            btn.innerText = oldBtnTxt;
+            validateApprovalForm();
+        }
+    }
+
     async function sendWebhookLog(model, scan, result, details) {
         const payload = { 
             dateTime: getLocalTimeString(), 
             model: model, 
             barcode: scan, 
             result: result, 
-            version: "WEB-MOBILE-V1.8", 
+            version: "WEB-MOBILE-V1.9", 
             details: details,
             pcname: currentMachineID 
         };
