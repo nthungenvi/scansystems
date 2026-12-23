@@ -264,6 +264,7 @@
             <div id="panelExistingModelFields">
                 <div style="font-size:13px; color:#ccc; margin-bottom:8px;">Model: <b id="lblModalModel" style="color:#ffeb3b; font-size:15px;"></b> (<span id="lblModalBranch" style="color:#80deea;"></span>)</div>
                 <div id="modalExtractedFieldsList" class="pending-field-box"></div>
+                <div id="rjResubmitWarn" style="display:none; background:rgba(255,152,0,0.2); border:1.5px solid #ffb74d; color:#ffe0b2; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px; line-height:1.45; white-space:pre-wrap;"></div>
                 <div id="gs1CheckDigitWarn" style="display:none; background:rgba(220,53,69,0.25); border:1px solid #ff5252; color:#ff8a80; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px;"></div>
             </div>
 
@@ -1533,15 +1534,21 @@
     }
 
     // Phân tích trạng thái ô Pending_* hoặc Model_Status trên Excel ("", "APPROVED", "PENDING:...", "03328...", "RJ:03328...|Lý do")
-    function parsePendingCell(rawStr) {
+    function parsePendingCell(rawStr, isModelStatusCol = false) {
         if (rawStr === undefined || rawStr === null) return { state: "NONE", val: "", reason: "" };
         const s = rawStr.toString().trim();
         if (!s || /^APPROVED$/i.test(s)) return { state: "NONE", val: "", reason: "" };
         if (/^RJ[:|]/i.test(s)) {
             const rest = s.substring(3).trim();
+            if (isModelStatusCol) {
+                return { state: "RJ", val: "", reason: rest };
+            }
             const pipeIdx = rest.indexOf("|");
             if (pipeIdx !== -1) {
                 return { state: "RJ", val: rest.slice(0, pipeIdx).trim().toUpperCase(), reason: rest.slice(pipeIdx + 1).trim() };
+            }
+            if (/\s/.test(rest)) {
+                return { state: "RJ", val: "", reason: rest };
             }
             return { state: "RJ", val: rest.toUpperCase(), reason: "" };
         }
@@ -1649,9 +1656,10 @@
                 }
                 const pCur = parsePendingCell(currentPendingRaw);
                 const prevRaw = (ov.prevPendingRaw && ov.prevPendingRaw[fieldName] !== undefined) ? ov.prevPendingRaw[fieldName] : "";
+                const rowPendingByChanged = (ov.prevRowPendingBy !== undefined && (targetRow.pendingBy || "") !== ov.prevRowPendingBy);
                 if (isFromExcel && (
                     (pCur.state === "PENDING" && eqCheck(pCur.val, ovVal)) ||
-                    (pCur.state === "RJ" && (!pCur.val || eqCheck(pCur.val, ovVal)) && currentPendingRaw !== prevRaw)
+                    (pCur.state === "RJ" && (!pCur.val || eqCheck(pCur.val, ovVal)) && (currentPendingRaw !== prevRaw || rowPendingByChanged))
                 )) {
                     syncedFieldCleanupList.push({ model: modelKey, fieldName });
                     return currentPendingRaw;
@@ -2847,7 +2855,7 @@
             let t_m_Prefix = row.prefix;
             let t_m_GTIN = row.gtin;
 
-            const msObj = parsePendingCell(row.modelStatus);
+            const msObj = parsePendingCell(row.modelStatus, true);
             if (msObj.state === "RJ") {
                 tempPass = false;
                 rowHasHardErr = true;
@@ -2892,22 +2900,23 @@
                         rowHasHardErr = true;
                         tempErr += `[-] ${displayLabel} khác với mã tạm đang chờ Admin duyệt: Quét [${scannedVal}] -> Đang chờ duyệt [${pObj.val}]\n`;
                     }
-                } else if (pObj.state === "RJ" && (!pObj.val || eqFn(scannedVal, pObj.val))) {
+                } else if (pObj.state === "RJ") {
                     tempPass = false;
-                    rowHasHardErr = true;
-                    tempErr += `⛔ ${displayLabel} [${scannedVal}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${pObj.reason ? " Lý do: [" + pObj.reason + "]" : ""}\n`;
+                    const sameAsRj = (!pObj.val || eqFn(scannedVal, pObj.val));
+                    if (sameAsRj) {
+                        tempErr += `⛔ ${displayLabel} [${scannedVal}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${pObj.reason ? " Lý do: [" + pObj.reason + "]" : ""}\n`;
+                    } else {
+                        tempErr += `[-] ${displayLabel} từng bị Reject mã cũ [${pObj.val}]${pObj.reason ? " (Lý do: " + pObj.reason + ")" : ""}. Có thể cam kết gửi lại mã mới [${scannedVal}] lên duyệt!\n`;
+                    }
+                    rowSubmittable.push({ key: fieldKey, colName: colName, pendingCol: pendingCol, label: displayLabel, value: scannedVal, wasRj: true, sameAsRj: sameAsRj, rjOldVal: pObj.val, rjReason: pObj.reason });
                 } else {
                     tempPass = false;
-                    if (pObj.state === "RJ") {
-                        tempErr += `[-] MasterData chưa khai báo ${displayLabel} (Mã cũ [${pObj.val}] đã bị Reject${pObj.reason ? ": " + pObj.reason : ""}). Có thể cam kết gửi mã mới [${scannedVal}] lên duyệt!\n`;
-                    } else {
-                        tempErr += `[-] MasterData chưa khai báo ${displayLabel}. Vui lòng đối chiếu tài liệu và bấm Gửi mã tạm chờ Admin duyệt!\n`;
-                    }
-                    rowSubmittable.push({ key: fieldKey, colName: colName, pendingCol: pendingCol, label: displayLabel, value: scannedVal });
+                    tempErr += `[-] MasterData chưa khai báo ${displayLabel}. Vui lòng đối chiếu tài liệu và bấm Gửi mã tạm chờ Admin duyệt!\n`;
+                    rowSubmittable.push({ key: fieldKey, colName: colName, pendingCol: pendingCol, label: displayLabel, value: scannedVal, wasRj: false, sameAsRj: false });
                 }
             };
 
-            // Hàm kiểm tra BẮT BUỘC ĐỎ cho trường Q'ty thùng (Cột H): trống & chưa gửi -> ĐỎ + hiện rõ dòng thiếu Q'ty + cho gửi; PENDING khớp -> VÀNG; lệch hoặc RJ -> ĐỎ
+            // Hàm kiểm tra BẮT BUỘC ĐỎ cho trường Q'ty thùng (Cột H): trống & chưa gửi -> ĐỎ + hiện rõ dòng thiếu Q'ty + cho gửi; PENDING khớp -> VÀNG; lệch -> ĐỎ; RJ -> ĐỎ + cho gửi lại
             const checkMandatoryQty = (officialQtyRaw, pendingQtyRaw, scannedQtyStr, formatTwoDigits) => {
                 const mdQtyNum = parseQtyNum(officialQtyRaw);
                 const scanQtyNum = parseQtyNum(scannedQtyStr);
@@ -2939,18 +2948,19 @@
                         rowHasHardErr = true;
                         tempErr += `[-] Số lượng Q'ty thùng (Cột H) khác với số lượng tạm đang chờ Admin duyệt: In [${scannedQtyStr}] -> Đang chờ duyệt [${pQty.val}]\n`;
                     }
-                } else if (pQty.state === "RJ" && (isNaN(pendQtyNum) || scanQtyNum === pendQtyNum)) {
+                } else if (pQty.state === "RJ") {
                     tempPass = false;
-                    rowHasHardErr = true;
-                    tempErr += `⛔ Số lượng Q'ty [${scannedQtyStr}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${pQty.reason ? " Lý do: [" + pQty.reason + "]" : ""}\n`;
+                    const sameQtyRj = (isNaN(pendQtyNum) || scanQtyNum === pendQtyNum);
+                    if (sameQtyRj) {
+                        tempErr += `⛔ Số lượng Q'ty [${scannedQtyStr}] ĐÃ BỊ ADMIN TỪ CHỐI (REJECT)!${pQty.reason ? " Lý do: [" + pQty.reason + "]" : ""}\n`;
+                    } else {
+                        tempErr += `[-] Số lượng Q'ty thùng (Cột H) từng bị Reject số cũ [${pQty.val}]${pQty.reason ? " (Lý do: " + pQty.reason + ")" : ""}. Có thể cam kết gửi lại số lượng mới [${submitVal}] lên duyệt!\n`;
+                    }
+                    rowSubmittable.push({ key: "QTY", colName: "Qty (Cot H)", pendingCol: "Pending_Qty", label: "Số lượng Q'ty thùng (Cột H)", value: submitVal, wasRj: true, sameAsRj: sameQtyRj, rjOldVal: pQty.val, rjReason: pQty.reason });
                 } else {
                     tempPass = false;
-                    if (pQty.state === "RJ") {
-                        tempErr += `[-] MasterData chưa khai báo Số lượng Q'ty thùng (Cột H) (Số lượng cũ [${pQty.val}] đã bị Reject${pQty.reason ? ": " + pQty.reason : ""}). Có thể cam kết gửi số lượng mới [${submitVal}] lên duyệt!\n`;
-                    } else {
-                        tempErr += `[-] MasterData chưa khai báo Số lượng Q'ty thùng (Cột H) (trên tem đang in [${scannedQtyStr}]). Vui lòng đối chiếu tài liệu và bấm Gửi mã tạm chờ Admin duyệt!\n`;
-                    }
-                    rowSubmittable.push({ key: "QTY", colName: "Qty (Cot H)", pendingCol: "Pending_Qty", label: "Số lượng Q'ty thùng (Cột H)", value: submitVal });
+                    tempErr += `[-] MasterData chưa khai báo Số lượng Q'ty thùng (Cột H) (trên tem đang in [${scannedQtyStr}]). Vui lòng đối chiếu tài liệu và bấm Gửi mã tạm chờ Admin duyệt!\n`;
+                    rowSubmittable.push({ key: "QTY", colName: "Qty (Cot H)", pendingCol: "Pending_Qty", label: "Số lượng Q'ty thùng (Cột H)", value: submitVal, wasRj: false, sameAsRj: false });
                 }
             };
 
@@ -3350,10 +3360,13 @@
                     fields: activeSubmittableFields
                 };
                 const fieldNamesShort = activeSubmittableFields.map(f => f.key).join(" + ");
+                const hasRjResubmit = activeSubmittableFields.some(f => f.wasRj);
                 const btnSub = document.getElementById("btnSubmitTempFields");
-                btnSub.innerText = `📤 ĐỐI CHIẾU TÀI LIỆU & GỬI MÃ TẠM CHỜ ADMIN DUYỆT (${fieldNamesShort})`;
+                btnSub.innerText = hasRjResubmit
+                    ? `🔄 ĐỐI CHIẾU LẠI TÀI LIỆU & GỬI LẠI MÃ TẠM CHỜ ADMIN DUYỆT (${fieldNamesShort})`
+                    : `📤 ĐỐI CHIẾU TÀI LIỆU & GỬI MÃ TẠM CHỜ ADMIN DUYỆT (${fieldNamesShort})`;
                 btnSub.style.display = "block";
-                btnCopy.style.display = "none";
+                btnCopy.style.display = "block";
             } else {
                 btnCopy.style.display = "block";
             }
@@ -3640,7 +3653,10 @@
         isManualNewModelMode = false;
         currentModalGs1Blocked = false;
 
-        document.getElementById("approvalModalTitle").innerText = "📤 Cam Kết Gửi Mã Tạm Chờ Admin Duyệt";
+        const hasAnyRj = lastSubmittableContext.fields.some(f => f.wasRj);
+        document.getElementById("approvalModalTitle").innerText = hasAnyRj
+            ? "🔄 Cam Kết Gửi Lại Mã Tạm Sau Khi Bị Reject"
+            : "📤 Cam Kết Gửi Mã Tạm Chờ Admin Duyệt";
         document.getElementById("panelExistingModelFields").style.display = "block";
         document.getElementById("panelNewTempModel").style.display = "none";
         document.getElementById("btnClearModelDraft").style.display = "none";
@@ -3649,8 +3665,10 @@
         document.getElementById("lblModalBranch").innerText = lastSubmittableContext.branch || "N/A";
 
         const listBox = document.getElementById("modalExtractedFieldsList");
+        const rjWarnBox = document.getElementById("rjResubmitWarn");
         const warnBox = document.getElementById("gs1CheckDigitWarn");
         let rowsHtml = [];
+        let rjNotes = [];
         let badGs1Msgs = [];
 
         for (let i = 0; i < lastSubmittableContext.fields.length; i++) {
@@ -3660,11 +3678,28 @@
                 <span class="pending-field-val">${escapeHtml(f.value)}</span>
             </div>`);
 
+            if (f.wasRj) {
+                if (f.sameAsRj) {
+                    rjNotes.push(`⚠️ ${f.label} [${f.value}] từng bị Admin TỪ CHỐI (REJECT)${f.rjReason ? " — Lý do: [" + f.rjReason + "]" : ""}. Chỉ gửi lại nếu đã kiểm tra kỹ tài liệu hoặc thống nhất lại với Admin!`);
+                } else {
+                    rjNotes.push(`ℹ️ ${f.label}: Gửi mã mới [${f.value}] thay cho mã cũ từng bị Reject [${f.rjOldVal || "N/A"}]${f.rjReason ? " (" + f.rjReason + ")" : ""}.`);
+                }
+            }
+
             if ((f.key === "EAN" || f.key === "GTIN") && !isValidGS1CheckDigit(f.value)) {
                 badGs1Msgs.push(`⛔ Mã [${f.value}] sai số kiểm tra chuẩn quốc tế GS1 (Modulo-10 Check Digit)! Nghi ngờ tem in lỗi hoặc gõ tay sai số.`);
             }
         }
         listBox.innerHTML = rowsHtml.join("");
+
+        if (rjWarnBox) {
+            if (rjNotes.length > 0) {
+                rjWarnBox.innerText = rjNotes.join("\n");
+                rjWarnBox.style.display = "block";
+            } else {
+                rjWarnBox.style.display = "none";
+            }
+        }
 
         if (badGs1Msgs.length > 0) {
             currentModalGs1Blocked = true;
@@ -3946,6 +3981,7 @@
                 const existingOv = localPendingOverlay[targetModel] || { ts: Date.now(), fields: {}, prevPendingRaw: {} };
                 existingOv.ts = Date.now();
                 existingOv.pendingBy = stampStr;
+                existingOv.prevRowPendingBy = curRow0.pendingBy || "";
                 existingOv.fields = existingOv.fields || {};
                 existingOv.prevPendingRaw = existingOv.prevPendingRaw || {};
                 Object.keys(payload.fields).forEach(k => {
