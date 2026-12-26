@@ -134,6 +134,73 @@
         .combo-kit-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: #00e5ff; cursor: pointer; flex-shrink: 0; }
         .req-star { color: #ff5252; font-weight: bold; }
 
+        /* NÚT & BẢNG LỌC NHANH MODEL ĐANG CHỜ DUYỆT (⏳) / BỊ TỪ CHỐI (⛔RJ) (1.4) */
+        .model-label-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .model-label-row label { margin-bottom: 0; }
+        .btn-pending-overview { background: #2c2c2c; color: #cfd8dc; border: 1.5px solid #666; border-radius: 16px; padding: 4px 11px; font-size: 12.5px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; }
+        .btn-pending-overview:hover { background: #37474f; border-color: #00e5ff; color: #fff; }
+        .btn-pending-overview.has-pending { border-color: #ffb300; background: rgba(255, 179, 0, 0.15); color: #ffe082; }
+        .btn-pending-overview.has-rj { border-color: #ff5252; background: rgba(213, 0, 0, 0.18); color: #ffcdd2; }
+        #pendingRjPanel { display: none; margin-top: 8px; background: #24292e; border: 1.5px solid #00bcd4; border-radius: 6px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.55); }
+        .prj-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #3e464e; margin-bottom: 8px; }
+        .prj-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .btn-prj-tab { background: #1b1f23; color: #b0bec5; border: 1px solid #455a64; border-radius: 4px; padding: 4px 9px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .btn-prj-tab.active { background: #00bcd4; color: #000; border-color: #80deea; }
+        .prj-list { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; -webkit-overflow-scrolling: touch; }
+        .prj-item { background: #1b1f23; border: 1px solid #37474f; border-left: 4px solid #ffb300; border-radius: 5px; padding: 8px 10px; cursor: pointer; transition: background 0.12s ease; }
+        .prj-item:hover { background: #263238; }
+        .prj-item.is-rj { border-left-color: #ff1744; }
+        .prj-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: bold; }
+        .prj-badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: bold; }
+        .prj-badge.pend { background: #ff8f00; color: #000; }
+        .prj-badge.rj { background: #d50000; color: #fff; }
+        .prj-item-desc { font-size: 12.5px; color: #e0e0e0; margin-top: 4px; line-height: 1.4; }
+        .prj-item-by { font-size: 11.5px; color: #90a4ae; margin-top: 3px; font-style: italic; }
+
+        /* DẢI NHẮC TẮT GIAO CA / REWORK KHI ĐỔI MODEL (KHÔNG CHẶN THAO TÁC - 2.3) */
+        #specialModeRemindBar { display: none; margin-bottom: 14px; padding: 9px 12px; background: rgba(255, 152, 0, 0.2); border: 1.5px solid #ff9800; border-radius: 6px; color: #ffe0b2; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+        .remind-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-remind-off { background: #ff9800; color: #000; border: none; border-radius: 4px; padding: 5px 11px; font-weight: bold; font-size: 12.5px; cursor: pointer; }
+        .btn-remind-off:hover { background: #ffa726; }
+        .btn-remind-keep { background: transparent; color: #ffe0b2; border: 1px solid #ffb74d; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+        .btn-remind-keep:hover { background: rgba(255, 152, 0, 0.25); }
+
+        /* TÔ SÁNG CỤM KÝ TỰ SAI TRỰC QUAN TRONG Ô KẾT QUẢ (DIFF HIGHLIGHT - 3.1) */
+        .hl-wrong { background: #ffeb3b; color: #9b0000; padding: 0 5px; border-radius: 3px; font-weight: 900; box-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+        .hl-right { background: #1b5e20; color: #b9f6ca; border: 1px solid #69f0ae; padding: 0 5px; border-radius: 3px; font-weight: 800; }
+        .diff-strip-box { display: block; margin: 8px 0 4px 0; padding: 8px 10px; background: rgba(15, 15, 15, 0.76); border: 1.5px solid #ffd54f; border-radius: 5px; font-family: Consolas, 'Courier New', monospace; font-size: 14.5px; line-height: 1.55; color: #f5f5f5; word-break: break-all; white-space: pre-wrap; }
+        .diff-strip-label { font-family: 'Segoe UI', Roboto, sans-serif; font-size: 12px; color: #ffe082; font-weight: bold; display: block; margin-bottom: 3px; }
+        .diff-char-bad { background: #ffeb3b; color: #b71c1c; font-weight: 900; padding: 1px 3px; border-radius: 3px; text-decoration: underline solid #d50000 2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.65); }
+
+        /* HỘP CHỌN DÒNG CON KHI SUBMIT_FIELDS CHO COMBO KIT (1.3) */
+        #comboKitRowSelectBox { display: none; background: rgba(0, 188, 212, 0.14); border: 1px solid #4dd0e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
+        #comboKitRowSelectBox label { font-size: 12px; color: #80deea; margin-bottom: 5px; }
+        #comboKitRowSelectBox select { font-size: 13.5px; padding: 7px 9px; background: #161b22; border-color: #00bcd4; }
+
+        /* BỘ ĐẾM TRONG CA & LỊCH SỬ 20 MÃ VỪA QUÉT (MẶC ĐỊNH THU GỌN - 2.1) */
+        .history-controls { margin-top: 14px; background: #313131; border: 1.5px solid #525252; border-radius: 6px; padding: 9px 12px; }
+        .history-summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; user-select: none; font-size: 13px; color: #e0e0e0; }
+        .history-summary::-webkit-details-marker { display: none; }
+        .shift-stat-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: bold; }
+        .shift-name-lbl { color: #80deea; font-size: 12.5px; }
+        .stat-pill { padding: 2px 8px; border-radius: 12px; font-size: 12.5px; font-weight: bold; white-space: nowrap; }
+        .stat-pill.pass { background: rgba(40, 167, 69, 0.25); border: 1px solid #2ecc71; color: #a5d6a7; }
+        .stat-pill.warn { background: rgba(255, 193, 7, 0.22); border: 1px solid #ffca28; color: #ffe082; }
+        .stat-pill.ng { background: rgba(220, 53, 69, 0.25); border: 1px solid #ff5252; color: #ef9a9a; }
+        .history-right-tools { display: inline-flex; align-items: center; gap: 8px; }
+        .history-toggle-lbl { font-size: 12.5px; color: #b0bec5; font-weight: bold; }
+        .btn-reset-stats { background: #455a64; color: #fff; border: 1px solid #78909c; border-radius: 4px; padding: 3px 9px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .btn-reset-stats:hover { background: #546e7a; }
+        .history-list-wrap { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #555; max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; -webkit-overflow-scrolling: touch; }
+        .history-row { background: #252525; border: 1px solid #3d3d3d; border-radius: 4px; padding: 6px 9px; font-size: 12.5px; }
+        .history-row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+        .h-badge { padding: 1px 6px; border-radius: 3px; font-weight: bold; font-size: 11px; white-space: nowrap; }
+        .h-badge.pass { background: #28a745; color: #fff; }
+        .h-badge.warn { background: #ffc107; color: #000; }
+        .h-badge.ng { background: #dc3545; color: #fff; }
+        .history-row-code { font-family: Consolas, monospace; font-size: 12px; color: #cfd8dc; margin-top: 3px; word-break: break-all; }
+        .history-empty { padding: 10px; text-align: center; color: #999; font-style: italic; font-size: 12.5px; }
+
         @media (max-width: 600px) { body { padding: 8px; } .container { padding: 15px; } .header h2 { font-size: 17px; } .sync-box { gap: 8px; justify-content: space-between; width: 100%; } .modal-grid-2 { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -191,9 +258,14 @@
         </div>
     </details>
 
-    <!-- Ô CHỌN HOẶC GÕ MODEL (TÌM KIẾM MƯỢT TRÊN CẢ PC & MOBILE + NÚT XÓA NHANH 1 CHẠM) -->
+    <!-- Ô CHỌN HOẶC GÕ MODEL (TÌM KIẾM MƯỢT TRÊN CẢ PC & MOBILE + NÚT XÓA NHANH 1 CHẠM + BẢNG LỌC PENDING/RJ) -->
     <div class="form-row">
-        <label for="cmbTargetModel">1. CHỌN HOẶC GÕ MÃ HÀNG (MODEL):</label>
+        <div class="model-label-row">
+            <label for="cmbTargetModel">1. CHỌN HOẶC GÕ MÃ HÀNG (MODEL):</label>
+            <button type="button" id="btnPendingRjOverview" class="btn-pending-overview" onclick="togglePendingRjPanel(event)" title="Xem danh sách các Model đang Chờ duyệt hoặc Bị từ chối">
+                📋 Duyệt tạm: <span id="lblOverviewCounts">⏳ 0 | ⛔ 0</span>
+            </button>
+        </div>
         <div class="model-combobox" id="modelCombobox">
             <input type="text" id="cmbTargetModel" placeholder="Gõ tìm kiếm hoặc chạm để chọn Model..." autocomplete="off" spellcheck="false">
             <div class="model-input-actions">
@@ -201,6 +273,27 @@
                 <button type="button" id="btnToggleModelList" class="btn-model-action" title="Mở danh sách Model" onclick="toggleModelDropdown(event)">▾</button>
             </div>
             <div id="modelDropdownList" class="model-dropdown-list"></div>
+        </div>
+        <!-- BẢNG XEM NHANH & LỌC CÁC MODEL ĐANG CHỜ DUYỆT (⏳) / BỊ TỪ CHỐI (⛔RJ) -->
+        <div id="pendingRjPanel">
+            <div class="prj-header">
+                <div class="prj-tabs">
+                    <button type="button" id="tabPrjAll" class="btn-prj-tab active" onclick="setPendingRjFilter('ALL')">Tất cả (0)</button>
+                    <button type="button" id="tabPrjPend" class="btn-prj-tab" onclick="setPendingRjFilter('PENDING')">⏳ Chờ duyệt (0)</button>
+                    <button type="button" id="tabPrjRj" class="btn-prj-tab" onclick="setPendingRjFilter('RJ')">⛔ Bị từ chối (0)</button>
+                </div>
+                <button type="button" class="btn-multi-close" onclick="closePendingRjPanel()">✕ Đóng</button>
+            </div>
+            <div id="pendingRjList" class="prj-list"></div>
+        </div>
+    </div>
+
+    <!-- DẢI NHẮC TẮT GIAO CA / REWORK KHI CHUYỂN SANG MODEL KHÁC (KHÔNG CHẶN QUÉT) -->
+    <div id="specialModeRemindBar">
+        <span id="specialModeRemindText">⚠️ Bạn vừa chuyển sang Model mới nhưng Chế độ đặc biệt vẫn đang BẬT!</span>
+        <div class="remind-actions">
+            <button type="button" class="btn-remind-off" onclick="turnOffSpecialModesNow()">📴 Tắt ngay</button>
+            <button type="button" class="btn-remind-keep" onclick="dismissSpecialModeReminder()" title="Giữ chế độ này cho Model đang chọn">Giữ nguyên</button>
         </div>
     </div>
 
@@ -253,6 +346,25 @@
     <button id="btnSubmitTempFields" type="button" class="btn-submit-temp" onclick="openSubmitFieldsModal()">📤 ĐỐI CHIẾU TÀI LIỆU &amp; GỬI MÃ TẠM CHỜ ADMIN DUYỆT</button>
     <button id="btnRegisterTempModel" type="button" class="btn-new-model" onclick="openNewModelModal()">➕ ĐĂNG KÝ MODEL MỚI TẠM THỜI CHỜ ADMIN DUYỆT</button>
     <button id="btnCopyFormat" type="button" class="btn-copy" onclick="copyFormat()">COPY GỢI Ý CẤU TRÚC CHUẨN</button>
+
+    <!-- BỘ ĐẾM TRONG CA & LỊCH SỬ 20 MÃ VỪA QUÉT (MẶC ĐỊNH THU GỌN) -->
+    <details class="history-controls" id="scanHistoryAccordion" ontoggle="focusScannerIfDesktop(true)">
+        <summary class="history-summary">
+            <div class="shift-stat-group">
+                <span id="lblShiftStatTitle" class="shift-name-lbl">📊 Ca hiện tại:</span>
+                <span class="stat-pill pass">✅ <span id="cntShiftPass">0</span></span>
+                <span class="stat-pill warn">⏳ <span id="cntShiftWarn">0</span></span>
+                <span class="stat-pill ng">❌ <span id="cntShiftNg">0</span></span>
+            </div>
+            <div class="history-right-tools">
+                <span id="lblHistoryCount" class="history-toggle-lbl">🕒 Lịch sử (0/20) ▾</span>
+                <button type="button" class="btn-reset-stats" onclick="resetShiftStats(event)" title="Đặt lại bộ đếm ca và xóa lịch sử 20 mã trên máy này">🔄 Làm mới</button>
+            </div>
+        </summary>
+        <div id="scanHistoryList" class="history-list-wrap">
+            <div class="history-empty">Chưa có lịch sử quét trong ca này.</div>
+        </div>
+    </details>
 </div>
 
 <!-- MODAL CAM KẾT GỬI MÃ TẠM / ĐĂNG KÝ MODEL MỚI CHỜ ADMIN DUYỆT TRÊN TEAMS -->
@@ -263,6 +375,10 @@
             <!-- Chế độ 1: Gửi bổ sung các trường trống của Model đã có -->
             <div id="panelExistingModelFields">
                 <div style="font-size:13px; color:#ccc; margin-bottom:8px;">Model: <b id="lblModalModel" style="color:#ffeb3b; font-size:15px;"></b> (<span id="lblModalBranch" style="color:#80deea;"></span>)</div>
+                <div id="comboKitRowSelectBox">
+                    <label id="lblComboRowSelectHint" for="cmbSubmitComboRow">🧩 Chọn dòng SKU của Combo Kit cần gán mã tạm:</label>
+                    <select id="cmbSubmitComboRow" onchange="onSubmitComboRowChange()"></select>
+                </div>
                 <div id="modalExtractedFieldsList" class="pending-field-box"></div>
                 <div id="rjResubmitWarn" style="display:none; background:rgba(255,152,0,0.2); border:1.5px solid #ffb74d; color:#ffe0b2; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px; line-height:1.45; white-space:pre-wrap;"></div>
                 <div id="gs1CheckDigitWarn" style="display:none; background:rgba(220,53,69,0.25); border:1px solid #ff5252; color:#ff8a80; padding:8px 10px; border-radius:5px; font-size:12.5px; margin-bottom:10px;"></div>
@@ -378,6 +494,7 @@
         <h3 style="color:#00bcd4; margin:0 0 10px 0; flex-shrink:0;">🌟 Chi tiết cập nhật V1.9</h3>
         <div style="overflow-y:auto; flex:1; padding-right:4px; -webkit-overflow-scrolling:touch;">
             <ul style="line-height:1.55; padding-left:18px; margin:0; font-size:13.5px;">
+                <li><b>[TÔ SÁNG LỖI DIFF HIGHLIGHT, BẢNG LỌC DUYỆT TẠM &amp; THỐNG KÊ CA] (V1.9+):</b> Tô màu nổi bật đúng cụm ký tự in sai trên mã quét; thêm nút xem/lọc nhanh toàn bộ Model đang <code>⏳ Chờ duyệt</code> &amp; <code>⛔ RJ</code>; bộ đếm <code>PASS / WARN / NG</code> tự đặt lại theo ca (<code>07:00</code> / <code>19:00</code>) kèm lịch sử 20 mã vừa quét; dải nhắc tắt <code>Giao ca / Rework</code> khi đổi Model; rung phản hồi Haptic trên điện thoại và định danh đúng dòng con <b>Combo Kit</b> khi gửi mã tạm.</li>
                 <li><b>[GỬI MÃ TẠM &amp; MODEL MỚI CHỜ ADMIN DUYỆT TEAMS] (V1.9):</b> Khi thiếu <code>EAN/UPC</code>, <code>GTIN-14</code>, <code>Console</code>, <code>Doc No</code> <code>Q'ty</code> (báo Đỏ) và khi gặp <b>Model mới chưa có trên MasterData</b>, người kiểm có thể cam kết đúng tài liệu (Họ tên + MSNV) để gửi nhóm Admin ca Ngày/Đêm duyệt trên Microsoft Teams; quét tạm hiện nền <b>Vàng (Chờ duyệt)</b> kèm đồng bộ nhanh mỗi <b>60 giây</b>, tự động lên <b>Xanh</b> khi Approve hoặc khóa <b>Đỏ</b> kèm lý do khi Reject (<code>RJ</code>).</li>
                 <li><b>[TỐI ƯU MOBILE &amp; CẬP NHẬT FORMAT] (V1.8):</b> Sửa lỗi bấm nhầm <code>IN TEM GIAO CA</code> / <code>NGHỈ CHỦ NHẬT</code> trên điện thoại (trị lỗi Ghost Click khi chọn Model, thu gọn thanh Chế độ đặc biệt kèm cảnh báo màu cam khi bật); chuyển model <code>025652014</code> &amp; <code>025652015</code> về chuẩn 21 số (<code>FC EMEA SN</code>), chỉ giữ <code>025652002</code> ở dạng 3 cụm.</li>
                 <li><b>[NÂNG CẤP NHÂN QUÉT MÃ LAI — BARCODEDETECTOR + ZXING-WASM C++] (V1.8):</b> Loại bỏ hoàn toàn <code>html5-qrcode</code>; tích hợp kiến trúc Lai kết hợp chip phần cứng <code>BarcodeDetector</code> (Android ML Kit) và nhân <code>ZXing-C++ WebAssembly</code> (<code>./vendor/</code> trên GitHub/Cloudflare kèm dự phòng 2 CDN), đọc mượt trên cả iPhone/iOS, Android và PC.</li>
@@ -484,6 +601,11 @@
     const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
 
     let detectedMultiItems = [];
+    let specialModeBoundModel = "";
+    let pendingRjCatalog = [];
+    let currentPendingRjFilter = "ALL";
+    const SHIFT_STATS_STORAGE_KEY = "SCAN_SHIFT_STATS_V20";
+    let shiftStatsState = { shiftKey: "", pass: 0, warn: 0, ng: 0, history: [] };
 
     let offlineLogsQueue = [];
     try {
@@ -602,6 +724,8 @@
         cmbW.innerHTML = weekOpts;
 
         loadMasterDataFromSharePoint(false);
+        initShiftStatsAndHistory();
+        updatePendingRjOverviewUI();
         focusScannerIfDesktop();
 
         // Trên Điện thoại / Máy tính bảng: tự nạp sẵn ngầm nhân WASM sau 1.2 giây để bấm Mở Camera là lên tức thì (PC súng quét chỉ tải khi cần)
@@ -619,7 +743,7 @@
         }
         if (!isDesktopScannerEnv()) return;
         const tag = e.target.tagName;
-        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("summary") || e.target.closest("#versionModal") || e.target.closest("#submitApprovalModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.id === "txtMachineId") {
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "LABEL" || e.target.closest("summary") || e.target.closest("#versionModal") || e.target.closest("#submitApprovalModal") || e.target.closest("#cameraContainer") || e.target.closest("#modelCombobox") || e.target.closest("#multiBarcodeBar") || e.target.closest("#pendingRjPanel") || e.target.closest("#specialModeRemindBar") || e.target.closest("#scanHistoryAccordion") || e.target.id === "txtMachineId") {
             return;
         }
         const sel = window.getSelection ? window.getSelection().toString() : "";
@@ -1435,6 +1559,65 @@
         }
     }
 
+    function getActiveSpecialModeLabel() {
+        const chkNext = document.getElementById("chkNextShift");
+        const chkSunday = document.getElementById("chkOffSunday");
+        const chkRework = document.getElementById("chkRework");
+        if (chkNext && chkNext.checked) return chkSunday && chkSunday.checked ? "IN TEM GIAO CA (NGHỈ CN)" : "IN TEM GIAO CA";
+        if (chkRework && chkRework.checked) return "REWORK-DONE JOB";
+        return "";
+    }
+
+    function hideSpecialModeReminder() {
+        const bar = document.getElementById("specialModeRemindBar");
+        if (bar) bar.style.display = "none";
+    }
+
+    function checkSpecialModeReminderOnModelChange(prevModel, nextModel) {
+        const modeLbl = getActiveSpecialModeLabel();
+        if (!modeLbl || !nextModel) {
+            if (!nextModel) hideSpecialModeReminder();
+            return;
+        }
+        if (!specialModeBoundModel && !prevModel) {
+            // Người kiểm vừa bật Giao ca / Rework rồi mới chọn Model đầu tiên -> gắn mốc Model này, không báo nhắc thừa
+            specialModeBoundModel = nextModel;
+            hideSpecialModeReminder();
+            return;
+        }
+        const refModel = specialModeBoundModel || prevModel;
+        if (refModel && nextModel !== refModel) {
+            const bar = document.getElementById("specialModeRemindBar");
+            const txt = document.getElementById("specialModeRemindText");
+            if (bar && txt) {
+                txt.innerText = `⚠️ Bạn vừa đổi sang Model [${nextModel}] trong khi chế độ [${modeLbl}] vẫn đang BẬT!`;
+                bar.style.display = "flex";
+            }
+        }
+    }
+
+    function turnOffSpecialModesNow() {
+        const chkNext = document.getElementById("chkNextShift");
+        const chkSunday = document.getElementById("chkOffSunday");
+        const chkRework = document.getElementById("chkRework");
+        const lblSunday = document.getElementById("lblOffSunday");
+        if (chkNext) chkNext.checked = false;
+        if (chkSunday) chkSunday.checked = false;
+        if (chkRework) chkRework.checked = false;
+        if (lblSunday) lblSunday.style.display = "none";
+        toggleReworkPanel();
+        updateSpecialModeUI();
+        hideSpecialModeReminder();
+        focusScannerIfDesktop(true);
+    }
+
+    function dismissSpecialModeReminder() {
+        const curModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+        if (curModel) specialModeBoundModel = curModel;
+        hideSpecialModeReminder();
+        focusScannerIfDesktop(true);
+    }
+
     function updateSpecialModeUI() {
         const chkNext = document.getElementById("chkNextShift");
         const chkSunday = document.getElementById("chkOffSunday");
@@ -1446,12 +1629,18 @@
         if (chkNext.checked) {
             box.classList.add("mode-active");
             badge.innerText = chkSunday.checked ? "⚠️ GIAO CA (NGHỈ CN)" : "⚠️ ĐANG BẬT: GIAO CA";
+            const curM = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+            if (curM) specialModeBoundModel = curM;
         } else if (chkRework.checked) {
             box.classList.add("mode-active");
             badge.innerText = "⚠️ ĐANG BẬT: REWORK";
+            const curM = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
+            if (curM) specialModeBoundModel = curM;
         } else {
             box.classList.remove("mode-active");
             badge.innerText = "Đang tắt";
+            specialModeBoundModel = "";
+            hideSpecialModeReminder();
         }
     }
 
@@ -1531,6 +1720,38 @@
             osc.start(now);
             osc.stop(now + duration);
         } catch (e) { console.error("Audio Error:", e); }
+    }
+
+    // Rung phản hồi Haptic trên điện thoại (không dùng Wake Lock giữ sáng màn hình theo yêu cầu)
+    function triggerHaptic(type) {
+        try {
+            if (!navigator || typeof navigator.vibrate !== "function") return;
+            if (type === "PASS") {
+                navigator.vibrate(45);
+            } else if (type === "WARN") {
+                navigator.vibrate([70, 50, 70]);
+            } else {
+                navigator.vibrate([160, 70, 160, 70, 220]);
+            }
+        } catch (e) {}
+    }
+
+    function buildComboRowKey(r) {
+        if (!r) return "";
+        const m = (r.model || "").toString().trim().toUpperCase();
+        const sn = (r.skuSN || "").toString().trim().toUpperCase();
+        const rat = (r.skuRating || "").toString().trim().toUpperCase();
+        const pfx = (r.prefix || "").toString().trim().toUpperCase();
+        return `${m}|${sn}|${rat}|${pfx}`;
+    }
+
+    function formatComboRowSkuSummary(r, idx) {
+        const parts = [];
+        if (r.skuSN) parts.push(`SKU SN: ${r.skuSN}`);
+        if (r.skuRating) parts.push(`SKU Rating: ${r.skuRating}`);
+        if (r.prefix) parts.push(`Prefix: ${r.prefix}`);
+        const detail = parts.length > 0 ? parts.join(" | ") : "Chưa khai báo SKU";
+        return (typeof idx === "number") ? `Dòng #${idx + 1} — ${detail}` : detail;
     }
 
     // Phân tích trạng thái ô Pending_* hoặc Model_Status trên Excel ("", "APPROVED", "PENDING:...", "03328...", "RJ:03328...|Lý do")
@@ -1643,25 +1864,47 @@
         };
         const syncedFieldCleanupList = [];
 
+        const hasRemainingOverlayFields = (ovItem) => {
+            if (!ovItem) return false;
+            if (ovItem.fields && Object.keys(ovItem.fields).length > 0) return true;
+            if (ovItem.rowFields) {
+                for (const rk in ovItem.rowFields) {
+                    if (ovItem.rowFields[rk] && ovItem.rowFields[rk].fields && Object.keys(ovItem.rowFields[rk].fields).length > 0) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+
         const applyOverlayFieldsToRow = (targetRow, ov, modelKey, isFromExcel) => {
-            if (!ov || !ov.fields) return;
+            if (!ov) return;
+            const rKey = targetRow.rowKey || buildComboRowKey(targetRow);
+            const rowEntry = (ov.rowFields && rKey && ov.rowFields[rKey]) ? ov.rowFields[rKey] : null;
+            const activeFields = rowEntry ? rowEntry.fields : ov.fields;
+            if (!activeFields) return;
+            const activePrevRaw = rowEntry ? (rowEntry.prevPendingRaw || {}) : (ov.prevPendingRaw || {});
+            const activePrevBy = rowEntry ? rowEntry.prevRowPendingBy : ov.prevRowPendingBy;
+            const activeStampBy = rowEntry ? (rowEntry.pendingBy || ov.pendingBy) : ov.pendingBy;
+            const cleanRowKey = rowEntry ? rKey : "";
+
             const resolveOne = (officialVal, officialPresent, currentPendingRaw, fieldName, eqCheck) => {
-                const ovVal = ov.fields[fieldName];
+                const ovVal = activeFields[fieldName];
                 if (!ovVal) return currentPendingRaw;
                 if (officialPresent) {
                     if (isFromExcel && eqCheck(officialVal, ovVal)) {
-                        syncedFieldCleanupList.push({ model: modelKey, fieldName });
+                        syncedFieldCleanupList.push({ model: modelKey, rowKey: cleanRowKey, fieldName });
                     }
                     return currentPendingRaw;
                 }
                 const pCur = parsePendingCell(currentPendingRaw);
-                const prevRaw = (ov.prevPendingRaw && ov.prevPendingRaw[fieldName] !== undefined) ? ov.prevPendingRaw[fieldName] : "";
-                const rowPendingByChanged = (ov.prevRowPendingBy !== undefined && (targetRow.pendingBy || "") !== ov.prevRowPendingBy);
+                const prevRaw = (activePrevRaw[fieldName] !== undefined) ? activePrevRaw[fieldName] : "";
+                const rowPendingByChanged = (activePrevBy !== undefined && (targetRow.pendingBy || "") !== activePrevBy);
                 if (isFromExcel && (
                     (pCur.state === "PENDING" && eqCheck(pCur.val, ovVal)) ||
                     (pCur.state === "RJ" && (!pCur.val || eqCheck(pCur.val, ovVal)) && (currentPendingRaw !== prevRaw || rowPendingByChanged))
                 )) {
-                    syncedFieldCleanupList.push({ model: modelKey, fieldName });
+                    syncedFieldCleanupList.push({ model: modelKey, rowKey: cleanRowKey, fieldName });
                     return currentPendingRaw;
                 }
                 return ovVal;
@@ -1674,7 +1917,7 @@
             targetRow.pendingQty = resolveOne(targetRow.qty, !isNaN(parseQtyNum(targetRow.qty)), targetRow.pendingQty, "Pending_Qty", isQtyOverlayEq);
             targetRow.pendingPrefix = resolveOne(targetRow.prefix, !!targetRow.prefix, targetRow.pendingPrefix, "Pending_Prefix", (a, b) => a === b);
 
-            if (!targetRow.pendingBy && ov.pendingBy) targetRow.pendingBy = ov.pendingBy;
+            if (!targetRow.pendingBy && activeStampBy) targetRow.pendingBy = activeStampBy;
         };
 
         const clearNewModelPartFromOverlay = (key) => {
@@ -1685,7 +1928,7 @@
             delete item.isResubmit;
             delete item.prevRjPendingBy;
             delete item.newRow;
-            if (!item.fields || Object.keys(item.fields).length === 0) {
+            if (!hasRemainingOverlayFields(item)) {
                 delete localPendingOverlay[key];
             }
             overlayChanged = true;
@@ -1719,9 +1962,10 @@
                 modelStatus: keepText(row["Model_Status"]),
                 pendingBy: keepText(row["Pending_By"])
             };
+            normRow.rowKey = buildComboRowKey(normRow);
 
             const ov = localPendingOverlay[model];
-            if (ov && ov.fields) {
+            if (ov && (ov.rowFields || ov.fields)) {
                 applyOverlayFieldsToRow(normRow, ov, model, true);
             }
 
@@ -1729,15 +1973,26 @@
         }
 
         for (let c = 0; c < syncedFieldCleanupList.length; c++) {
-            const { model: mClean, fieldName: fClean } = syncedFieldCleanupList[c];
+            const { model: mClean, rowKey: rkClean, fieldName: fClean } = syncedFieldCleanupList[c];
             const ovClean = localPendingOverlay[mClean];
-            if (ovClean && ovClean.fields && ovClean.fields[fClean]) {
+            if (!ovClean) continue;
+            if (rkClean && ovClean.rowFields && ovClean.rowFields[rkClean] && ovClean.rowFields[rkClean].fields && ovClean.rowFields[rkClean].fields[fClean]) {
+                delete ovClean.rowFields[rkClean].fields[fClean];
+                if (ovClean.rowFields[rkClean].prevPendingRaw) delete ovClean.rowFields[rkClean].prevPendingRaw[fClean];
+                if (Object.keys(ovClean.rowFields[rkClean].fields).length === 0) {
+                    delete ovClean.rowFields[rkClean];
+                }
+                if (Object.keys(ovClean.rowFields).length === 0) {
+                    delete ovClean.rowFields;
+                }
+                overlayChanged = true;
+            } else if (ovClean.fields && ovClean.fields[fClean]) {
                 delete ovClean.fields[fClean];
                 if (ovClean.prevPendingRaw) delete ovClean.prevPendingRaw[fClean];
                 overlayChanged = true;
-                if (!ovClean.isNewModel && Object.keys(ovClean.fields).length === 0) {
-                    delete localPendingOverlay[mClean];
-                }
+            }
+            if (!ovClean.isNewModel && !hasRemainingOverlayFields(ovClean)) {
+                delete localPendingOverlay[mClean];
             }
         }
 
@@ -1745,6 +2000,7 @@
             const ov = localPendingOverlay[mKey];
             if (ov && ov.isNewModel && ov.newRow) {
                 const mergedNewRow = Object.assign({}, ov.newRow);
+                mergedNewRow.rowKey = buildComboRowKey(mergedNewRow);
                 applyOverlayFieldsToRow(mergedNewRow, ov, mKey, false);
 
                 if (ov.isResubmit) {
@@ -1792,7 +2048,168 @@
 
         if (overlayChanged) saveLocalPendingOverlay();
         sortedUniqueModels = Array.from(masterDataIndex.keys()).sort();
+        rebuildPendingRjCatalog();
+        updatePendingRjOverviewUI();
     }
+
+    // ======================== BẢNG XEM NHANH & LỌC CÁC MODEL ĐANG CHỜ DUYỆT (⏳) / BỊ TỪ CHỐI (⛔RJ) (1.4) ========================
+    function rebuildPendingRjCatalog() {
+        pendingRjCatalog = [];
+        const fieldDefs = [
+            { prop: "pendingEAN", label: "EAN/UPC" },
+            { prop: "pendingGTIN", label: "GTIN-14" },
+            { prop: "pendingConsole", label: "Console" },
+            { prop: "pendingDoc", label: "Doc" },
+            { prop: "pendingQty", label: "Q'ty" },
+            { prop: "pendingPrefix", label: "Prefix" }
+        ];
+
+        for (let i = 0; i < sortedUniqueModels.length; i++) {
+            const m = sortedUniqueModels[i];
+            const rows = masterDataIndex.get(m) || [];
+            const isCombo = rows.length > 1;
+            for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+                const r = rows[rIdx];
+                const pendItems = [];
+                const rjItems = [];
+                const ms = parsePendingCell(r.modelStatus, true);
+                if (ms.state === "PENDING") {
+                    pendItems.push("Model mới tạm chờ duyệt");
+                } else if (ms.state === "RJ") {
+                    rjItems.push(`Model tạm bị RJ${ms.reason ? " (" + ms.reason + ")" : ""}`);
+                }
+                for (let f = 0; f < fieldDefs.length; f++) {
+                    const fd = fieldDefs[f];
+                    const p = parsePendingCell(r[fd.prop]);
+                    if (p.state === "PENDING") {
+                        pendItems.push(`${fd.label}: [${p.val}]`);
+                    } else if (p.state === "RJ") {
+                        rjItems.push(`${fd.label}: [${p.val || "N/A"}]${p.reason ? " (" + p.reason + ")" : ""}`);
+                    }
+                }
+                const skuTag = isCombo ? formatComboRowSkuSummary(r, rIdx) : "";
+                if (rjItems.length > 0) {
+                    pendingRjCatalog.push({
+                        model: m,
+                        branch: r.branch || "N/A",
+                        skuTag: skuTag,
+                        status: "RJ",
+                        summary: rjItems.join(" • "),
+                        pendingBy: r.pendingBy || ""
+                    });
+                }
+                if (pendItems.length > 0) {
+                    pendingRjCatalog.push({
+                        model: m,
+                        branch: r.branch || "N/A",
+                        skuTag: skuTag,
+                        status: "PENDING",
+                        summary: pendItems.join(" • "),
+                        pendingBy: r.pendingBy || ""
+                    });
+                }
+            }
+        }
+    }
+
+    function updatePendingRjOverviewUI() {
+        const btn = document.getElementById("btnPendingRjOverview");
+        const lbl = document.getElementById("lblOverviewCounts");
+        if (!btn || !lbl) return;
+
+        let pendCnt = 0, rjCnt = 0;
+        for (let i = 0; i < pendingRjCatalog.length; i++) {
+            if (pendingRjCatalog[i].status === "PENDING") pendCnt++;
+            else if (pendingRjCatalog[i].status === "RJ") rjCnt++;
+        }
+
+        lbl.innerText = `⏳ ${pendCnt} | ⛔ ${rjCnt}`;
+        btn.classList.toggle("has-rj", rjCnt > 0);
+        btn.classList.toggle("has-pending", rjCnt === 0 && pendCnt > 0);
+
+        const tAll = document.getElementById("tabPrjAll");
+        const tPend = document.getElementById("tabPrjPend");
+        const tRj = document.getElementById("tabPrjRj");
+        if (tAll) tAll.innerText = `Tất cả (${pendCnt + rjCnt})`;
+        if (tPend) tPend.innerText = `⏳ Chờ duyệt (${pendCnt})`;
+        if (tRj) tRj.innerText = `⛔ Bị từ chối (${rjCnt})`;
+
+        const panel = document.getElementById("pendingRjPanel");
+        if (panel && panel.style.display === "block") {
+            renderPendingRjList();
+        }
+    }
+
+    function renderPendingRjList() {
+        const listEl = document.getElementById("pendingRjList");
+        if (!listEl) return;
+
+        const filtered = pendingRjCatalog.filter(it => currentPendingRjFilter === "ALL" || it.status === currentPendingRjFilter);
+        if (filtered.length === 0) {
+            const emptyMsg = currentPendingRjFilter === "PENDING"
+                ? "Hiện không có Model nào đang chờ Admin duyệt."
+                : (currentPendingRjFilter === "RJ" ? "Hiện không có Model nào bị từ chối (RJ)." : "Tất cả Model đều đã duyệt ổn định (0 Chờ duyệt, 0 RJ).");
+            listEl.innerHTML = `<div class="history-empty">${escapeHtml(emptyMsg)}</div>`;
+            return;
+        }
+
+        const html = [];
+        for (let i = 0; i < filtered.length; i++) {
+            const it = filtered[i];
+            const isRj = it.status === "RJ";
+            const badgeHtml = isRj
+                ? `<span class="prj-badge rj">⛔ BỊ TỪ CHỐI (RJ)</span>`
+                : `<span class="prj-badge pend">⏳ ĐANG CHỜ DUYỆT</span>`;
+            const comboSub = it.skuTag ? ` <span style="color:#80deea; font-weight:normal; font-size:12px;">(${escapeHtml(it.skuTag)})</span>` : "";
+            const byHtml = it.pendingBy ? `<div class="prj-item-by">Người gửi: ${escapeHtml(it.pendingBy)}</div>` : "";
+            html.push(`<div class="prj-item${isRj ? " is-rj" : ""}" data-pmodel="${escapeHtml(it.model)}" title="Chạm để chọn nhanh Model ${escapeHtml(it.model)}">
+                <div class="prj-item-top">
+                    <span><span style="color:#ffeb3b;">${escapeHtml(it.model)}</span> <span style="color:#b0bec5; font-size:12px;">[${escapeHtml(it.branch)}]</span>${comboSub}</span>
+                    ${badgeHtml}
+                </div>
+                <div class="prj-item-desc">${escapeHtml(it.summary)}</div>
+                ${byHtml}
+            </div>`);
+        }
+        listEl.innerHTML = html.join("");
+    }
+
+    function togglePendingRjPanel(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const panel = document.getElementById("pendingRjPanel");
+        if (!panel) return;
+        if (panel.style.display === "block") {
+            closePendingRjPanel();
+        } else {
+            closeModelDropdown();
+            panel.style.display = "block";
+            renderPendingRjList();
+        }
+    }
+
+    function closePendingRjPanel() {
+        const panel = document.getElementById("pendingRjPanel");
+        if (panel) panel.style.display = "none";
+        focusScannerIfDesktop(true);
+    }
+
+    function setPendingRjFilter(filterMode) {
+        currentPendingRjFilter = filterMode;
+        document.getElementById("tabPrjAll").classList.toggle("active", filterMode === "ALL");
+        document.getElementById("tabPrjPend").classList.toggle("active", filterMode === "PENDING");
+        document.getElementById("tabPrjRj").classList.toggle("active", filterMode === "RJ");
+        renderPendingRjList();
+    }
+
+    document.getElementById("pendingRjList").addEventListener("click", function(e) {
+        const item = e.target.closest(".prj-item");
+        if (!item) return;
+        const m = item.getAttribute("data-pmodel");
+        if (m) {
+            document.getElementById("pendingRjPanel").style.display = "none";
+            selectModelValue(m);
+        }
+    });
 
     let isFetchingMasterData = false;
 
@@ -2068,6 +2485,7 @@
 
         if (nextVal !== prevVal) {
             resetScanFeedbackOnModelChange();
+            checkSpecialModeReminderOnModelChange(prevVal, nextVal);
         }
 
         if (checkDataConflict(modelInput.value)) {
@@ -2088,6 +2506,7 @@
         modelInput.dataset.committedModel = "";
         updateModelClearBtn();
         resetScanFeedbackOnModelChange();
+        hideSpecialModeReminder();
         checkDataConflict("");
         openModelDropdown(false);
         modelInput.focus();
@@ -2132,7 +2551,13 @@
     });
     modelInput.addEventListener("change", function() {
         updateModelClearBtn();
-        checkDataConflict(this.value.trim().toUpperCase());
+        const prevVal = this.dataset.committedModel || "";
+        const nextVal = this.value.trim().toUpperCase();
+        if (nextVal !== prevVal) {
+            this.dataset.committedModel = nextVal;
+            checkSpecialModeReminderOnModelChange(prevVal, nextVal);
+        }
+        checkDataConflict(nextVal);
     });
     modelInput.addEventListener("keydown", function(e) {
         const dropdown = document.getElementById("modelDropdownList");
@@ -2168,12 +2593,159 @@
 
     // Chu kỳ chuẩn 10 phút/lần cho toàn xưởng
     setInterval(() => { loadMasterDataFromSharePoint(false); syncOfflineLogs(); }, 10 * 60 * 1000);
-    // Chu kỳ tăng tốc mỗi 60 giây/lần khi Model đang chọn có mã tạm "Chờ Admin duyệt" để cập nhật kết quả Approve / Reject gần như tức thì
+    // Chu kỳ tăng tốc mỗi 60 giây/lần khi Model đang chọn có mã tạm "Chờ Admin duyệt" + kiểm tra tự đổi ca 07:00 / 19:00
     setInterval(() => {
+        ensureCurrentShiftStats();
         if (currentSelectedModelHasPending()) {
             loadMasterDataFromSharePoint(false);
         }
     }, 60 * 1000);
+
+    // ======================== BỘ ĐẾM TRONG CA (07:00 / 19:00) & LỊCH SỬ 20 MÃ VỪA QUÉT (2.1) ========================
+    function getCurrentShiftInfo(nowDate) {
+        const d = nowDate ? new Date(nowDate.getTime()) : new Date();
+        const h = d.getHours();
+        const isDay = (h >= 7 && h < 19);
+        if (h < 7) d.setDate(d.getDate() - 1);
+        const pad = (n) => n.toString().padStart(2, "0");
+        const dateKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        return {
+            shiftKey: `${dateKey}_${isDay ? "D" : "N"}`,
+            shiftLabel: isDay ? "Ca Ngày (07h–19h)" : "Ca Đêm (19h–07h)"
+        };
+    }
+
+    function saveShiftStatsState() {
+        try {
+            localStorage.setItem(SHIFT_STATS_STORAGE_KEY, JSON.stringify(shiftStatsState));
+        } catch (e) {}
+    }
+
+    function ensureCurrentShiftStats() {
+        const info = getCurrentShiftInfo();
+        if (shiftStatsState.shiftKey !== info.shiftKey) {
+            shiftStatsState = { shiftKey: info.shiftKey, pass: 0, warn: 0, ng: 0, history: [] };
+            saveShiftStatsState();
+            renderShiftStatsUI();
+        }
+        return info;
+    }
+
+    function initShiftStatsAndHistory() {
+        const info = getCurrentShiftInfo();
+        try {
+            const raw = JSON.parse(localStorage.getItem(SHIFT_STATS_STORAGE_KEY) || "null");
+            if (raw && raw.shiftKey === info.shiftKey) {
+                shiftStatsState = {
+                    shiftKey: info.shiftKey,
+                    pass: Number(raw.pass) || 0,
+                    warn: Number(raw.warn) || 0,
+                    ng: Number(raw.ng) || 0,
+                    history: Array.isArray(raw.history) ? raw.history.slice(0, 20) : []
+                };
+            } else {
+                shiftStatsState = { shiftKey: info.shiftKey, pass: 0, warn: 0, ng: 0, history: [] };
+                saveShiftStatsState();
+            }
+        } catch (e) {
+            shiftStatsState = { shiftKey: info.shiftKey, pass: 0, warn: 0, ng: 0, history: [] };
+        }
+        renderShiftStatsUI();
+    }
+
+    function renderShiftStatsUI() {
+        const info = getCurrentShiftInfo();
+        const titleEl = document.getElementById("lblShiftStatTitle");
+        const pEl = document.getElementById("cntShiftPass");
+        const wEl = document.getElementById("cntShiftWarn");
+        const nEl = document.getElementById("cntShiftNg");
+        const hCntEl = document.getElementById("lblHistoryCount");
+        const listEl = document.getElementById("scanHistoryList");
+        if (!pEl || !wEl || !nEl || !listEl) return;
+
+        if (titleEl) titleEl.innerText = `📊 ${info.shiftLabel}:`;
+        pEl.innerText = shiftStatsState.pass;
+        wEl.innerText = shiftStatsState.warn;
+        nEl.innerText = shiftStatsState.ng;
+        const hist = shiftStatsState.history || [];
+        if (hCntEl) hCntEl.innerText = `🕒 Lịch sử (${hist.length}/20) ▾`;
+
+        if (hist.length === 0) {
+            listEl.innerHTML = `<div class="history-empty">Chưa có lịch sử quét trong ca này.</div>`;
+            return;
+        }
+
+        const html = [];
+        for (let i = 0; i < hist.length; i++) {
+            const it = hist[i];
+            const cls = it.status === "PASS" ? "pass" : (it.status === "WARN" ? "warn" : "ng");
+            const lbl = it.status === "PASS" ? "PASS" : (it.status === "WARN" ? "CHỜ DUYỆT" : "NG");
+            const modeHtml = it.mode ? ` <span style="color:#ffb74d;">${escapeHtml(it.mode)}</span>` : "";
+            html.push(`<div class="history-row">
+                <div class="history-row-top">
+                    <span><span class="h-badge ${cls}">${lbl}</span> <b style="color:#ffeb3b; margin-left:4px;">${escapeHtml(it.model || "N/A")}</b> <span style="color:#80deea;">• ${escapeHtml(it.type || "Tem")}</span>${modeHtml}</span>
+                    <span style="color:#9e9e9e; font-size:11.5px;">#${i + 1} • ${escapeHtml(it.time || "")}</span>
+                </div>
+                <div class="history-row-code">${escapeHtml(it.code || "")}</div>
+            </div>`);
+        }
+        listEl.innerHTML = html.join("");
+    }
+
+    function recordScanToShiftHistory(status, model, labelType, codeStr, modeNoteStr, isAutoReEval = false) {
+        ensureCurrentShiftStats();
+        const now = new Date();
+        const pad = (n) => n.toString().padStart(2, "0");
+        const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        const cleanMode = (modeNoteStr || "").trim();
+
+        if (isAutoReEval && shiftStatsState.history.length > 0) {
+            const top = shiftStatsState.history[0];
+            if (top.model === model && top.code === codeStr) {
+                if (top.status === "NG" && shiftStatsState.ng > 0) shiftStatsState.ng--;
+                else if (top.status === "WARN" && shiftStatsState.warn > 0) shiftStatsState.warn--;
+                else if (top.status === "PASS" && shiftStatsState.pass > 0) shiftStatsState.pass--;
+
+                if (status === "PASS") shiftStatsState.pass++;
+                else if (status === "WARN") shiftStatsState.warn++;
+                else shiftStatsState.ng++;
+
+                top.status = status;
+                top.type = labelType;
+                top.time = timeStr;
+                saveShiftStatsState();
+                renderShiftStatsUI();
+                return;
+            }
+        }
+
+        if (status === "PASS") shiftStatsState.pass++;
+        else if (status === "WARN") shiftStatsState.warn++;
+        else shiftStatsState.ng++;
+
+        shiftStatsState.history.unshift({
+            time: timeStr,
+            status: status,
+            model: model || "CHƯA CHỌN",
+            type: labelType || "Không xác định",
+            code: codeStr || "",
+            mode: cleanMode
+        });
+        if (shiftStatsState.history.length > 20) {
+            shiftStatsState.history.length = 20;
+        }
+        saveShiftStatsState();
+        renderShiftStatsUI();
+    }
+
+    function resetShiftStats(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const info = getCurrentShiftInfo();
+        shiftStatsState = { shiftKey: info.shiftKey, pass: 0, warn: 0, ng: 0, history: [] };
+        saveShiftStatsState();
+        renderShiftStatsUI();
+        focusScannerIfDesktop(true);
+    }
 
     function isAllDigits(str) { return /^\d+$/.test(str); }
     function isTwoDigits(str) { return /^\d{2}$/.test(str); }
@@ -2354,7 +2926,7 @@
         }
     });
 
-    function processBarcode(rawScan, keepMultiBar = false) {
+    function processBarcode(rawScan, keepMultiBar = false, isAutoReEval = false) {
         let modeNote = "";
         let originalText = "";
         let rawText = "";
@@ -2394,6 +2966,9 @@
         let bestRowErrDetails = "";
         let bestRowMatchScore = -1;
         let bestRowHasHardErr = false;
+        let matchedRowKey = "";
+        let matchedRowIdx = 0;
+        let matchedRowExplicit = false;
         let activePendingNotes = [];
         let activePendingBy = "";
         let activeSubmittableFields = [];
@@ -2431,7 +3006,9 @@
         originalText = rawScan.replace(/\u00A0/g, " ").replace(/\t/g, " ");
 
         if (originalText.startsWith(" ") || originalText.endsWith(" ")) {
-            showResult("NG", `NG - LỖI KHOẢNG TRẮNG ĐẦU/CUỐI!\nPhát hiện dấu cách thừa.\nChuỗi quét: [${originalText}]`);
+            const msgEdgeSp = `NG - LỖI KHOẢNG TRẮNG ĐẦU/CUỐI!\nPhát hiện dấu cách thừa.\nChuỗi quét: [${originalText}]`;
+            showResult("NG", msgEdgeSp, buildEarlyNgRichHtml(msgEdgeSp, originalText, "EDGE_SPACE"));
+            recordScanToShiftHistory("NG", targetModel, "Lỗi khoảng trắng đầu/cuối", originalText, modeNote, isAutoReEval);
             sendWebhookLog(targetModel, originalText, "NG", modeNote + "Lỗi khoảng trắng đầu/cuối"); return;
         }
 
@@ -2468,7 +3045,9 @@
         }
 
         if (originalText.startsWith(" ")) {
-            showResult("NG", `NG - LỖI KHOẢNG TRẮNG SAU AIM ID!\nChuỗi quét: [${originalText}]`);
+            const msgAimSp = `NG - LỖI KHOẢNG TRẮNG SAU AIM ID!\nChuỗi quét: [${originalText}]`;
+            showResult("NG", msgAimSp, buildEarlyNgRichHtml(msgAimSp, originalText, "EDGE_SPACE"));
+            recordScanToShiftHistory("NG", targetModel, "Lỗi dấu cách sau AIM ID", originalText, modeNote, isAutoReEval);
             sendWebhookLog(targetModel, originalText, "NG", modeNote + "Lỗi dấu cách ẩn sau AIM ID"); return;
         }
 
@@ -2478,7 +3057,9 @@
         }
 
         if (!isPPWRQR && originalText !== originalText.toUpperCase()) {
-            showResult("NG", `NG - LỖI ĐỊNH DẠNG CHỮ!\nTem chứa chữ thường. Yêu cầu 100% IN HOA.\nChuỗi quét: [${originalText}]`);
+            const msgLower = `NG - LỖI ĐỊNH DẠNG CHỮ!\nTem chứa chữ thường. Yêu cầu 100% IN HOA.\nChuỗi quét: [${originalText}]`;
+            showResult("NG", msgLower, buildEarlyNgRichHtml(msgLower, originalText, "LOWERCASE"));
+            recordScanToShiftHistory("NG", targetModel, "Lỗi chữ thường", originalText, modeNote, isAutoReEval);
             sendWebhookLog(targetModel, originalText, "NG", modeNote + "Lỗi chữ thường"); return;
         }
 
@@ -2514,19 +3095,25 @@
         if (!isPPWRQR) {
             if (hasPipe) {
                 if (rawText.includes(" ")) {
-                    showResult("NG", `NG - LỖI KHOẢNG TRẮNG TRONG TEM CÓ GẠCH ĐỨNG (|)!\nChuỗi quét: [${rawText}]`);
+                    const msgPipeSp = `NG - LỖI KHOẢNG TRẮNG TRONG TEM CÓ GẠCH ĐỨNG (|)!\nChuỗi quét: [${rawText}]`;
+                    showResult("NG", msgPipeSp, buildEarlyNgRichHtml(msgPipeSp, rawText, "PIPE_SPACE"));
+                    recordScanToShiftHistory("NG", targetModel, "Lỗi dấu cách trong Pipe", rawText, modeNote, isAutoReEval);
                     sendWebhookLog(targetModel, rawText, "NG", modeNote + "Lỗi dấu cách trong chuỗi Pipe"); return;
                 }
                 
                 if (rawText.startsWith("|") || rawText.endsWith("|")) {
-                    showResult("NG", `NG - LỖI DƯ DẤU GẠCH ĐỨNG (|)!\nTem in bị khuyết dữ liệu đầu hoặc cuối.\nChuỗi quét: [${rawText}]`);
+                    const msgEdgePipe = `NG - LỖI DƯ DẤU GẠCH ĐỨNG (|)!\nTem in bị khuyết dữ liệu đầu hoặc cuối.\nChuỗi quét: [${rawText}]`;
+                    showResult("NG", msgEdgePipe, buildEarlyNgRichHtml(msgEdgePipe, rawText, "EDGE_PIPE"));
+                    recordScanToShiftHistory("NG", targetModel, "Lỗi dư dấu |", rawText, modeNote, isAutoReEval);
                     sendWebhookLog(targetModel, rawText, "NG", modeNote + "Lỗi dấu | ở đầu hoặc cuối"); return;
                 }
 
                 parts = rawText.split("|");
             } else if (rawText.includes(" ")) {
                 if (rawText.includes("  ")) {
-                    showResult("NG", `NG - LỖI DƯ KHOẢNG TRẮNG!\nTem chứa 2 dấu cách liên tiếp.\nChuỗi quét: [${rawText}]`);
+                    const msgDblSp = `NG - LỖI DƯ KHOẢNG TRẮNG!\nTem chứa 2 dấu cách liên tiếp.\nChuỗi quét: [${rawText}]`;
+                    showResult("NG", msgDblSp, buildEarlyNgRichHtml(msgDblSp, rawText, "DOUBLE_SPACE"));
+                    recordScanToShiftHistory("NG", targetModel, "Lỗi 2 dấu cách liên tiếp", rawText, modeNote, isAutoReEval);
                     sendWebhookLog(targetModel, rawText, "NG", modeNote + "Lỗi 2 dấu cách liên tiếp"); return;
                 }
                 if ((rawText.startsWith("VZ") || rawText.startsWith("RG")) && rawText.charAt(6) === " " && (rawText.length === 13 || rawText.length === 14)) {
@@ -2557,7 +3144,9 @@
                     }
                 }
                 if (!coreBarcode) {
-                    showResult("NG", `NG - KHÔNG TÌM THẤY MÃ VẠCH LÕI!\nTem in thiếu ký tự nhận diện (RG/VZ/YR/V-).\nChuỗi quét: [${rawText}]`);
+                    const msgNoCore = `NG - KHÔNG TÌM THẤY MÃ VẠCH LÕI!\nTem in thiếu ký tự nhận diện (RG/VZ/YR/V-).\nChuỗi quét: [${rawText}]`;
+                    showResult("NG", msgNoCore, buildEarlyNgRichHtml(msgNoCore, rawText, "WHOLE_BAD"));
+                    recordScanToShiftHistory("NG", targetModel, "Thiếu mã lõi", rawText, modeNote, isAutoReEval);
                     sendWebhookLog(targetModel, rawText, "NG", modeNote + "Thiếu mã lõi"); return;
                 }
             }
@@ -2928,10 +3517,11 @@
             }
 
             let expectedSKUForRow = (branchName === "FC EMEA RATING") ? (t_m_SKU_Rating || t_m_SKU_SN) : (branchName.includes("RATING") ? t_m_SKU_Rating : t_m_SKU_SN);
-            if (t_SKU && expectedSKUForRow && t_SKU === expectedSKUForRow) rowScore += 100;
+            let rowExplicitMatch = false;
+            if (t_SKU && expectedSKUForRow && t_SKU === expectedSKUForRow) { rowScore += 100; rowExplicitMatch = true; }
             if (isGS1128 && t_m_EAN && gs1_GTIN === ("0" + t_m_EAN)) rowScore += 60;
             if (t_EAN && t_m_EAN && isEanEquivalent(t_EAN, t_m_EAN)) rowScore += 50;
-            if (t_Prefix && t_m_Prefix && t_Prefix === t_m_Prefix) rowScore += 30;
+            if (t_Prefix && t_m_Prefix && t_Prefix === t_m_Prefix) { rowScore += 30; rowExplicitMatch = true; }
             if (t_Console && t_m_Console && t_Console === t_m_Console) rowScore += 20;
             if (t_m_Branch && getMarketFromBranchStr(t_m_Branch) === getMarketFromBranchStr(branchName)) rowScore += 10;
 
@@ -3148,11 +3738,19 @@
                 }
             }
 
+            // Với Combo Kit nhiều dòng: ưu tiên dòng đang trống trường (cho phép gửi mã tạm) hơn dòng đã có mã khác bị lệch cứng
+            if (!rowHasHardErr && rowSubmittable.length > 0) {
+                rowScore += 5;
+            }
+
             if (tempPass) {
                 isAnyRowPass = true;
                 activePendingNotes = rowUsedPending;
                 activePendingBy = row.pendingBy || "";
                 activeSubmittableFields = rowSubmittable;
+                matchedRowKey = row.rowKey || buildComboRowKey(row);
+                matchedRowIdx = j;
+                matchedRowExplicit = rowExplicitMatch;
                 m_Branch = t_m_Branch; m_SKU_SN = t_m_SKU_SN; m_SKU_Rating = t_m_SKU_Rating; m_Model = t_m_Model; m_EAN = t_m_EAN;
                 m_Console = t_m_Console; m_Doc = t_m_Doc; m_FW = t_m_FW; m_Qty = t_m_Qty; m_Prefix = t_m_Prefix; m_GTIN = t_m_GTIN;
                 break;
@@ -3162,6 +3760,9 @@
                 bestRowHasHardErr = rowHasHardErr;
                 activeSubmittableFields = rowSubmittable;
                 activePendingBy = row.pendingBy || "";
+                matchedRowKey = row.rowKey || buildComboRowKey(row);
+                matchedRowIdx = j;
+                matchedRowExplicit = rowExplicitMatch;
                 m_Branch = t_m_Branch; m_SKU_SN = t_m_SKU_SN; m_SKU_Rating = t_m_SKU_Rating; m_Model = t_m_Model; m_EAN = t_m_EAN;
                 m_Console = t_m_Console; m_Doc = t_m_Doc; m_FW = t_m_FW; m_Qty = t_m_Qty; m_Prefix = t_m_Prefix; m_GTIN = t_m_GTIN;
             }
@@ -3170,10 +3771,10 @@
         if (modelsFound > 0) {
             if (!isAnyRowPass) {
                 isPass = false;
-                if (isSingleRetailBarcode && listAllowedEAN.length > 1) errDetails += `[-] Mã EAN/UPC trên hộp sai! Combo Kit chấp nhận các mã: ${listAllowedEAN.join(", ")}\n`;
-                else if (isITF14ShippingMark && listAllowedGTIN.length > 1) errDetails += `[-] Mã GTIN-14 sai! Combo Kit chấp nhận các mã: ${listAllowedGTIN.join(", ")}\n`;
-                else if (isKASKU && listAllowedSKUs.length > 1) errDetails += `[-] Mã KA SKU sai! Combo Kit chấp nhận các mã: ${listAllowedSKUs.join(", ")}\n`;
-                else if (isGS1128 && listAllowedGS1GTIN.length > 1 && bestRowErrDetails.includes("AI (02) sai") && !bestRowErrDetails.includes("Q'ty")) errDetails += `[-] AI (02) sai! Combo Kit chấp nhận các mã (0+EAN-13): ${listAllowedGS1GTIN.join(", ")}\n`;
+                if (bestRowHasHardErr && isSingleRetailBarcode && listAllowedEAN.length > 1) errDetails += `[-] Mã EAN/UPC trên hộp sai! Combo Kit chấp nhận các mã: ${listAllowedEAN.join(", ")}\n`;
+                else if (bestRowHasHardErr && isITF14ShippingMark && listAllowedGTIN.length > 1) errDetails += `[-] Mã GTIN-14 sai! Combo Kit chấp nhận các mã: ${listAllowedGTIN.join(", ")}\n`;
+                else if (bestRowHasHardErr && isKASKU && listAllowedSKUs.length > 1) errDetails += `[-] Mã KA SKU sai! Combo Kit chấp nhận các mã: ${listAllowedSKUs.join(", ")}\n`;
+                else if (bestRowHasHardErr && isGS1128 && listAllowedGS1GTIN.length > 1 && bestRowErrDetails.includes("AI (02) sai") && !bestRowErrDetails.includes("Q'ty")) errDetails += `[-] AI (02) sai! Combo Kit chấp nhận các mã (0+EAN-13): ${listAllowedGS1GTIN.join(", ")}\n`;
                 else errDetails += bestRowErrDetails;
             }
         } else {
@@ -3364,11 +3965,16 @@
             currentIdealFormat = ""; btnCopy.style.display = "none";
 
             if (activeSubmittableFields.length > 0) {
+                const candidateComboRows = matchedRows.filter(r => parsePendingCell(r.modelStatus, true).state !== "RJ");
                 lastSubmittableContext = {
                     model: targetModel,
                     branch: m_Branch,
                     rawScan: rawScan,
-                    fields: activeSubmittableFields
+                    fields: activeSubmittableFields,
+                    matchedRowKey: matchedRowKey,
+                    matchedRowIdx: matchedRowIdx,
+                    hasExplicitRowMatch: matchedRowExplicit,
+                    candidateRows: candidateComboRows
                 };
                 const btnSub = document.getElementById("btnSubmitTempFields");
                 const qVal = activeSubmittableFields[0].value;
@@ -3378,20 +3984,35 @@
 
             if (isYellowWarn) {
                 showResult("WARN", passMsg);
+                recordScanToShiftHistory("WARN", targetModel, branchName, rawText, modeNote, isAutoReEval);
                 const warnTag = hasActivePendingMatch
                     ? `[WARN - CHO ADMIN DUYET: ${activePendingNotes.length} muc]`
                     : `[WARN - THIEU MASTERDATA: ${missingLogParts.join(", ")}]`;
-                sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - ${warnTag}`);
+                if (!isAutoReEval) {
+                    sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - ${warnTag}`);
+                }
             } else {
                 showResult("PASS", passMsg);
-                sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - Formatted OK`);
+                recordScanToShiftHistory("PASS", targetModel, branchName, rawText, modeNote, isAutoReEval);
+                if (!isAutoReEval) {
+                    sendWebhookLog(targetModel, rawText, "PASS", modeNote + `[${branchName} | ${barcodeType}] - Formatted OK`);
+                }
             }
         } else {
             finalMsg = `NG - SAI THÔNG TIN ${branchName}!\nLoại mã vạch: ${barcodeType}\n${errDetails}\n\n>>> GỢI Ý CẤU TRÚC TEM CHUẨN:\n${templateRaw}`;
             currentIdealFormat = templateRaw;
-            showResult("NG", finalMsg);
 
             const hasDateOrStructErr = isFormatError || errDetails.includes("In sai [") || errDetails.includes("LỖI TIỀN TỐ") || errDetails.includes("sai định dạng") || errDetails.includes("Thiếu thông tin Thứ") || errDetails.includes("Thiếu thông tin Ca") || errDetails.includes("LỖI CẤU TRÚC");
+            const rjBadVals = activeSubmittableFields.filter(f => f.wasRj && f.value).map(f => f.value);
+            const shouldShowCharDiff = modelsFound > 0 && (hasDateOrStructErr || bestRowHasHardErr || rjBadVals.length > 0);
+            const ngRichHtml = buildStandardNgRichHtml(finalMsg, rawText, templateRaw, {
+                showCharDiff: shouldShowCharDiff,
+                isPPWRQR: isPPWRQR,
+                isGS1128: isGS1128,
+                badValues: rjBadVals
+            });
+            showResult("NG", finalMsg, ngRichHtml);
+            recordScanToShiftHistory("NG", targetModel, branchName, rawText, modeNote, isAutoReEval);
 
             if (!hasDateOrStructErr && (modelsFound === 0 || modelWasRejected)) {
                 lastNewModelContext = {
@@ -3415,11 +4036,16 @@
                 btnNewM.style.display = "block";
                 btnCopy.style.display = "none";
             } else if (!hasDateOrStructErr && modelsFound > 0 && !bestRowHasHardErr && activeSubmittableFields.length > 0) {
+                const candidateComboRows = matchedRows.filter(r => parsePendingCell(r.modelStatus, true).state !== "RJ");
                 lastSubmittableContext = {
                     model: targetModel,
                     branch: m_Branch,
                     rawScan: rawScan,
-                    fields: activeSubmittableFields
+                    fields: activeSubmittableFields,
+                    matchedRowKey: matchedRowKey,
+                    matchedRowIdx: matchedRowIdx,
+                    hasExplicitRowMatch: matchedRowExplicit,
+                    candidateRows: candidateComboRows
                 };
                 const fieldNamesShort = activeSubmittableFields.map(f => f.key).join(" + ");
                 const hasRjResubmit = activeSubmittableFields.some(f => f.wasRj);
@@ -3433,15 +4059,241 @@
                 btnCopy.style.display = "block";
             }
 
-            sendWebhookLog(targetModel, rawText, "NG", modeNote + `[${branchName} | ${barcodeType}] ${errDetails.replace(/\n/g, " | ")}`);
+            if (!isAutoReEval) {
+                sendWebhookLog(targetModel, rawText, "NG", modeNote + `[${branchName} | ${barcodeType}] ${errDetails.replace(/\n/g, " | ")}`);
+            }
         }
     }
 
-    function showResult(status, msg) {
+    // ======================== TÔ SÁNG CỤM KÝ TỰ BỊ SAI (DIFF HIGHLIGHT - 3.1) ========================
+    function decorateErrorBulletsHtml(escapedText) {
+        return escapedText
+            .replace(/(In sai |In |Quét |đang in |mã cũ |số cũ )\[([^\]]+)\]/g, '$1[<span class="hl-wrong">$2</span>]')
+            .replace(/(⛔ [^\n[]*?)\[([^\]]+)\]( ĐÃ BỊ ADMIN TỪ CHỐI)/g, '$1[<span class="hl-wrong">$2</span>]$3')
+            .replace(/(Đúng là |Đúng phải là |MasterData yêu cầu |Yêu cầu |Đang chờ duyệt |Phải in: |Bắt buộc phải là )\[([^\]]+)\]/g, '$1[<span class="hl-right">$2</span>]');
+    }
+
+    function buildEarlyNgRichHtml(plainMsg, rawStr, earlyType) {
+        let escMsg = decorateErrorBulletsHtml(escapeHtml(plainMsg));
+        let highlightedCode = "";
+        if (earlyType === "EDGE_SPACE") {
+            const leadMatch = rawStr.match(/^( +)/);
+            const trailMatch = rawStr.match(/( +)$/);
+            const leadLen = leadMatch ? leadMatch[1].length : 0;
+            const trailLen = (trailMatch && trailMatch[1].length < rawStr.length) ? trailMatch[1].length : 0;
+            const mid = rawStr.slice(leadLen, rawStr.length - trailLen);
+            if (leadLen > 0) highlightedCode += `<span class="diff-char-bad">${"␣".repeat(leadLen)}</span>`;
+            highlightedCode += escapeHtml(mid);
+            if (trailLen > 0) highlightedCode += `<span class="diff-char-bad">${"␣".repeat(trailLen)}</span>`;
+        } else if (earlyType === "LOWERCASE") {
+            let i = 0;
+            while (i < rawStr.length) {
+                const isLow = (rawStr[i] >= "a" && rawStr[i] <= "z");
+                let j = i + 1;
+                while (j < rawStr.length && ((rawStr[j] >= "a" && rawStr[j] <= "z") === isLow)) j++;
+                const chunk = escapeHtml(rawStr.slice(i, j));
+                highlightedCode += isLow ? `<span class="diff-char-bad">${chunk}</span>` : chunk;
+                i = j;
+            }
+        } else if (earlyType === "PIPE_SPACE") {
+            highlightedCode = escapeHtml(rawStr).replace(/ +/g, (m) => `<span class="diff-char-bad">${"␣".repeat(m.length)}</span>`);
+        } else if (earlyType === "EDGE_PIPE") {
+            highlightedCode = escapeHtml(rawStr)
+                .replace(/^\|+/, (m) => `<span class="diff-char-bad">${m}</span>`)
+                .replace(/\|+$/, (m) => `<span class="diff-char-bad">${m}</span>`);
+        } else if (earlyType === "DOUBLE_SPACE") {
+            highlightedCode = escapeHtml(rawStr).replace(/ {2,}/g, (m) => `<span class="diff-char-bad">${"␣".repeat(m.length)}</span>`);
+        } else {
+            highlightedCode = `<span class="diff-char-bad">${escapeHtml(rawStr)}</span>`;
+        }
+        return `${escMsg}\n<span class="diff-strip-box"><span class="diff-strip-label">🔍 VỊ TRÍ KÝ TỰ LỖI TRÊN MÃ QUÉT:</span>${highlightedCode}</span>`;
+    }
+
+    function expandTemplateWildcards(pat, isUrl) {
+        if (!pat) return "";
+        if (isUrl) return pat;
+        return pat
+            .replace(/0\(EAN-13\)/g, "0" + "\0".repeat(13))
+            .replace(/\(EAN-13\)/g, "\0".repeat(13))
+            .replace(/\(Console\)/g, "\0".repeat(6))
+            .replace(/\(Line\)/g, "\0".repeat(2))
+            .replace(/\(Doc\)/g, "\0".repeat(2))
+            .replace(/x/g, "\0");
+    }
+
+    function diffSingleBarcodeToken(scanSeg, patSeg, opts) {
+        const badValues = (opts && opts.badValues) || [];
+        const isUrl = !!(opts && opts.isPPWRQR);
+        if (["EAN", "SKU", "Model", "Qty", "(Qty)"].includes(patSeg)) {
+            if (scanSeg && badValues.includes(scanSeg)) {
+                return `<span class="diff-char-bad">${escapeHtml(scanSeg)}</span>`;
+            }
+            return escapeHtml(scanSeg);
+        }
+        if (scanSeg && badValues.includes(scanSeg)) {
+            return `<span class="diff-char-bad">${escapeHtml(scanSeg)}</span>`;
+        }
+
+        const expPat = expandTemplateWildcards(patSeg, isUrl);
+        if (!expPat) return escapeHtml(scanSeg);
+
+        // GS1-128: 26 ký tự đầu cố định (02 + 14 số + 11 + YYMM00 + 37), phần Qty phía sau độ dài biến thiên
+        if (opts && opts.isGS1128 && scanSeg.length >= 26 && expPat.length >= 26) {
+            const headHtml = diffFixedEqualLength(scanSeg.slice(0, 26), expPat.slice(0, 26));
+            const tailPat = patSeg.slice(26);
+            const tailScan = scanSeg.slice(26);
+            const tailHtml = (tailPat === "(Qty)")
+                ? (badValues.includes(tailScan) ? `<span class="diff-char-bad">${escapeHtml(tailScan)}</span>` : escapeHtml(tailScan))
+                : ((tailScan === tailPat) ? escapeHtml(tailScan) : `<span class="diff-char-bad">${escapeHtml(tailScan || "TRỐNG")}</span>`);
+            return headHtml + tailHtml;
+        }
+
+        if (scanSeg.length === expPat.length) {
+            return diffFixedEqualLength(scanSeg, expPat);
+        }
+
+        // Trường ngắn (<= 4 ký tự như Q'ty '4' so với '04') -> tô sáng toàn bộ cụm để nhìn rõ ngay
+        if (scanSeg.length <= 4) {
+            return `<span class="diff-char-bad">${escapeHtml(scanSeg || "∅")}</span>`;
+        }
+
+        let pLen = 0;
+        const minLen = Math.min(scanSeg.length, expPat.length);
+        while (pLen < minLen && (expPat[pLen] === "\0" || scanSeg[pLen] === expPat[pLen])) {
+            pLen++;
+        }
+        let sLen = 0;
+        while (
+            sLen < (minLen - pLen) &&
+            (expPat[expPat.length - 1 - sLen] === "\0" || scanSeg[scanSeg.length - 1 - sLen] === expPat[expPat.length - 1 - sLen])
+        ) {
+            sLen++;
+        }
+
+        const pre = escapeHtml(scanSeg.slice(0, pLen));
+        const midRaw = scanSeg.slice(pLen, scanSeg.length - sLen);
+        const suf = escapeHtml(scanSeg.slice(scanSeg.length - sLen));
+        let midHtml = midRaw ? `<span class="diff-char-bad">${escapeHtml(midRaw)}</span>` : "";
+        if (scanSeg.length < expPat.length) {
+            const miss = expPat.length - scanSeg.length;
+            midHtml += `<span class="diff-char-bad">[thiếu ${miss} ký tự]</span>`;
+        }
+        return pre + midHtml + suf;
+    }
+
+    function diffFixedEqualLength(scanStr, expPat) {
+        let out = "";
+        let i = 0;
+        while (i < scanStr.length) {
+            const isBad = (expPat[i] !== "\0" && scanStr[i] !== expPat[i]);
+            let j = i + 1;
+            while (j < scanStr.length && ((expPat[j] !== "\0" && scanStr[j] !== expPat[j]) === isBad)) {
+                j++;
+            }
+            const chunk = escapeHtml(scanStr.slice(i, j));
+            out += isBad ? `<span class="diff-char-bad">${chunk}</span>` : chunk;
+            i = j;
+        }
+        return out;
+    }
+
+    function extractReferencePatternForDiff(rawText, templateRaw) {
+        if (!templateRaw) return "";
+        if (templateRaw.startsWith("Yêu cầu mã ")) {
+            const matches = [];
+            const re = /\[([^\]]+)\]/g;
+            let m;
+            while ((m = re.exec(templateRaw)) !== null) {
+                matches.push(m[1]);
+            }
+            if (matches.length === 0) return "";
+            let best = matches[0];
+            let bestScore = -1;
+            for (let i = 0; i < matches.length; i++) {
+                const cand = matches[i];
+                let sc = (cand.length === rawText.length) ? 10 : 0;
+                for (let c = 0; c < Math.min(cand.length, rawText.length); c++) {
+                    if (cand[c] === rawText[c]) sc++;
+                }
+                if (sc > bestScore) { bestScore = sc; best = cand; }
+            }
+            return best;
+        }
+        if (templateRaw.startsWith("Chưa khai báo") || templateRaw.includes("không áp dụng")) {
+            return "";
+        }
+        return templateRaw.replace(/\s*\((?:Tổng|Lưu ý)[^)]*\)\s*$/, "").trim();
+    }
+
+    function buildVisualBarcodeDiffStrip(rawText, templateRaw, opts) {
+        if (!rawText) return "";
+        const refPat = extractReferencePatternForDiff(rawText, templateRaw);
+        if (!refPat) {
+            if (templateRaw && templateRaw.includes("không áp dụng")) {
+                return `<span class="diff-strip-box"><span class="diff-strip-label">🔍 MÃ QUÉT SAI THỊ TRƯỜNG:</span><span class="diff-char-bad">${escapeHtml(rawText)}</span></span>`;
+            }
+            return "";
+        }
+
+        let diffBody = "";
+        const isCptUsSn = !opts.isPPWRQR && rawText.length === 13 && rawText.charAt(6) === " " && refPat.length === 13 && refPat.charAt(6) === " ";
+
+        if (!opts.isPPWRQR && rawText.includes("|") && refPat.includes("|")) {
+            const rParts = rawText.split("|");
+            const pParts = refPat.split("|");
+            if (rParts.length === pParts.length) {
+                diffBody = rParts.map((seg, idx) => diffSingleBarcodeToken(seg, pParts[idx], opts)).join("|");
+            } else {
+                diffBody = rParts.map((seg, idx) => (idx < pParts.length ? diffSingleBarcodeToken(seg, pParts[idx], opts) : `<span class="diff-char-bad">${escapeHtml(seg)}</span>`)).join("|");
+            }
+        } else if (!opts.isPPWRQR && !isCptUsSn && rawText.includes(" ") && refPat.includes(" ")) {
+            const rParts = rawText.split(" ");
+            const pParts = refPat.split(" ");
+            if (rParts.length === pParts.length) {
+                diffBody = rParts.map((seg, idx) => diffSingleBarcodeToken(seg, pParts[idx], opts)).join(" ");
+            } else {
+                diffBody = rParts.map((seg, idx) => (idx < pParts.length ? diffSingleBarcodeToken(seg, pParts[idx], opts) : `<span class="diff-char-bad">${escapeHtml(seg)}</span>`)).join(" ");
+            }
+        } else {
+            diffBody = diffSingleBarcodeToken(rawText, refPat, opts);
+        }
+
+        if (!diffBody.includes("diff-char-bad")) {
+            const badVals = (opts && opts.badValues) || [];
+            for (let b = 0; b < badVals.length; b++) {
+                const bv = escapeHtml(badVals[b]);
+                if (bv && diffBody.includes(bv)) {
+                    diffBody = diffBody.replace(bv, `<span class="diff-char-bad">${bv}</span>`);
+                }
+            }
+        }
+
+        if (!diffBody.includes("diff-char-bad")) return "";
+        return `<span class="diff-strip-box"><span class="diff-strip-label">🔍 SO SÁNH VỊ TRÍ LỖI TRÊN MÃ QUÉT:</span>${diffBody}</span>`;
+    }
+
+    function buildStandardNgRichHtml(finalMsg, rawText, templateRaw, opts) {
+        const marker = "\n\n>>> GỢI Ý CẤU TRÚC TEM CHUẨN:\n";
+        const pos = finalMsg.indexOf(marker);
+        if (pos === -1) {
+            return decorateErrorBulletsHtml(escapeHtml(finalMsg));
+        }
+        const topPart = decorateErrorBulletsHtml(escapeHtml(finalMsg.slice(0, pos)));
+        const bottomPart = escapeHtml(finalMsg.slice(pos));
+        const stripHtml = (opts && opts.showCharDiff) ? buildVisualBarcodeDiffStrip(rawText, templateRaw, opts) : "";
+        return stripHtml ? `${topPart}\n${stripHtml}${bottomPart}` : `${topPart}${bottomPart}`;
+    }
+
+    function showResult(status, msg, richHtml = "") {
         const box = document.getElementById("resultBox");
-        box.innerText = msg;
+        if (richHtml) {
+            box.innerHTML = richHtml;
+        } else {
+            box.innerText = msg;
+        }
         box.className = (status === "PASS") ? "result-pass" : (status === "WARN" ? "result-warn" : "result-ng");
         playSound(status);
+        triggerHaptic(status);
     }
 
     function copyFormat() {
@@ -3709,6 +4561,15 @@
         document.getElementById("chkCommitSpec").checked = false;
     }
 
+    function onSubmitComboRowChange() {
+        if (!lastSubmittableContext) return;
+        const cmb = document.getElementById("cmbSubmitComboRow");
+        if (cmb && cmb.value) {
+            lastSubmittableContext.selectedRowKey = cmb.value;
+        }
+        validateApprovalForm();
+    }
+
     function openSubmitFieldsModal() {
         if (!lastSubmittableContext || !lastSubmittableContext.fields || lastSubmittableContext.fields.length === 0) return;
         currentApprovalMode = "SUBMIT_FIELDS";
@@ -3725,6 +4586,33 @@
 
         document.getElementById("lblModalModel").innerText = lastSubmittableContext.model;
         document.getElementById("lblModalBranch").innerText = lastSubmittableContext.branch || "N/A";
+
+        // Hỗ trợ chọn / xác nhận đúng dòng con của Combo Kit khi Model có từ 2 dòng trở lên (1.3)
+        const comboBox = document.getElementById("comboKitRowSelectBox");
+        const comboSel = document.getElementById("cmbSubmitComboRow");
+        const comboHint = document.getElementById("lblComboRowSelectHint");
+        const candRows = Array.isArray(lastSubmittableContext.candidateRows) ? lastSubmittableContext.candidateRows : [];
+        if (comboBox && comboSel && candRows.length > 1) {
+            let optHtml = [];
+            const defKey = lastSubmittableContext.matchedRowKey || (candRows[0] && candRows[0].rowKey) || "";
+            for (let c = 0; c < candRows.length; c++) {
+                const cr = candRows[c];
+                const rk = cr.rowKey || buildComboRowKey(cr);
+                const selAttr = (rk === defKey) ? " selected" : "";
+                optHtml.push(`<option value="${escapeHtml(rk)}"${selAttr}>${escapeHtml(formatComboRowSkuSummary(cr, c))}</option>`);
+            }
+            comboSel.innerHTML = optHtml.join("");
+            lastSubmittableContext.selectedRowKey = comboSel.value || defKey;
+            if (comboHint) {
+                comboHint.innerText = lastSubmittableContext.hasExplicitRowMatch
+                    ? "🧩 Dòng Combo Kit áp dụng (tự khớp theo SKU/Prefix trên tem):"
+                    : `🧩 Model Combo Kit có ${candRows.length} dòng SKU — vui lòng xác nhận đúng dòng cần gán mã tạm:`;
+            }
+            comboBox.style.display = "block";
+        } else {
+            if (comboBox) comboBox.style.display = "none";
+            lastSubmittableContext.selectedRowKey = lastSubmittableContext.matchedRowKey || (candRows[0] && (candRows[0].rowKey || buildComboRowKey(candRows[0]))) || "";
+        }
 
         const listBox = document.getElementById("modalExtractedFieldsList");
         const rjWarnBox = document.getElementById("rjResubmitWarn");
@@ -3919,6 +4807,12 @@
             targetModel = lastSubmittableContext.model;
             scanToReRun = lastSubmittableContext.rawScan;
 
+            const curBucketForSub = masterDataIndex.get(targetModel) || [];
+            const isMultiRowCombo = curBucketForSub.length > 1;
+            const chosenRowKey = lastSubmittableContext.selectedRowKey || lastSubmittableContext.matchedRowKey || "";
+            const targetRowForSub = (chosenRowKey && curBucketForSub.find(r => (r.rowKey || buildComboRowKey(r)) === chosenRowKey)) || curBucketForSub[0] || { model: targetModel };
+            const resolvedSubRowKey = targetRowForSub.rowKey || buildComboRowKey(targetRowForSub);
+
             const fieldsObj = {
                 Pending_EAN: "",
                 Pending_GTIN: "",
@@ -3928,6 +4822,9 @@
                 Pending_Prefix: ""
             };
             const summaryLines = [];
+            if (isMultiRowCombo) {
+                summaryLines.push(`[Combo Kit — ${formatComboRowSkuSummary(targetRowForSub)}]`);
+            }
             lastSubmittableContext.fields.forEach(f => {
                 fieldsObj[f.pendingCol] = f.value;
                 summaryLines.push(`${f.label}: [${f.value}]`);
@@ -3941,12 +4838,17 @@
                 employeeId: empVal,
                 pendingByText: stampStr,
                 model: targetModel,
-                branch: lastSubmittableContext.branch || "",
+                branch: targetRowForSub.branch || lastSubmittableContext.branch || "",
                 summaryText: summaryLines.join(" ; "),
                 fields: fieldsObj,
                 isComboKit: false,
+                isComboKitRow: isMultiRowCombo,
+                rowKey: resolvedSubRowKey,
                 newModelData: {
-                    skuSN: "", skuRating: "", ean: "", gtin: "", consoleCode: "", doc: "", fw: "", qty: "", prefix: ""
+                    skuSN: targetRowForSub.skuSN || "",
+                    skuRating: targetRowForSub.skuRating || "",
+                    ean: "", gtin: "", consoleCode: "", doc: "", fw: "", qty: "",
+                    prefix: targetRowForSub.prefix || ""
                 }
             };
         } else {
@@ -3998,6 +4900,8 @@
                     Pending_EAN: "", Pending_GTIN: "", Pending_Console: "", Pending_Doc: "", Pending_Qty: "", Pending_Prefix: ""
                 },
                 isComboKit: submittedIsComboKit,
+                isComboKitRow: submittedIsComboKit,
+                rowKey: buildComboRowKey({ model: targetModel, skuSN, skuRating, prefix }),
                 newModelData: {
                     skuSN, skuRating, ean, gtin, consoleCode, doc, fw, qty, prefix
                 }
@@ -4031,33 +4935,60 @@
 
             if (payload.actionType === "SUBMIT_FIELDS") {
                 const curBucket = masterDataIndex.get(targetModel) || [];
-                const curRow0 = curBucket[0] || {};
+                const targetOvRowKey = payload.rowKey || buildComboRowKey(curBucket[0] || { model: targetModel });
+                const matchedCurRow = curBucket.find(r => (r.rowKey || buildComboRowKey(r)) === targetOvRowKey) || curBucket[0] || {};
                 const prevMap = {
-                    Pending_EAN: curRow0.pendingEAN || "",
-                    Pending_GTIN: curRow0.pendingGTIN || "",
-                    Pending_Console: curRow0.pendingConsole || "",
-                    Pending_Doc: curRow0.pendingDoc || "",
-                    Pending_Qty: curRow0.pendingQty || "",
-                    Pending_Prefix: curRow0.pendingPrefix || ""
+                    Pending_EAN: matchedCurRow.pendingEAN || "",
+                    Pending_GTIN: matchedCurRow.pendingGTIN || "",
+                    Pending_Console: matchedCurRow.pendingConsole || "",
+                    Pending_Doc: matchedCurRow.pendingDoc || "",
+                    Pending_Qty: matchedCurRow.pendingQty || "",
+                    Pending_Prefix: matchedCurRow.pendingPrefix || ""
                 };
-                const existingOv = localPendingOverlay[targetModel] || { ts: Date.now(), fields: {}, prevPendingRaw: {} };
+                const existingOv = localPendingOverlay[targetModel] || { ts: Date.now() };
                 existingOv.ts = Date.now();
                 existingOv.pendingBy = stampStr;
-                existingOv.prevRowPendingBy = curRow0.pendingBy || "";
-                existingOv.fields = existingOv.fields || {};
-                existingOv.prevPendingRaw = existingOv.prevPendingRaw || {};
+                existingOv.rowFields = existingOv.rowFields || {};
+                const rEntry = existingOv.rowFields[targetOvRowKey] || { fields: {}, prevPendingRaw: {} };
+                rEntry.pendingBy = stampStr;
+                rEntry.prevRowPendingBy = matchedCurRow.pendingBy || "";
+                rEntry.fields = rEntry.fields || {};
+                rEntry.prevPendingRaw = rEntry.prevPendingRaw || {};
                 Object.keys(payload.fields).forEach(k => {
                     if (payload.fields[k]) {
-                        existingOv.fields[k] = payload.fields[k];
-                        existingOv.prevPendingRaw[k] = prevMap[k] || "";
+                        rEntry.fields[k] = payload.fields[k];
+                        rEntry.prevPendingRaw[k] = prevMap[k] || "";
                     }
                 });
+                existingOv.rowFields[targetOvRowKey] = rEntry;
                 localPendingOverlay[targetModel] = existingOv;
             } else {
                 const nm = payload.newModelData;
                 const curBucket = masterDataIndex.get(targetModel) || [];
                 const curRjRow = curBucket.find(r => parsePendingCell(r.modelStatus).state === "RJ");
                 const prevExistingOv = localPendingOverlay[targetModel];
+                const newNormRow = {
+                    branch: payload.branch,
+                    skuSN: nm.skuSN,
+                    skuRating: nm.skuRating,
+                    model: targetModel,
+                    ean: nm.ean,
+                    consoleCode: nm.consoleCode,
+                    doc: nm.doc,
+                    fw: nm.fw,
+                    qty: nm.qty,
+                    prefix: nm.prefix,
+                    gtin: nm.gtin,
+                    pendingEAN: "",
+                    pendingGTIN: "",
+                    pendingConsole: "",
+                    pendingDoc: "",
+                    pendingQty: "",
+                    pendingPrefix: "",
+                    modelStatus: "PENDING",
+                    pendingBy: stampStr
+                };
+                newNormRow.rowKey = buildComboRowKey(newNormRow);
                 localPendingOverlay[targetModel] = {
                     ts: Date.now(),
                     isNewModel: true,
@@ -4065,29 +4996,10 @@
                     isResubmit: submittedIsResubmit,
                     prevRjPendingBy: curRjRow ? (curRjRow.pendingBy || "") : undefined,
                     pendingBy: stampStr,
+                    rowFields: (prevExistingOv && prevExistingOv.rowFields) ? prevExistingOv.rowFields : undefined,
                     fields: (prevExistingOv && prevExistingOv.fields) ? prevExistingOv.fields : undefined,
                     prevPendingRaw: (prevExistingOv && prevExistingOv.prevPendingRaw) ? prevExistingOv.prevPendingRaw : undefined,
-                    newRow: {
-                        branch: payload.branch,
-                        skuSN: nm.skuSN,
-                        skuRating: nm.skuRating,
-                        model: targetModel,
-                        ean: nm.ean,
-                        consoleCode: nm.consoleCode,
-                        doc: nm.doc,
-                        fw: nm.fw,
-                        qty: nm.qty,
-                        prefix: nm.prefix,
-                        gtin: nm.gtin,
-                        pendingEAN: "",
-                        pendingGTIN: "",
-                        pendingConsole: "",
-                        pendingDoc: "",
-                        pendingQty: "",
-                        pendingPrefix: "",
-                        modelStatus: "PENDING",
-                        pendingBy: stampStr
-                    }
+                    newRow: newNormRow
                 };
                 clearNewModelDraftByKey(targetModel);
             }
@@ -4102,7 +5014,7 @@
             document.getElementById("submitApprovalModal").style.display = "none";
 
             if (scanToReRun) {
-                processBarcode(scanToReRun, false);
+                processBarcode(scanToReRun, false, true);
             } else if (payload.actionType !== "SUBMIT_FIELDS") {
                 selectModelValue(targetModel);
                 hideApprovalActionButtons();
