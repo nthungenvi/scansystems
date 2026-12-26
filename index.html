@@ -42,6 +42,7 @@
         /* COMBOBOX CHỌN MODEL MƯỢT TRÊN CẢ PC & ĐIỆN THOẠI */
         .model-combobox { position: relative; width: 100%; }
         .model-combobox input[type="text"] { padding-right: 72px; text-transform: uppercase; }
+        .model-combobox input[type="text"]::placeholder, #txtBarcode::placeholder { text-transform: none; color: #9e9e9e; }
         .model-input-actions { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; }
         .btn-model-action { background: transparent; color: #bbb; border: none; width: 30px; height: 30px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; padding: 0; user-select: none; }
         .btn-model-action:hover { background: #383838; color: #fff; }
@@ -182,6 +183,7 @@
         .history-summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; user-select: none; font-size: 13px; color: #e0e0e0; }
         .history-summary::-webkit-details-marker { display: none; }
         .shift-stat-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: bold; }
+        .stat-pills-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
         .shift-name-lbl { color: #80deea; font-size: 12.5px; }
         .stat-pill { padding: 2px 8px; border-radius: 12px; font-size: 12.5px; font-weight: bold; white-space: nowrap; }
         .stat-pill.pass { background: rgba(40, 167, 69, 0.25); border: 1px solid #2ecc71; color: #a5d6a7; }
@@ -201,7 +203,27 @@
         .history-row-code { font-family: Consolas, monospace; font-size: 12px; color: #cfd8dc; margin-top: 3px; word-break: break-all; }
         .history-empty { padding: 10px; text-align: center; color: #999; font-style: italic; font-size: 12.5px; }
 
-        @media (max-width: 600px) { body { padding: 8px; } .container { padding: 15px; } .header h2 { font-size: 17px; } .sync-box { gap: 8px; justify-content: space-between; width: 100%; } .modal-grid-2 { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .container { padding: 14px; }
+            .header { gap: 8px; padding-bottom: 10px; }
+            .header h2 { font-size: 17px; }
+            .sync-box { gap: 6px 8px; justify-content: space-between; width: 100%; }
+            .sync-box > div { order: 1; }
+            .sync-box .btn-sync { order: 2; padding: 6px 12px; font-size: 12.5px; }
+            .sync-box #syncStatus { order: 3; width: 100%; font-size: 12px; }
+            .advanced-controls { padding: 9px 11px; }
+            .advanced-summary { font-size: 12px; gap: 6px; }
+            .mode-status-badge { font-size: 11px; padding: 2px 7px; }
+            .model-combobox input[type="text"]::placeholder, #txtBarcode::placeholder { font-size: 14px; }
+            .history-controls { padding: 9px 10px; }
+            .shift-stat-group { width: 100%; justify-content: space-between; gap: 5px; }
+            .shift-name-lbl { font-size: 12px; }
+            .stat-pills-row { gap: 5px; }
+            .stat-pill { padding: 2px 7px; font-size: 11.5px; }
+            .history-right-tools { width: 100%; justify-content: space-between; padding-top: 4px; border-top: 1px dashed #444; }
+            .modal-grid-2 { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -267,7 +289,7 @@
             </button>
         </div>
         <div class="model-combobox" id="modelCombobox">
-            <input type="text" id="cmbTargetModel" placeholder="Gõ tìm kiếm hoặc chạm để chọn Model..." autocomplete="off" spellcheck="false">
+            <input type="text" id="cmbTargetModel" placeholder="Gõ tìm hoặc chọn Model..." autocomplete="off" spellcheck="false">
             <div class="model-input-actions">
                 <button type="button" id="btnClearModel" class="btn-model-action btn-model-clear" title="Xóa nhanh Model để chọn mã khác" onclick="clearTargetModel(event)">✕</button>
                 <button type="button" id="btnToggleModelList" class="btn-model-action" title="Mở danh sách Model" onclick="toggleModelDropdown(event)">▾</button>
@@ -301,7 +323,7 @@
     <div class="form-row">
         <label for="txtBarcode">2. QUÉT MÃ TEM (HOẶC NHẬP RỒI ẤN ENTER):</label>
         <div class="input-group" style="flex-wrap: wrap;">
-            <input type="text" id="txtBarcode" placeholder="Chờ tín hiệu súng quét hoặc mở camera..." autocomplete="off" spellcheck="false" style="flex: 1 1 100%; min-width: 200px;">
+            <input type="text" id="txtBarcode" placeholder="Quét tem hoặc nhập rồi Enter..." autocomplete="off" spellcheck="false" style="flex: 1 1 100%; min-width: 200px;">
             <div style="display: flex; gap: 10px; width: 100%;">
                 <button id="btnToggleCam" type="button" class="btn-cam-trigger" style="flex: 1;" onclick="toggleCamera()">📷 MỞ CAMERA</button>
                 <button id="btnUploadImg" type="button" class="btn-cam-trigger" style="flex: 1; background: #673ab7;" onclick="triggerImageUpload()">📁 TẢI ẢNH LÊN</button>
@@ -352,9 +374,11 @@
         <summary class="history-summary">
             <div class="shift-stat-group">
                 <span id="lblShiftStatTitle" class="shift-name-lbl">📊 Ca hiện tại:</span>
-                <span class="stat-pill pass">✅ <span id="cntShiftPass">0</span></span>
-                <span class="stat-pill warn">⏳ <span id="cntShiftWarn">0</span></span>
-                <span class="stat-pill ng">❌ <span id="cntShiftNg">0</span></span>
+                <span class="stat-pills-row">
+                    <span class="stat-pill pass">✅ <span id="cntShiftPass">0</span></span>
+                    <span class="stat-pill warn">⏳ <span id="cntShiftWarn">0</span></span>
+                    <span class="stat-pill ng">❌ <span id="cntShiftNg">0</span></span>
+                </span>
             </div>
             <div class="history-right-tools">
                 <span id="lblHistoryCount" class="history-toggle-lbl">🕒 Lịch sử (0/20) ▾</span>
@@ -2862,7 +2886,7 @@
         const txtInput = document.getElementById("txtBarcode");
         if (!targetModel) {
             txtInput.disabled = false;
-            txtInput.placeholder = "Chờ tín hiệu súng quét hoặc mở camera...";
+            txtInput.placeholder = "Quét tem hoặc nhập rồi Enter...";
             let currentBoxText = document.getElementById("resultBox").innerText;
             if (currentBoxText.includes("CẢNH BÁO DỮ LIỆU")) {
                 document.getElementById("resultBox").innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
@@ -2874,7 +2898,7 @@
         const matchedRows = masterDataIndex.get(targetModel) || [];
         if (matchedRows.length === 0) {
             txtInput.disabled = false;
-            txtInput.placeholder = "Chờ tín hiệu súng quét hoặc mở camera...";
+            txtInput.placeholder = "Quét tem hoặc nhập rồi Enter...";
             let currentBoxText = document.getElementById("resultBox").innerText;
             if (currentBoxText.includes("CẢNH BÁO DỮ LIỆU")) {
                 document.getElementById("resultBox").innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
@@ -2904,7 +2928,7 @@
             return false;
         } else {
             txtInput.disabled = false;
-            txtInput.placeholder = "Chờ tín hiệu súng quét hoặc mở camera...";
+            txtInput.placeholder = "Quét tem hoặc nhập rồi Enter...";
             let currentBoxText = document.getElementById("resultBox").innerText;
             if (currentBoxText.includes("CẢNH BÁO DỮ LIỆU")) {
                 document.getElementById("resultBox").innerText = "SẴN SÀNG CHỜ QUÉT MÃ...";
