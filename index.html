@@ -1794,44 +1794,106 @@
         sortedUniqueModels = Array.from(masterDataIndex.keys()).sort();
     }
 
+    let isFetchingMasterData = false;
+
+    async function fetchMasterDataWithTimeout(timeoutMs = 25000) {
+        const controller = new AbortController();
+        const timerId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const resp = await fetch(API_GET_MASTERDATA_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({}),
+                signal: controller.signal
+            });
+            if (!resp.ok) {
+                const httpErr = new Error(`HTTP ${resp.status}`);
+                httpErr.status = resp.status;
+                throw httpErr;
+            }
+            const data = await resp.json();
+            if (!Array.isArray(data) || data.length === 0) {
+                throw new Error("MasterData trả về rỗng hoặc sai định dạng");
+            }
+            return data;
+        } finally {
+            clearTimeout(timerId);
+        }
+    }
+
     async function loadMasterDataFromSharePoint(isManual = false) {
+        if (isFetchingMasterData) {
+            if (isManual) focusScannerIfDesktop();
+            return;
+        }
+        isFetchingMasterData = true;
+
         const statusLbl = document.getElementById("syncStatus");
-        statusLbl.innerText = "Đang tải MasterData...";
-        
         if (isManual) syncOfflineLogs();
 
         const localCache = localStorage.getItem("CACHED_MASTER_DATA_V2");
-        if (localCache && !isManual) {
+        if (localCache && masterDataRAM.length === 0) {
             try {
                 const parsed = JSON.parse(localCache);
-                rebuildMasterDataIndex(parsed);
-                populateModelDropdown();
-                statusLbl.innerText = `Đã nạp ${masterDataRAM.length} dòng / ${sortedUniqueModels.length} model (Cache)`;
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    rebuildMasterDataIndex(parsed);
+                    populateModelDropdown();
+                }
             } catch (e) { console.warn("Cache parse error:", e); }
         }
 
+        const hasCache = masterDataRAM.length > 0;
+        if (isManual || !hasCache) {
+            statusLbl.innerText = "Đang tải MasterData...";
+        } else if (!statusLbl.innerText || statusLbl.innerText.includes("Đang tải")) {
+            statusLbl.innerText = `Đã nạp ${masterDataRAM.length} dòng / ${sortedUniqueModels.length} model (Cache)`;
+        }
+
         try {
-            const resp = await fetch(API_GET_MASTERDATA_URL, { 
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({})
-            });
-            if (resp.ok) {
-                const data = await resp.json();
+            let data = null;
+            let lastErr = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    if (attempt > 0 && (isManual || !hasCache)) {
+                        statusLbl.innerText = "API phản hồi chậm, đang thử lại (1/1)...";
+                    }
+                    data = await fetchMasterDataWithTimeout(25000);
+                    break;
+                } catch (err) {
+                    lastErr = err;
+                    const isRetryable = (err && err.name === "AbortError") || [502, 503, 504].includes(err && err.status);
+                    if (attempt === 0 && isRetryable) {
+                        await new Promise(resolve => setTimeout(resolve, 2500));
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+
+            if (data) {
                 rebuildMasterDataIndex(data);
-                localStorage.setItem("CACHED_MASTER_DATA_V2", JSON.stringify(data));
+                try {
+                    localStorage.setItem("CACHED_MASTER_DATA_V2", JSON.stringify(data));
+                } catch (e) { console.warn("Cache save error:", e); }
                 populateModelDropdown();
                 statusLbl.innerText = `Cập nhật lúc ${new Date().toLocaleTimeString()} (${sortedUniqueModels.length} model)`;
 
                 const currentModel = document.getElementById("cmbTargetModel").value.trim().toUpperCase();
                 if (currentModel) checkDataConflict(currentModel);
-            } else {
-                if (!localCache) statusLbl.innerText = "Lỗi kết nối SharePoint!";
             }
         } catch (err) {
-            console.warn("Lỗi fetch:", err);
-            if (!localCache) statusLbl.innerText = "Mất mạng! Không tải được dữ liệu.";
+            console.warn("Lỗi tải MasterData:", err);
+            const isTimeout = err && (err.name === "AbortError" || err.status === 504);
+            const reason = isTimeout ? "chậm/504" : (err && err.status ? `HTTP ${err.status}` : "mất mạng");
+            if (hasCache) {
+                statusLbl.innerText = `API ${reason} — đang dùng Cache (${sortedUniqueModels.length} model)`;
+            } else {
+                statusLbl.innerText = `Lỗi tải MasterData (${reason}) — bấm Đồng bộ lại.`;
+            }
+        } finally {
+            isFetchingMasterData = false;
+            if (isManual) focusScannerIfDesktop();
         }
-
-        if (isManual) focusScannerIfDesktop();
     }
 
     function updateOfflineUI() {
